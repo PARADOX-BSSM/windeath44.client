@@ -32,3 +32,30 @@ button {
   font: inherit;
   color: inherit;
 }
+
+/* ── Scrollbar ────────────────────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 16px;
+}
+
+::-webkit-scrollbar-track {
+  background: #ffd3fb;
+  border: 1px solid #dcafdd;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #dcafdd;
+  border: 2px solid #e774dd;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e774dd;
+}
+
+::-webkit-scrollbar-button {
+  display: block;
+  height: 16px;
+  background: #ffd3fb;
+  border: 1px solid #e774dd;
+}

@@ -3,7 +3,7 @@
   "meta": { "title": "MyComputer" },
   "root": {
     "type": "Container",
-    "props": { "layout": "horizontal", "gap": 30, "padding": 30, "style": { "background": "#ffd3fb", "height": "100%" } },
+    "props": { "layout": "horizontal", "gap": 30, "padding": 30, "style": { "background": "#ffd3fb", "height": "100%", "overflow": "hidden" } },
     "children": [
       {
         "type": "ProfileSection",
@@ -11,7 +11,7 @@
       },
       {
         "type": "Container",
-        "props": { "layout": "vertical", "gap": 5, "padding": "5px 10px", "style": { "flex": 1, "minWidth": 0 } },
+        "props": { "layout": "vertical", "gap": 5, "padding": "5px 10px", "style": { "flex": 1, "minWidth": 0, "overflow": "hidden" } },
         "children": [
           {
             "type": "Container",
@@ -22,11 +22,10 @@
                 "props": { "text": "최근 방문한 추모관", "style": { "fontSize": 20, "fontFamily": "'Galmuri11', sans-serif", "color": "#2e2e2e" } }
               },
               {
-                "type": "Container",
-                "props": { "layout": "horizontal", "style": { "background": "#ffffff", "height": 186 } },
+                "type": "ScrollableSection",
+                "props": { "height": 186 },
                 "children": [
-                  { "type": "IconGrid", "props": {} },
-                  { "type": "ScrollBar", "props": { "height": 186 } }
+                  { "type": "IconGrid", "props": {} }
                 ]
               }
             ]
@@ -40,11 +39,10 @@
                 "props": { "text": "작성한 추모글", "style": { "fontSize": 20, "fontFamily": "'Galmuri11', sans-serif", "color": "#2e2e2e" } }
               },
               {
-                "type": "Container",
-                "props": { "layout": "horizontal", "style": { "background": "#ffffff", "height": 186 } },
+                "type": "ScrollableSection",
+                "props": { "height": 186 },
                 "children": [
-                  { "type": "PostList", "props": {} },
-                  { "type": "ScrollBar", "props": { "height": 186 } }
+                  { "type": "PostList", "props": {} }
                 ]
               }
             ]

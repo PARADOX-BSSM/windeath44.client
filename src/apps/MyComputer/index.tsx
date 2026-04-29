@@ -76,21 +76,16 @@ function PostList() {
 }
 appRegistry.register('PostList', PostList as ComponentType<Record<string, unknown>>)
 
-function ScrollBar({ height }: { height?: number }) {
-  const h = height ?? 186
+function ScrollableSection({ height = 186, children }: { height?: number; children?: React.ReactNode }) {
   return (
-    <div style={{ width: 24, height: h, background: t.secondary, position: 'relative', flexShrink: 0 }}>
-      <div style={{ position: 'absolute', left: 0, top: 0, width: 24, height: 27, background: t.lightPrimary, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset -1.5px -1.5px 0 0 #2e2e2e, inset 1.5px 1.5px 0 0 #ffd3fb, inset -3px -3px 0 0 #dcafdd, inset 3px 3px 0 0 white' }}>
-        <span style={{ fontSize: 14, lineHeight: 1 }}>▲</span>
-      </div>
-      <div style={{ position: 'absolute', left: 0, top: 27, width: 24, height: h - 54, background: t.lightPrimary, boxShadow: 'inset -1.5px -1.5px 0 0 #2e2e2e, inset 1.5px 1.5px 0 0 white, inset -3px -3px 0 0 #dcafdd, inset 3px 3px 0 0 #ffbbf5' }} />
-      <div style={{ position: 'absolute', left: 0, bottom: 0, width: 24, height: 27, background: t.lightPrimary, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: 'inset -1.5px -1.5px 0 0 #2e2e2e, inset 1.5px 1.5px 0 0 #ffd3fb, inset -3px -3px 0 0 #dcafdd, inset 3px 3px 0 0 white' }}>
-        <span style={{ fontSize: 14, lineHeight: 1 }}>▼</span>
+    <div style={{ display: 'flex', background: '#ffffff', height, overflow: 'hidden' }}>
+      <div style={{ flex: 1, minWidth: 0, overflowY: 'auto', overflowX: 'hidden' }}>
+        {children}
       </div>
     </div>
   )
 }
-appRegistry.register('ScrollBar', ScrollBar as ComponentType<Record<string, unknown>>)
+appRegistry.register('ScrollableSection', ScrollableSection as ComponentType<Record<string, unknown>>)
 
 export function MyComputer() {
   const doc = useMemo(() => PduiParser.parse(JSON.stringify(myComputerDoc)), [])
