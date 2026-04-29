@@ -1,0 +1,34 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Base styles
+   ══════════════════════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Galmuri11', system-ui, sans-serif;
+  font-size: 14px;
+  color: #2e2e2e;
+  background: #2e2e2e;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+}

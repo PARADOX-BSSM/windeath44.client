@@ -1,0 +1,38 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Context menu
+   ══════════════════════════════════════════════════════════════════════════ */
+
+[data-windeath44-context-menu] {
+  background: #ffd3fb;
+  border: 2px solid #e774dd;
+  padding: 4px;
+  min-width: 160px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+[data-windeath44-context-menu] [role="menuitem"] {
+  padding: 6px 12px;
+  font-family: 'Galmuri11', sans-serif;
+  font-size: 14px;
+  color: #2e2e2e;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+[data-windeath44-context-menu] [role="menuitem"]:hover {
+  background: #e774dd;
+  color: white;
+}
+
+[data-windeath44-context-menu] hr {
+  border: none;
+  border-top: 1px solid #e774dd;
+  margin: 4px 0;
+}
+
+[data-windeath44-context-menu] [data-testid="shortcut"] {
+  font-size: 11px;
+  color: #9a5a95;
+}

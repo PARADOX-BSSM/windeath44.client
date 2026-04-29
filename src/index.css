@@ -1,15 +1,7 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-html,
-body,
-#root {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
+@import './styles/base.css';
+@import './styles/window.css';
+@import './styles/context-menu.css';
+@import './styles/taskbar.css';
+@import './styles/desktop.css';
+@import './styles/notifications.css';
+@import './styles/pdui.css';

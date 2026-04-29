@@ -5,29 +5,25 @@ import { ThemeProvider } from '@windeath44/core/theme'
 import { WindowManagerProvider } from '@windeath44/core/window'
 import { NotificationProvider } from '@windeath44/core/notifications'
 import { ContextMenuProvider } from '@windeath44/core/context-menu'
-import { AppRegistryProvider } from '@windeath44/core/app-registry'
-import { shellFeature } from '@windeath44/core/shell'
-import { navigationFeature } from '@windeath44/core/router'
-import { AppRegistry } from '@windeath44/core/app-registry'
+import { shellFeature, ScaleProvider } from '@windeath44/core/shell'
 import App from './App'
-
-const registry = new AppRegistry()
+import './index.css'
 
 const root = document.getElementById('root')!
 
 createRoot(root).render(
   <StrictMode>
-    <KernelProvider config={{ features: [shellFeature, navigationFeature({ registry })] }}>
+    <KernelProvider config={{ features: [shellFeature] }}>
       <ThemeProvider defaultTheme="dark">
-        <AppRegistryProvider registry={registry}>
-          <WindowManagerProvider>
+        <WindowManagerProvider>
+          <ScaleProvider>
             <NotificationProvider>
               <ContextMenuProvider>
                 <App />
               </ContextMenuProvider>
             </NotificationProvider>
-          </WindowManagerProvider>
-        </AppRegistryProvider>
+          </ScaleProvider>
+        </WindowManagerProvider>
       </ThemeProvider>
     </KernelProvider>
   </StrictMode>,

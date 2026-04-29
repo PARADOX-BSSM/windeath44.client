@@ -1,0 +1,88 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Window — core [data-window-id] + [data-testid^="window-chrome-"]
+   Figma: 핑크 레트로 스타일 (node 1107:2613)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+[data-window-id] {
+  display: flex !important;
+  flex-direction: column !important;
+  background: #ffffff !important;
+  border: 2.5px solid #ff8ef6 !important;
+  padding: 8px !important;
+  overflow: hidden;
+  gap: 5px !important;
+}
+
+[data-testid^="window-chrome-"] {
+  display: flex !important;
+  align-items: center !important;
+  height: 34px !important;
+  padding: 2.5px 8px !important;
+  gap: 8px !important;
+  background: #ffd3fb !important;
+  border: 2.5px solid #e774dd !important;
+  flex-shrink: 0;
+  cursor: move !important;
+  user-select: none !important;
+  overflow: hidden !important;
+}
+
+[data-testid^="window-chrome-"] img {
+  width: 24px !important;
+  height: 20px !important;
+  margin-right: 8px !important;
+}
+
+[data-testid^="window-chrome-"] span {
+  flex: 1 !important;
+  font-family: 'DOSIyagiBoldface', sans-serif !important;
+  font-size: 26px !important;
+  line-height: normal !important;
+  color: #e774dd !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+[data-testid^="window-chrome-"] button {
+  width: 26px !important;
+  height: 26px !important;
+  border: 2.5px solid #e774dd !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #e774dd !important;
+  flex-shrink: 0;
+  padding: 0 !important;
+  background: transparent !important;
+  transition: background 80ms ease, color 80ms ease;
+}
+
+[data-testid^="window-chrome-"] button:hover {
+  background: #e774dd !important;
+  color: #ffd3fb !important;
+}
+
+[data-testid^="window-chrome-"] button[aria-label="close"]:hover {
+  background: #ff4466 !important;
+  border-color: #ff4466 !important;
+  color: white !important;
+}
+
+[data-window-id] > div:nth-child(2) {
+  flex: 1 !important;
+  overflow: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  border: 2.5px solid #e774dd !important;
+}
+
+[data-resize] {
+  background: transparent !important;
+}
+
+[data-resize]:hover {
+  background: rgba(255, 142, 246, 0.2) !important;
+}

@@ -1,0 +1,278 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   Taskbar — Figma node 839:3054
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.taskbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 42px;
+  background: #ffd3fb;
+  border-top: 2px solid #2e2e2e;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 8px 20px;
+  z-index: 9000;
+}
+
+/* ── Start button ─────────────────────────────────────────────────────────── */
+
+.taskbar-start {
+  width: 92px;
+  height: 34px;
+  background: #ffd3fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.taskbar-start::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset -1.5px -1.5px 0 0 #ffbbf5,
+    inset 1.5px 1.5px 0 0 white,
+    inset -3px -3px 0 0 #dcafdd;
+}
+
+.taskbar-start-text {
+  font-family: 'DOSIyagiBoldface', sans-serif;
+  font-size: 17px;
+  color: #2e2e2e;
+}
+
+/* ── Tabs area ────────────────────────────────────────────────────────────── */
+
+.taskbar-tabs {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  overflow: hidden;
+  align-items: center;
+}
+
+.taskbar-tab {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  width: 185px;
+  height: 34px;
+  padding: 5px 6px;
+  background: #ffd3fb;
+  overflow: hidden;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: none;
+  outline: none;
+  position: relative;
+}
+
+.taskbar-tab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset -1.5px -1.5px 0 0 #ffbbf5,
+    inset 1.5px 1.5px 0 0 white,
+    inset -3px -3px 0 0 #dcafdd;
+}
+
+.taskbar-tab.active::after {
+  box-shadow:
+    inset -1.5px -1.5px 0 0 #2e2e2e,
+    inset 1.5px 1.5px 0 0 white,
+    inset -3px -3px 0 0 #dcafdd,
+    inset 3px 3px 0 0 #ffbbf5;
+}
+
+.taskbar-tab.minimized::after {
+  box-shadow:
+    inset -1.5px -1.5px 0 0 #ffbbf5,
+    inset 1.5px 1.5px 0 0 white,
+    inset -3px -3px 0 0 #dcafdd;
+}
+
+.taskbar-tab-icon {
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.taskbar-tab-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.taskbar-tab-label {
+  flex: 1;
+  font-family: 'Galmuri11', sans-serif;
+  font-size: 17px;
+  line-height: 15px;
+  color: #2e2e2e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* ── Tray (clock + notifications) ─────────────────────────────────────────── */
+
+.taskbar-tray {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 12px 15px;
+  background: #ffd3fb;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.taskbar-tray::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset -1.5px -1.5px 0 0 white,
+    inset 1.5px 1.5px 0 0 #dcafdd;
+}
+
+.taskbar-tray-icon {
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.taskbar-clock {
+  display: flex;
+  align-items: center;
+}
+
+.taskbar-clock-text {
+  font-family: 'Galmuri11', sans-serif;
+  font-size: 17px;
+  line-height: 15px;
+  color: #2e2e2e;
+}
+
+/* ── XP-style balloon notification ───────────────────────────────────────── */
+
+.taskbar-balloon {
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 200px;
+  max-width: 280px;
+  background: #ffd3fb;
+  border: 2px solid #e774dd;
+  padding: 12px 16px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  z-index: 9999;
+  white-space: nowrap;
+}
+
+.taskbar-balloon-tail {
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 12px;
+  background: #ffd3fb;
+  border: 2px solid #e774dd;
+  border-top: none;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.taskbar-balloon-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 24px;
+  background: #dcafdd;
+  border: 2px solid #e774dd;
+}
+
+.taskbar-balloon-icon img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.taskbar-balloon-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.taskbar-balloon-title {
+  font-family: 'Galmuri11', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: #2e2e2e;
+}
+
+.taskbar-balloon-desc {
+  font-family: 'Galmuri11', sans-serif;
+  font-size: 12px;
+  color: #9a5a95;
+  margin-top: 4px;
+}
+
+.taskbar-balloon-close {
+  font-size: 14px;
+  color: #e774dd;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 0;
+  line-height: 1;
+}
+
+/* ── Tray notification icons (background apps) ───────────────────────────── */
+
+.taskbar-tray-notifications {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.taskbar-tray-notification-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.taskbar-tray-notification-icon {
+  width: 25px;
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+}

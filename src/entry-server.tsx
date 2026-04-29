@@ -3,13 +3,13 @@ import { SSRProvider, injectStateScript, resolveSSRApp } from '@windeath44/core/
 import type { HydrationPayload } from '@windeath44/core/ssr'
 import { AppRegistry } from '@windeath44/core/app-registry'
 import App from './App'
-import { PlaceholderApp } from './apps/PlaceholderApp'
+import { MyComputer } from './apps/MyComputer'
 import type { AppManifest } from '@windeath44/core/app-registry'
 
 const registry = new AppRegistry()
 
 const appMap: Record<string, React.ComponentType> = {
-  placeholder: PlaceholderApp,
+  'my-computer': MyComputer,
 }
 
 export interface RenderResult {
