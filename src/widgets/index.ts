@@ -5,7 +5,6 @@ import { Button } from './Button'
 import { WindowFrame } from './WindowFrame'
 import { WindowChrome } from './WindowChrome'
 import { Label } from './Label'
-import { ScrollBar } from './ScrollBar'
 import { IconGridItem } from './IconGridItem'
 import { PostItem } from './PostItem'
 
@@ -16,7 +15,6 @@ export { Button } from './Button'
 export { WindowFrame } from './WindowFrame'
 export { WindowChrome } from './WindowChrome'
 export { Label } from './Label'
-export { ScrollBar } from './ScrollBar'
 export { IconGridItem } from './IconGridItem'
 export { PostItem } from './PostItem'
 export { ChevronDown, CloseIcon, MinimizeIcon, MaximizeIcon } from './icons'
@@ -31,7 +29,6 @@ export function registerCustomWidgets() {
   defaultRegistry.register('WindowFrame', WindowFrame as AnyComp)
   defaultRegistry.register('WindowChrome', WindowChrome as AnyComp)
   defaultRegistry.register('Label', Label as AnyComp)
-  defaultRegistry.register('ScrollBar', ScrollBar as AnyComp)
   defaultRegistry.register('IconGridItem', IconGridItem as AnyComp)
   defaultRegistry.register('PostItem', PostItem as AnyComp)
 }
