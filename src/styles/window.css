@@ -10,7 +10,7 @@
   border: 2.5px solid #ff8ef6 !important;
   padding: 8px !important;
   overflow: hidden;
-  gap: 5px !important;
+  gap: 8px !important;
 }
 
 [data-testid^="window-chrome-"] {
