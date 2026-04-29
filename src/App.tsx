@@ -4,6 +4,7 @@ import { useNotifications } from '@windeath44/core/notifications'
 import { useContextMenu } from '@windeath44/core/context-menu'
 import { useKernel } from '@windeath44/core/react'
 import { Taskbar } from './apps/Taskbar'
+import type { MenuItem } from './apps/Taskbar'
 import { MyComputer } from './apps/MyComputer'
 
 function WindowRenderer() {
@@ -95,6 +96,12 @@ export default function App() {
     })
   }
 
+  function handleStartMenuItem(item: MenuItem) {
+    if (item.id === 'my-computer') {
+      openMyComputer()
+    }
+  }
+
   return (
     <>
       <Desktop
@@ -126,7 +133,7 @@ export default function App() {
         </div>
         <NotificationToasts />
       </Desktop>
-      <Taskbar />
+      <Taskbar onMenuItemClick={handleStartMenuItem} />
     </>
   )
 }

@@ -2,6 +2,23 @@ import { useEffect, useState } from 'react'
 import { useWindowManager } from '@windeath44/core/window'
 import { useNotifications } from '@windeath44/core/notifications'
 
+interface MenuItem {
+  id: string
+  icon: string
+  label: string
+  hasSubmenu?: boolean
+  onClick?: () => void
+}
+
+const menuItems: MenuItem[] = [
+  { id: 'programs', icon: '📁', label: '프로그램', hasSubmenu: true },
+  { id: 'memorial', icon: '🕯️', label: '추모관', hasSubmenu: true },
+  { id: 'search', icon: '🔍', label: '추모관 검색' },
+  { id: 'settings', icon: '⚙️', label: '설정' },
+  { id: 'my-computer', icon: '💻', label: '내 컴퓨터' },
+  { id: 'help', icon: '❓', label: '도움말' },
+]
+
 function Clock() {
   const [time, setTime] = useState(() => new Date())
   useEffect(() => {
@@ -18,9 +35,9 @@ function Clock() {
 function TrayNotifications() {
   const { notifications, dismiss } = useNotifications()
   if (notifications.length === 0) return null
-  
+
   const n = notifications[0]
-  
+
   return (
     <div className="taskbar-tray-notifications">
       <div className="taskbar-tray-notification-wrapper">
@@ -54,14 +71,52 @@ function NotificationBalloon({ notification: n, onDismiss }: { notification: { i
   )
 }
 
-export function Taskbar() {
+function StartMenu({ onItemClick, onClose }: { onItemClick: (item: MenuItem) => void; onClose: () => void }) {
+  return (
+    <>
+      <div className="start-menu-overlay" onClick={onClose} />
+      <div className="start-menu">
+        <div className="start-menu-sidebar" />
+        <div className="start-menu-content">
+          {menuItems.map((item) => (
+            <button
+              key={item.id}
+              className="start-menu-item"
+              onClick={() => { onItemClick(item); onClose() }}
+            >
+              <div className="start-menu-item-icon">{item.icon}</div>
+              <span className="start-menu-item-label">{item.label}</span>
+              {item.hasSubmenu && <span className="start-menu-item-arrow">▶</span>}
+            </button>
+          ))}
+          <div className="start-menu-divider" />
+          <button className="start-menu-item" onClick={onClose}>
+            <div className="start-menu-item-icon">⏻</div>
+            <span className="start-menu-item-label">시스템 종료...</span>
+          </button>
+        </div>
+      </div>
+    </>
+  )
+}
+
+export function Taskbar({ onMenuItemClick }: { onMenuItemClick?: (item: MenuItem) => void }) {
   const { windows, restore, focus } = useWindowManager()
+  const [startOpen, setStartOpen] = useState(false)
 
   return (
     <div className="taskbar">
-      <div className="taskbar-start">
+      {startOpen && (
+        <StartMenu
+          onItemClick={(item) => {
+            onMenuItemClick?.(item)
+          }}
+          onClose={() => setStartOpen(false)}
+        />
+      )}
+      <button className="taskbar-start" onClick={() => setStartOpen(!startOpen)}>
         <span className="taskbar-start-text">시작</span>
-      </div>
+      </button>
       <div className="taskbar-tabs">
         {windows.map((win) => (
           <button
@@ -88,3 +143,5 @@ export function Taskbar() {
     </div>
   )
 }
+
+export type { MenuItem }
