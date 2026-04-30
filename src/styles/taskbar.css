@@ -299,7 +299,6 @@
   display: flex;
   z-index: 9001;
   background: #ffd3fb;
-  position: relative;
 }
 
 .start-menu::after {
