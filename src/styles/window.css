@@ -8,9 +8,9 @@
   flex-direction: column !important;
   background: #ffffff !important;
   border: 2.5px solid #ff8ef6 !important;
-  padding: 8px !important;
+  padding: 5.5px !important;
   overflow: hidden;
-  gap: 8px !important;
+  gap: 5.5px !important;
 }
 
 [data-testid^="window-chrome-"] {
