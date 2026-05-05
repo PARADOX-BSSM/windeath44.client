@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useKernel } from '@windeath44/core/react';
 import { Discover } from '../apps/Discover';
 import { TaskbarApp } from '../apps/Taskbar';
@@ -6,6 +6,7 @@ import type { DesktopIcon } from '../apps/DesktopIconsManager/useDesktopIcons';
 import type { MenuItem } from '../apps/Taskbar';
 import { MyComputer } from '../apps/MyComputer';
 import { useWindowManager } from '@windeath44/core/window';
+import { appRegistry, type AppManifest } from '@windeath44/core/kernel';
 
 const desktopIcons: DesktopIcon[] = [
   { id: 'my-computer', name: '내 컴퓨터', icon: '/assets/apps/my-computer.svg', appId: 'app.my-computer' },
@@ -21,15 +22,43 @@ export function BootLoader() {
   const kernel = useKernel();
   const { open: openWindow } = useWindowManager();
 
+  // 자동 앱 탐색
+  const scanApps = useCallback(async () => {
+    try {
+      // Vite의 import.meta.glob으로 apps 디렉토리 탐색
+      const modules = import.meta.glob('../apps/**/index.tsx', { eager: true });
+      
+      for (const [filePath, module] of Object.entries(modules)) {
+        const mod = module as any;
+        if (mod.appManifest) {
+          const manifest: AppManifest = {
+            ...mod.appManifest,
+            entry: filePath,
+          };
+          appRegistry.register(manifest);
+          console.log(`[BootLoader] Registered app: ${manifest.id}`);
+        }
+      }
+      
+      console.log(`[BootLoader] Total apps registered: ${appRegistry.getAll().length}`);
+    } catch (err) {
+      console.error('[BootLoader] Failed to scan apps:', err);
+    }
+  }, []);
+
   useEffect(() => {
     const boot = async () => {
       setBootPhase('booting');
       
       // 1. 폰트 로드
       await document.fonts.ready;
-      setProgress(0.3);
+      setProgress(0.2);
       
-      // 2. 에셋 프리로드
+      // 2. 앱 자동 탐색 및 등록
+      await scanApps();
+      setProgress(0.5);
+      
+      // 3. 에셋 프리로드
       const assets = [
         '/assets/system/wallpaper.svg',
         '/assets/system/skeleton.png',
@@ -47,9 +76,9 @@ export function BootLoader() {
           })
         )
       );
-      setProgress(0.7);
+      setProgress(0.8);
       
-      // 3. core 초기화
+      // 4. core 초기화
       if (kernel.initProcess) {
         setProgress(1);
       }
@@ -58,7 +87,7 @@ export function BootLoader() {
     };
 
     boot();
-  }, [kernel]);
+  }, [kernel, scanApps]);
 
   function openMyComputer() {
     const proc = kernel.spawn({

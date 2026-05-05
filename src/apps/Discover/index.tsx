@@ -3,6 +3,7 @@ import { useWindowManager, Window } from '@windeath44/core/window';
 import { useContextMenu } from '@windeath44/core/context-menu';
 import { DesktopIconsManager } from '../DesktopIconsManager';
 import type { DesktopIcon } from '../DesktopIconsManager/useDesktopIcons';
+import type { MenuItem } from '../Taskbar';
 
 // Discover 앱 메니페스트
 export const appManifest = {
@@ -19,6 +20,7 @@ interface DiscoverProps {
   pid: number;
   desktopIcons: DesktopIcon[];
   onIconDoubleClick?: (icon: DesktopIcon) => void;
+  taskbar: React.ReactNode;
 }
 
 function WindowRenderer() {
@@ -36,6 +38,7 @@ export function Discover({
   pid,
   desktopIcons,
   onIconDoubleClick,
+  taskbar,
 }: DiscoverProps) {
   const { show: showContextMenu } = useContextMenu();
 
@@ -73,6 +76,9 @@ export function Discover({
           icons={desktopIcons}
           onIconDoubleClick={onIconDoubleClick}
         />
+
+        {/* 작업표시줄 */}
+        {taskbar}
       </div>
     </Desktop>
   );
