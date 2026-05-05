@@ -1,3 +1,4 @@
+import { Desktop } from '@windeath44/core/shell'
 import { useWindowManager, Window } from '@windeath44/core/window'
 import { useNotifications } from '@windeath44/core/notifications'
 import { useContextMenu } from '@windeath44/core/context-menu'
@@ -94,13 +95,15 @@ export default function App() {
   }
 
   return (
-    <div className="desktop-viewport">
-      <div className="desktop-tint" />
+    <Desktop
+      wallpaper="#000"
+      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+    >
       <div className="desktop-surface">
-        {/* Windows rendered first so z-index layering works */}
+        {/* Windows are position:fixed, scoped to this surface via transform:translateZ(0) */}
         <WindowRenderer />
 
-        {/* Context-menu catch layer — covers entire surface, z-index below icons */}
+        {/* Context-menu catch layer */}
         <div
           style={{ position: 'absolute', inset: 0, zIndex: 0 }}
           onContextMenu={handleDesktopContextMenu}
@@ -128,9 +131,8 @@ export default function App() {
 
         <NotificationToasts />
 
-        {/* Taskbar is position:fixed scoped to this surface via transform:translateZ(0) */}
         <Taskbar onMenuItemClick={handleStartMenuItem} />
       </div>
-    </div>
+    </Desktop>
   )
 }

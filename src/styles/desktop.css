@@ -2,44 +2,24 @@
    Desktop
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* ── Full-viewport background ─────────────────────────────────────────── */
-
-.desktop-viewport {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #000;
-  background-image: url('/assets/system/wallpaper.svg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  overflow: hidden;
-}
-
-.desktop-tint {
-  position: absolute;
-  inset: 0;
-  background: rgba(255, 145, 215, 0.37);
-  pointer-events: none;
-  z-index: 0;
-}
-
 /* ── 4:3 surface ──────────────────────────────────────────────────────── */
 /*
    transform: translateZ(0) creates a new containing block for
-   position:fixed descendants — windows, taskbar, toasts, and menus
+   position:fixed descendants — windows, taskbar, toasts, menus
    are all scoped inside the 4:3 box.
 */
 
 .desktop-surface {
   position: relative;
-  z-index: 1;
   aspect-ratio: 4 / 3;
   width: min(100vw, calc(100vh * 4 / 3));
   height: min(100vh, calc(100vw * 3 / 4));
   flex-shrink: 0;
+  background-color: #ffd3fb;
+  background-image: url('/assets/system/wallpaper.svg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   transform: translateZ(0);
   overflow: hidden;
 }
