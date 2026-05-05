@@ -15,11 +15,11 @@
   width: min(100vw, calc(100vh * 4 / 3));
   height: min(100vh, calc(100vw * 3 / 4));
   flex-shrink: 0;
-  background-color: #ffd3fb;
-  background-image: url('/assets/system/wallpaper.svg');
+  /* skeleton.png pattern over pink base — matches original frontend */
+  background-color: #ffbbf5;
+  background-image: url('/assets/system/skeleton.png');
   background-size: cover;
   background-position: center;
-  background-repeat: no-repeat;
   transform: translateZ(0);
   overflow: hidden;
 }

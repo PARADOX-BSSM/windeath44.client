@@ -96,7 +96,7 @@ export default function App() {
 
   return (
     <Desktop
-      wallpaper="#000"
+      wallpaper="url('/assets/system/wallpaper.svg') center / cover no-repeat, #2e2e2e"
       style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
     >
       <div className="desktop-surface">
