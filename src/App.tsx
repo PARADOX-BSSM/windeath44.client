@@ -6,6 +6,7 @@ import { useKernel } from '@windeath44/core/react'
 import { Taskbar } from './apps/Taskbar'
 import type { MenuItem } from './apps/Taskbar'
 import { MyComputer } from './apps/MyComputer'
+import { DesktopIconsManager, type DesktopIcon } from './apps/DesktopIconsManager'
 
 function WindowRenderer() {
   const { windows } = useWindowManager()
@@ -39,6 +40,14 @@ function NotificationToasts() {
     </div>
   )
 }
+
+const desktopIcons: DesktopIcon[] = [
+  { id: 'my-computer', name: '내 컴퓨터', icon: '/assets/apps/my-computer.svg', x: 24, y: 24, appId: 'my-computer' },
+  { id: 'memorial', name: '추모관', icon: '/assets/apps/memorial.svg', x: 24, y: 120, appId: 'memorial' },
+  { id: 'community', name: '커뮤니티', icon: '/assets/apps/community.svg', x: 24, y: 216, appId: 'community' },
+  { id: 'chatbot', name: '채팅봇', icon: '/assets/apps/chatbot.svg', x: 24, y: 312, appId: 'chatbot' },
+  { id: 'settings', name: '설정', icon: '/assets/apps/settings.svg', x: 24, y: 408, appId: 'settings' },
+]
 
 export default function App() {
   const { open: openWindow } = useWindowManager()
@@ -109,27 +118,15 @@ export default function App() {
           onContextMenu={handleDesktopContextMenu}
         />
 
-        {/* Desktop icon: 내 컴퓨터 */}
-        <div
-          style={{
-            position: 'absolute',
-            top: 24,
-            left: 24,
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 6,
-            cursor: 'pointer',
-            userSelect: 'none',
-            zIndex: 1,
+        <DesktopIconsManager 
+          pid={kernel.initProcess.pid}
+          icons={desktopIcons}
+          onIconDoubleClick={(icon) => {
+            if (icon.appId === 'my-computer') {
+              openMyComputer()
+            }
           }}
-          onDoubleClick={openMyComputer}
-        >
-          <div className="desktop-icon">
-            <img src="/assets/apps/my-computer.svg" alt="" draggable={false} />
-          </div>
-          <span className="desktop-icon-label">내 컴퓨터</span>
-        </div>
+        />
 
         <NotificationToasts />
 
