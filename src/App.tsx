@@ -126,7 +126,7 @@ export default function App() {
           onDoubleClick={openMyComputer}
         >
           <div className="desktop-icon">
-            <img src="/assets/apps/my-computer.svg" alt="" width={28} height={28} draggable={false} />
+            <img src="/assets/apps/my-computer.svg" alt="" draggable={false} />
           </div>
           <span className="desktop-icon-label">내 컴퓨터</span>
         </div>
