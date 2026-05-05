@@ -35,7 +35,7 @@
 
 [data-testid^="window-chrome-"] span {
   flex: 1 !important;
-  font-family: 'Galmuri11', sans-serif !important;
+  font-family: 'DOSIyagiBoldface', sans-serif !important;
   font-size: 26px !important;
   line-height: normal !important;
   color: #e774dd !important;
@@ -44,47 +44,40 @@
   white-space: nowrap !important;
 }
 
-[data-testid^="window-chrome-"] button {
+/* Window control buttons — match original frontend design */
+.window-btn {
   width: 25px !important;
   height: 25px !important;
+  min-width: 25px !important;
+  min-height: 25px !important;
   border: none !important;
   font-size: 0 !important;
   line-height: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  color: transparent !important;
   flex-shrink: 0;
-  padding: 0 !important;
-  background: transparent !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: contain !important;
-  transition: background-color 80ms ease, opacity 80ms ease;
+  padding: 2px !important;
+  background-color: rgba(0, 0, 0, 0.2) !important;
   cursor: pointer;
 }
 
-/* Minimize button */
-[data-testid^="window-chrome-"] button[aria-label="minimize"] {
-  background-image: url('/assets/system/min.svg') !important;
+.window-btn img {
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  display: block !important;
+  pointer-events: none;
 }
 
-/* Maximize/Restore button */
-[data-testid^="window-chrome-"] button[aria-label="maximize/restore"] {
-  background-image: url('/assets/system/full.svg') !important;
+/* Focused state — transparent background */
+.window-btn.window-btn--focus,
+.window-btn:active {
+  background-color: transparent !important;
 }
 
-/* Close button */
-[data-testid^="window-chrome-"] button[aria-label="close"] {
-  background-image: url('/assets/system/exit.svg') !important;
-}
-
-[data-testid^="window-chrome-"] button:hover {
-  opacity: 0.7;
-}
-
-[data-testid^="window-chrome-"] button[aria-label="close"]:hover {
-  opacity: 0.7;
+.window-btn:hover {
+  background-color: rgba(0, 0, 0, 0.1) !important;
 }
 
 [data-window-id] > div:nth-child(2) {
