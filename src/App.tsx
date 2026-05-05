@@ -57,7 +57,7 @@ export default function App() {
     openWindow({
       pid: proc.pid,
       title: '내 컴퓨터',
-      icon: '💻',
+      icon: '/assets/apps/my-computer.svg',
       initialSize: { width: 800, height: 563 },
       initialPosition: { x: 100, y: 60 },
       children: <MyComputer />,
@@ -125,7 +125,9 @@ export default function App() {
           }}
           onDoubleClick={openMyComputer}
         >
-          <div className="desktop-icon">💻</div>
+          <div className="desktop-icon">
+            <img src="/assets/apps/my-computer.svg" alt="" draggable={false} />
+          </div>
           <span className="desktop-icon-label">내 컴퓨터</span>
         </div>
 
