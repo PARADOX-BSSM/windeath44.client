@@ -6,7 +6,7 @@ import { WindowManagerProvider } from '@windeath44/core/window'
 import { NotificationProvider } from '@windeath44/core/notifications'
 import { ContextMenuProvider } from '@windeath44/core/context-menu'
 import { shellFeature, ScaleProvider } from '@windeath44/core/shell'
-import Shell from './Shell'
+import { BootLoader } from './boot/BootLoader'
 import './index.css'
 
 const root = document.getElementById('root')!
@@ -19,7 +19,7 @@ createRoot(root).render(
           <ScaleProvider>
             <NotificationProvider>
               <ContextMenuProvider>
-                <Shell />
+                <BootLoader />
               </ContextMenuProvider>
             </NotificationProvider>
           </ScaleProvider>

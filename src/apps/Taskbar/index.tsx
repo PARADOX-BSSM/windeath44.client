@@ -1,6 +1,17 @@
-import { useEffect, useState } from 'react'
-import { useWindowManager } from '@windeath44/core/window'
-import { useNotifications } from '@windeath44/core/notifications'
+import { useEffect, useState } from 'react';
+import { useWindowManager } from '@windeath44/core/window';
+import { useNotifications } from '@windeath44/core/notifications';
+
+// Taskbar 앱 메니페스트
+export const appManifest = {
+  id: 'app.taskbar',
+  name: 'Taskbar',
+  displayName: '작업표시줄',
+  version: '1.0.0',
+  kind: 'app' as const,
+  autoStart: true,
+  dependencies: ['app.discover'],
+};
 
 interface MenuItem {
   id: string
@@ -19,7 +30,6 @@ const menuItems: MenuItem[] = [
   { id: 'my-computer',icon: '/assets/apps/my-computer.svg', label: '내 컴퓨터' },
 ]
 
-/** URL path → <img>, emoji/text → <span> */
 function Icon({ src, size = 24 }: { src: string; size?: number }) {
   if (src.startsWith('/') || src.startsWith('http')) {
     return <img src={src} alt="" width={size} height={size} draggable={false} />
@@ -37,6 +47,28 @@ function Clock() {
     <span className="taskbar-clock-text">
       {time.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })}
     </span>
+  )
+}
+
+function NotificationBalloon({
+  notification: n,
+  onDismiss,
+}: {
+  notification: { id: string; title: string; body?: string; icon?: string }
+  onDismiss: () => void
+}) {
+  return (
+    <div className="taskbar-balloon">
+      <div className="taskbar-balloon-tail" />
+      <div className="taskbar-balloon-icon">
+        <Icon src={n.icon ?? '🔔'} size={24} />
+      </div>
+      <div className="taskbar-balloon-body">
+        <div className="taskbar-balloon-title">{n.title}</div>
+        {n.body && <div className="taskbar-balloon-desc">{n.body}</div>}
+      </div>
+      <button className="taskbar-balloon-close" onClick={onDismiss}>✕</button>
+    </div>
   )
 }
 
@@ -59,28 +91,6 @@ function TrayNotifications() {
           <Icon src={notif.icon ?? '🔔'} size={16} />
         </div>
       ))}
-    </div>
-  )
-}
-
-function NotificationBalloon({
-  notification: n,
-  onDismiss,
-}: {
-  notification: { id: string; title: string; body?: string; icon?: string }
-  onDismiss: () => void
-}) {
-  return (
-    <div className="taskbar-balloon">
-      <div className="taskbar-balloon-tail" />
-      <div className="taskbar-balloon-icon">
-        <Icon src={n.icon ?? '🔔'} size={24} />
-      </div>
-      <div className="taskbar-balloon-body">
-        <div className="taskbar-balloon-title">{n.title}</div>
-        {n.body && <div className="taskbar-balloon-desc">{n.body}</div>}
-      </div>
-      <button className="taskbar-balloon-close" onClick={onDismiss}>✕</button>
     </div>
   )
 }
@@ -122,7 +132,12 @@ function StartMenu({
   )
 }
 
-export function Taskbar({ onMenuItemClick }: { onMenuItemClick?: (item: MenuItem) => void }) {
+interface TaskbarAppProps {
+  pid: number;
+  onMenuItemClick?: (item: MenuItem) => void;
+}
+
+export function TaskbarApp({ pid, onMenuItemClick }: TaskbarAppProps) {
   const { windows, restore, focus } = useWindowManager()
   const [startOpen, setStartOpen] = useState(false)
 
