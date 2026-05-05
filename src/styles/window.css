@@ -35,7 +35,7 @@
 
 [data-testid^="window-chrome-"] span {
   flex: 1 !important;
-  font-family: 'DOSIyagiBoldface', sans-serif !important;
+  font-family: 'Galmuri11', sans-serif !important;
   font-size: 26px !important;
   line-height: normal !important;
   color: #e774dd !important;
@@ -45,30 +45,46 @@
 }
 
 [data-testid^="window-chrome-"] button {
-  width: 26px !important;
-  height: 26px !important;
-  border: 2.5px solid #e774dd !important;
-  font-size: 16px !important;
-  line-height: 1 !important;
+  width: 25px !important;
+  height: 25px !important;
+  border: none !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  color: #e774dd !important;
+  color: transparent !important;
   flex-shrink: 0;
   padding: 0 !important;
   background: transparent !important;
-  transition: background 80ms ease, color 80ms ease;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  transition: background-color 80ms ease, opacity 80ms ease;
+  cursor: pointer;
+}
+
+/* Minimize button */
+[data-testid^="window-chrome-"] button[aria-label="minimize"] {
+  background-image: url('/assets/system/min.svg') !important;
+}
+
+/* Maximize/Restore button */
+[data-testid^="window-chrome-"] button[aria-label="maximize/restore"] {
+  background-image: url('/assets/system/full.svg') !important;
+}
+
+/* Close button */
+[data-testid^="window-chrome-"] button[aria-label="close"] {
+  background-image: url('/assets/system/exit.svg') !important;
 }
 
 [data-testid^="window-chrome-"] button:hover {
-  background: #e774dd !important;
-  color: #ffd3fb !important;
+  opacity: 0.7;
 }
 
 [data-testid^="window-chrome-"] button[aria-label="close"]:hover {
-  background: #ff4466 !important;
-  border-color: #ff4466 !important;
-  color: white !important;
+  opacity: 0.7;
 }
 
 [data-window-id] > div:nth-child(2) {
