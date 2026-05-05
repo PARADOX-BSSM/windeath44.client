@@ -138,7 +138,7 @@ export function Taskbar({ onMenuItemClick }: { onMenuItemClick?: (item: MenuItem
       <button className="taskbar-start" onClick={() => setStartOpen(!startOpen)}>
         <img
           className="taskbar-start-img"
-          src="/assets/system/btn-start.svg"
+          src="/assets/system/Start.svg"
           alt="시작"
           draggable={false}
         />
