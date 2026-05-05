@@ -44,31 +44,39 @@
   white-space: nowrap !important;
 }
 
-[data-testid^="window-chrome-"] button {
-  width: 26px !important;
-  height: 26px !important;
-  border: 2.5px solid #e774dd !important;
-  font-size: 16px !important;
-  line-height: 1 !important;
+/* Window control buttons — match original frontend design */
+.window-btn {
+  width: 25px !important;
+  height: 25px !important;
+  min-width: 25px !important;
+  min-height: 25px !important;
+  border: none !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  color: #e774dd !important;
   flex-shrink: 0;
   padding: 0 !important;
-  background: transparent !important;
-  transition: background 80ms ease, color 80ms ease;
+  background-color: rgba(0, 0, 0, 0.2) !important;
+  cursor: default;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
 }
 
-[data-testid^="window-chrome-"] button:hover {
-  background: #e774dd !important;
-  color: #ffd3fb !important;
+.window-btn img {
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  display: block !important;
+  pointer-events: none;
 }
 
-[data-testid^="window-chrome-"] button[aria-label="close"]:hover {
-  background: #ff4466 !important;
-  border-color: #ff4466 !important;
-  color: white !important;
+/* Focused state — transparent background */
+.window-btn.window-btn--focus {
+  background-color: transparent !important;
 }
 
 [data-window-id] > div:nth-child(2) {
