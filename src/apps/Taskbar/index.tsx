@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useWindowManager } from '@windeath44/core/window'
 import { useNotifications } from '@windeath44/core/notifications'
 
@@ -73,8 +72,9 @@ function NotificationBalloon({ notification: n, onDismiss }: { notification: { i
 }
 
 function StartMenu({ onItemClick, onClose }: { onItemClick: (item: MenuItem) => void; onClose: () => void }) {
-  return createPortal(
+  return (
     <>
+      {/* Overlay and menu use position:fixed scoped to the 4:3 surface via transform:translateZ(0) */}
       <div className="start-menu-overlay" onClick={onClose} />
       <div className="start-menu">
         <div className="start-menu-sidebar" />
@@ -97,8 +97,7 @@ function StartMenu({ onItemClick, onClose }: { onItemClick: (item: MenuItem) => 
           </button>
         </div>
       </div>
-    </>,
-    document.body,
+    </>
   )
 }
 
