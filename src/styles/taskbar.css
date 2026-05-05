@@ -20,8 +20,9 @@
 /* ── Start button ─────────────────────────────────────────────────────────── */
 
 .taskbar-start {
-  width: 92px;
-  height: 34px;
+  width: fit-content;
+  height: 100%;
+  padding: 4px 12px;
   background: #ffd3fb;
   display: flex;
   align-items: center;
@@ -33,7 +34,14 @@
   outline: none;
   font: inherit;
   color: inherit;
-  padding: 0;
+}
+
+.taskbar-start-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
 }
 
 .taskbar-start::after {
