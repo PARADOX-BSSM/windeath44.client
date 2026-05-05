@@ -62,14 +62,6 @@ export default function App() {
       initialPosition: { x: 100, y: 60 },
       children: <MyComputer />,
     })
-
-    showNotification({
-      type: 'success',
-      title: '내 컴퓨터',
-      body: '내 컴퓨터가 열렸습니다.',
-      icon: '💻',
-      duration: 3000,
-    })
   }
 
   function handleDesktopContextMenu(e: React.MouseEvent) {
@@ -103,16 +95,21 @@ export default function App() {
   }
 
   return (
-    <>
-      <Desktop
-        wallpaper="radial-gradient(ellipse at 60% 40%, #ffd3fb 0%, #dcafdd 50%, #2e2e2e 100%)"
-        style={{ paddingBottom: 40 }}
-      >
+    <Desktop
+      wallpaper="url('/assets/system/wallpaper.svg') center / cover no-repeat, #2e2e2e"
+      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+    >
+      <div className="desktop-surface">
+        {/* Windows are position:fixed, scoped to this surface via transform:translateZ(0) */}
         <WindowRenderer />
+
+        {/* Context-menu catch layer */}
         <div
           style={{ position: 'absolute', inset: 0, zIndex: 0 }}
           onContextMenu={handleDesktopContextMenu}
         />
+
+        {/* Desktop icon: 내 컴퓨터 */}
         <div
           style={{
             position: 'absolute',
@@ -131,9 +128,11 @@ export default function App() {
           <div className="desktop-icon">💻</div>
           <span className="desktop-icon-label">내 컴퓨터</span>
         </div>
+
         <NotificationToasts />
-      </Desktop>
-      <Taskbar onMenuItemClick={handleStartMenuItem} />
-    </>
+
+        <Taskbar onMenuItemClick={handleStartMenuItem} />
+      </div>
+    </Desktop>
   )
 }
