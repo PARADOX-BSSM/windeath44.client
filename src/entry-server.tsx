@@ -2,7 +2,7 @@ import { renderToString } from 'react-dom/server'
 import { SSRProvider, injectStateScript, resolveSSRApp } from '@windeath44/core/ssr'
 import type { HydrationPayload } from '@windeath44/core/ssr'
 import { AppRegistry } from '@windeath44/core/app-registry'
-import App from './App'
+import AppRoot from './boot/BootLoader'
 import { MyComputer } from './apps/MyComputer'
 import type { AppManifest } from '@windeath44/core/app-registry'
 
@@ -26,7 +26,7 @@ export function render(payload: HydrationPayload = { version: 1 }, url: string =
     const AppComponent = appMap[manifest.name]
     content = <AppComponent />
   } else {
-    content = <App />
+    content = <AppRoot />
   }
 
   const html = renderToString(
