@@ -4,7 +4,7 @@ import { ThemeProvider } from '@windeath44/core/theme';
 import { WindowManagerProvider, useWindowManager } from '@windeath44/core/window';
 import { NotificationProvider } from '@windeath44/core/notifications';
 import { ContextMenuProvider } from '@windeath44/core/context-menu';
-import { shellFeature } from '@windeath44/core/shell';
+import { shellFeature, ScaleProvider } from '@windeath44/core/shell';
 import { DragDropProvider } from '@windeath44/core/drag-drop';
 import { startupRegistry } from '../services/startup/StartupRegistry';
 import type { DesktopIcon } from '../apps/DesktopIconsManager/useDesktopIcons';
@@ -235,13 +235,15 @@ export default function AppRoot() {
     <KernelProvider config={{ features: [shellFeature] }}>
       <ThemeProvider defaultTheme="dark">
         <WindowManagerProvider>
-          <NotificationProvider>
-            <ContextMenuProvider>
-              <DragDropProvider>
-                <BootLoader />
-              </DragDropProvider>
-            </ContextMenuProvider>
-          </NotificationProvider>
+          <ScaleProvider>
+            <NotificationProvider>
+              <ContextMenuProvider>
+                <DragDropProvider>
+                  <BootLoader />
+                </DragDropProvider>
+              </ContextMenuProvider>
+            </NotificationProvider>
+          </ScaleProvider>
         </WindowManagerProvider>
       </ThemeProvider>
     </KernelProvider>
