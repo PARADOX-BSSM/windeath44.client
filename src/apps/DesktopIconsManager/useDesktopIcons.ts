@@ -1,156 +1,122 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
-interface Position {
-  x: number;
-  y: number;
-}
+export const GRID_CELL_W  = 100;
+export const GRID_CELL_H  = 130;
+export const GRID_ORIGIN  = { x: 24, y: 24 };
+export const NATIVE_W     = 1280;
+export const NATIVE_H     = 960;
 
-interface DesktopIcon {
+export const CELL_W_CSS  = `calc(${GRID_CELL_W} * var(--vw))`;
+export const CELL_H_CSS  = `calc(${GRID_CELL_H} * var(--vh))`;
+export const ICON_CSS    = `calc(48 * var(--vw))`;
+export const FONT_CSS    = `calc(12 * var(--vh))`;
+export const PAD_TOP_CSS = `calc(8 * var(--vh))`;
+export const GAP_CSS     = `calc(4 * var(--vh))`;
+
+export interface DesktopIcon {
   id: string;
   name: string;
   icon: string;
   appId: string;
 }
 
-interface GridConfig {
-  cellWidth: number;
-  cellHeight: number;
-  gap: number;
+export interface GridPos {
+  col: number;
+  row: number;
 }
 
-// 원본 프론트엔드와 동일한 그리드 설정
-const GRID_CONFIG: GridConfig = {
-  cellWidth: 80,   // 5rem
-  cellHeight: 96,  // 6rem
-  gap: 16,         // 1rem
-};
-
-const CELL_W = GRID_CONFIG.cellWidth + GRID_CONFIG.gap; // 96px
-const CELL_H = GRID_CONFIG.cellHeight + GRID_CONFIG.gap; // 112px
-
-export function useDesktopIcons(icons: DesktopIcon[]) {
-  const [positions, setPositions] = useState<Record<string, Position>>(() => {
-    // localStorage에서 저장된 위치 불러오기
-    const saved = localStorage.getItem('desktop-icon-positions');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {
-        return {};
-      }
-    }
-    return {};
-  });
-
-  const [gridSize, setGridSize] = useState({ cols: 0, rows: 0 });
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-
-  // 그리드 크기 계산
-  const calculateGridSize = useCallback((width: number, height: number) => {
-    const cols = Math.max(0, Math.floor(width / CELL_W));
-    const rows = Math.max(0, Math.floor(height / CELL_H));
-    return { cols, rows };
-  }, []);
-
-  // 초기 위치 계산 (열 우선)
-  const calculateInitialPositions = useCallback((iconList: DesktopIcon[], cols: number, rows: number) => {
-    const newPositions: Record<string, Position> = {};
-    const used = new Set<string>();
-
-    // 저장된 위치가 유효하면 유지
-    Object.entries(positions).forEach(([id, pos]) => {
-      if (pos.x < cols && pos.y < rows) {
-        newPositions[id] = pos;
-        used.add(`${pos.x},${pos.y}`);
-      }
-    });
-
-    // 나머지 아이콘 배치
-    let index = 0;
-    iconList.forEach(icon => {
-      if (newPositions[icon.id]) return;
-
-      for (let i = index; i < cols * rows; i++) {
-        const x = Math.floor(i / rows);
-        const y = i % rows;
-        if (x >= cols) break;
-        
-        const key = `${x},${y}`;
-        if (!used.has(key)) {
-          newPositions[icon.id] = { x, y };
-          used.add(key);
-          index = i + 1;
-          break;
-        }
-      }
-    });
-
-    return newPositions;
-  }, [positions]);
-
-  // 컨테이너 크기 변경 시 그리드 재계산
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const updateGrid = () => {
-      const rect = container.getBoundingClientRect();
-      const { cols, rows } = calculateGridSize(rect.width, rect.height);
-      setGridSize({ cols, rows });
-      
-      const newPositions = calculateInitialPositions(icons, cols, rows);
-      setPositions(newPositions);
-    };
-
-    updateGrid();
-    window.addEventListener('resize', updateGrid);
-    return () => window.removeEventListener('resize', updateGrid);
-  }, [icons, calculateGridSize, calculateInitialPositions]);
-
-  // 위치 저장
-  useEffect(() => {
-    localStorage.setItem('desktop-icon-positions', JSON.stringify(positions));
-  }, [positions]);
-
-  const handleDragEnd = useCallback((id: string, gridX: number, gridY: number) => {
-    if (gridX < 0 || gridY < 0 || gridX >= gridSize.cols || gridY >= gridSize.rows) return;
-    
-    // 충돌 검사
-    const isCollision = Object.entries(positions).some(
-      ([otherId, pos]) => otherId !== id && pos.x === gridX && pos.y === gridY
-    );
-    if (isCollision) return;
-
-    setPositions(prev => ({ ...prev, [id]: { x: gridX, y: gridY } }));
-  }, [positions, gridSize]);
-
-  const pixelToGrid = useCallback((pixelX: number, pixelY: number) => {
-    return {
-      x: Math.round(pixelX / CELL_W),
-      y: Math.round(pixelY / CELL_H),
-    };
-  }, []);
-
-  const gridToPixel = useCallback((gridX: number, gridY: number) => {
-    return {
-      x: gridX * CELL_W,
-      y: gridY * CELL_H,
-    };
-  }, []);
-
+// 그리드 → 퍼센트 CSS 값 (항상 디자인 공간 기준 — 실제 container 크기와 일치)
+export function gridToPercent(col: number, row: number) {
   return {
-    positions,
-    selectedId,
-    setSelectedId,
-    containerRef,
-    handleDragEnd,
-    pixelToGrid,
-    gridToPixel,
-    CELL_W,
-    CELL_H,
+    left: `${((col * GRID_CELL_W + GRID_ORIGIN.x) / NATIVE_W) * 100}%`,
+    top:  `${((row * GRID_CELL_H + GRID_ORIGIN.y) / NATIVE_H) * 100}%`,
   };
 }
 
-export type { DesktopIcon, Position };
-export { GRID_CONFIG, CELL_W, CELL_H };
+// 디자인 공간 픽셀 → 가장 가까운 그리드 셀
+export function pixelToGrid(px: number, py: number): GridPos {
+  const col = Math.max(0, Math.round((px - GRID_ORIGIN.x) / GRID_CELL_W));
+  const row = Math.max(0, Math.round((py - GRID_ORIGIN.y) / GRID_CELL_H));
+  return { col, row };
+}
+
+// 디자인 해상도 기준 그리드 최대치 (고정)
+export const DESIGN_MAX_COLS = Math.max(1, Math.floor((NATIVE_W - GRID_ORIGIN.x) / GRID_CELL_W)); // 11
+export const DESIGN_MAX_ROWS = Math.max(1, Math.floor((NATIVE_H - GRID_ORIGIN.y) / GRID_CELL_H)); // 6
+
+function buildPositions(
+  icons: DesktopIcon[],
+  saved: Record<string, GridPos>,
+  maxCols: number,
+  maxRows: number,
+): Record<string, GridPos> {
+  const result: Record<string, GridPos> = {};
+  const used = new Set<string>();
+
+  for (const icon of icons) {
+    const pos = saved[icon.id];
+    if (pos && pos.col < maxCols && pos.row < maxRows) {
+      result[icon.id] = pos;
+      used.add(`${pos.col},${pos.row}`);
+    }
+  }
+
+  let idx = 0;
+  for (const icon of icons) {
+    if (result[icon.id]) continue;
+    while (idx < maxCols * maxRows) {
+      const col = Math.floor(idx / maxRows);
+      const row = idx % maxRows;
+      idx++;
+      if (col >= maxCols) break;
+      const key = `${col},${row}`;
+      if (!used.has(key)) {
+        result[icon.id] = { col, row };
+        used.add(key);
+        break;
+      }
+    }
+  }
+
+  return result;
+}
+
+const STORAGE_KEY = 'desktop-icon-positions';
+
+export function useDesktopIcons(icons: DesktopIcon[]) {
+  const [positions, setPositions] = useState<Record<string, GridPos>>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const positionsRef = useRef(positions);
+  positionsRef.current = positions;
+
+  useEffect(() => {
+    setPositions(prev => buildPositions(icons, prev, DESIGN_MAX_COLS, DESIGN_MAX_ROWS));
+  }, [icons]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(positions));
+  }, [positions]);
+
+  const handleDrop = useCallback((id: string, col: number, row: number) => {
+    const clampedCol = Math.max(0, Math.min(col, DESIGN_MAX_COLS - 1));
+    const clampedRow = Math.max(0, Math.min(row, DESIGN_MAX_ROWS - 1));
+
+    const collision = Object.entries(positionsRef.current).some(
+      ([otherId, pos]) => otherId !== id && pos.col === clampedCol && pos.row === clampedRow,
+    );
+    if (collision) return;
+
+    setPositions(prev => ({ ...prev, [id]: { col: clampedCol, row: clampedRow } }));
+  }, []);
+
+  return { positions, selectedId, setSelectedId, containerRef, handleDrop };
+}

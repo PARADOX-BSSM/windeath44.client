@@ -1,42 +1,23 @@
-/* ══════════════════════════════════════════════════════════════════════════
-   Desktop
-   ══════════════════════════════════════════════════════════════════════════ */
+[data-windeath44-desktop] {
+  background: #2e2e2e;
+}
 
-/* ── 4:3 surface ──────────────────────────────────────────────────────── */
-/*
-   transform: translateZ(0) creates a new containing block for
-   position:fixed descendants — windows, taskbar, toasts, menus
-   are all scoped inside the 4:3 box.
-*/
-
-.desktop-surface {
-  position: relative;
-  aspect-ratio: 4 / 3;
-  width: min(100vw, calc(100vh * 4 / 3));
-  height: min(100vh, calc(100vw * 3 / 4));
-  flex-shrink: 0;
-  /* skeleton.png pattern over pink base — matches original frontend */
+[data-windeath44-display] {
   background-color: #ffbbf5;
   background-image: url('/assets/system/skeleton.png');
   background-size: cover;
   background-position: center;
-  transform: translateZ(0);
-  overflow: hidden;
 }
 
-/* ── Desktop icons ────────────────────────────────────────────────────── */
-
 .desktop-icon {
-  width: 56px;
-  height: 56px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .desktop-icon img {
-  width: 48px;
-  height: 48px;
+  width: calc(48 * var(--vw));
+  height: calc(48 * var(--vh));
   object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
@@ -44,9 +25,9 @@
 
 .desktop-icon-label {
   font-family: 'Galmuri11', sans-serif;
-  font-size: 12px;
+  font-size: calc(12 * var(--vh));
   color: #2e2e2e;
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
   text-align: center;
-  max-width: 72px;
+  max-width: calc(72 * var(--vw));
 }
