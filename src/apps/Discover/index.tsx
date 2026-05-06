@@ -52,7 +52,7 @@ export function Discover({ pid, desktopIcons, onIconDoubleClick, children }: Dis
   };
 
   return (
-    <Desktop wallpaper="#2e2e2e">
+    <Desktop>
       <DisplayProvider aspectRatio={4 / 3} designWidth={1280} designHeight={960}>
         <WindowRenderer />
         <div
