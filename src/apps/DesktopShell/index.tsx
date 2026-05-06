@@ -2,7 +2,7 @@ import { Desktop } from '@windeath44/core/shell';
 import { useWindowManager, Window } from '@windeath44/core/window';
 import { useContextMenu } from '@windeath44/core/context-menu';
 import { useKernel } from '@windeath44/core/react';
-import { Taskbar } from '../Taskbar';
+import { TaskbarApp } from '../Taskbar';
 import type { MenuItem } from '../Taskbar';
 import { DesktopIconsManager } from '../DesktopIconsManager';
 import type { DesktopIcon } from '../DesktopIconsManager/useDesktopIcons';
@@ -78,7 +78,7 @@ export function DesktopShell({
         />
 
         {/* 작업표시줄 */}
-        <Taskbar onMenuItemClick={onStartMenuItemClick} />
+        <TaskbarApp pid={kernel.initProcess.pid} onMenuItemClick={onStartMenuItemClick} />
       </div>
     </Desktop>
   );
