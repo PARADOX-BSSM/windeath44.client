@@ -1,6 +1,20 @@
-import { useEffect, useState } from 'react'
-import { useWindowManager } from '@windeath44/core/window'
-import { useNotifications } from '@windeath44/core/notifications'
+import { useEffect, useState } from 'react';
+import { useWindowManager } from '@windeath44/core/window';
+import { useNotifications } from '@windeath44/core/notifications';
+
+// Taskbar 앱 메니페스트
+export const appManifest = {
+  id: 'app.taskbar',
+  name: 'Taskbar',
+  displayName: '작업표시줄',
+  version: '1.0.0',
+  kind: 'app' as const,
+  priority: 'critical' as const,
+  autoStart: true,
+  dependencies: ['app.discover'],
+  // component는 아래 TaskbarApp 정의 후 채워짐
+  get component() { return TaskbarApp; },
+};
 
 interface MenuItem {
   id: string
@@ -10,16 +24,6 @@ interface MenuItem {
   onClick?: () => void
 }
 
-const menuItems: MenuItem[] = [
-  { id: 'memorial',   icon: '/assets/apps/memorial.svg',    label: '추모관',      hasSubmenu: true },
-  { id: 'community',  icon: '/assets/apps/community.svg',   label: '커뮤니티',    hasSubmenu: true },
-  { id: 'search',     icon: '/assets/apps/search.svg',      label: '추모관 검색' },
-  { id: 'chatbot',    icon: '/assets/apps/chatbot.svg',      label: '채팅봇' },
-  { id: 'settings',   icon: '/assets/apps/settings.svg',    label: '설정' },
-  { id: 'my-computer',icon: '/assets/apps/my-computer.svg', label: '내 컴퓨터' },
-]
-
-/** URL path → <img>, emoji/text → <span> */
 function Icon({ src, size = 24 }: { src: string; size?: number }) {
   if (src.startsWith('/') || src.startsWith('http')) {
     return <img src={src} alt="" width={size} height={size} draggable={false} />
@@ -37,6 +41,28 @@ function Clock() {
     <span className="taskbar-clock-text">
       {time.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })}
     </span>
+  )
+}
+
+function NotificationBalloon({
+  notification: n,
+  onDismiss,
+}: {
+  notification: { id: string; title: string; body?: string; icon?: string }
+  onDismiss: () => void
+}) {
+  return (
+    <div className="taskbar-balloon">
+      <div className="taskbar-balloon-tail" />
+      <div className="taskbar-balloon-icon">
+        <Icon src={n.icon ?? '🔔'} size={24} />
+      </div>
+      <div className="taskbar-balloon-body">
+        <div className="taskbar-balloon-title">{n.title}</div>
+        {n.body && <div className="taskbar-balloon-desc">{n.body}</div>}
+      </div>
+      <button className="taskbar-balloon-close" onClick={onDismiss}>✕</button>
+    </div>
   )
 }
 
@@ -63,32 +89,12 @@ function TrayNotifications() {
   )
 }
 
-function NotificationBalloon({
-  notification: n,
-  onDismiss,
-}: {
-  notification: { id: string; title: string; body?: string; icon?: string }
-  onDismiss: () => void
-}) {
-  return (
-    <div className="taskbar-balloon">
-      <div className="taskbar-balloon-tail" />
-      <div className="taskbar-balloon-icon">
-        <Icon src={n.icon ?? '🔔'} size={24} />
-      </div>
-      <div className="taskbar-balloon-body">
-        <div className="taskbar-balloon-title">{n.title}</div>
-        {n.body && <div className="taskbar-balloon-desc">{n.body}</div>}
-      </div>
-      <button className="taskbar-balloon-close" onClick={onDismiss}>✕</button>
-    </div>
-  )
-}
-
 function StartMenu({
+  items,
   onItemClick,
   onClose,
 }: {
+  items: MenuItem[]
   onItemClick: (item: MenuItem) => void
   onClose: () => void
 }) {
@@ -98,21 +104,23 @@ function StartMenu({
       <div className="start-menu">
         <div className="start-menu-sidebar" />
         <div className="start-menu-content">
-          {menuItems.map((item) => (
-            <button
-              key={item.id}
-              className="start-menu-item"
-              onClick={() => { onItemClick(item); onClose() }}
-            >
-              <div className="start-menu-item-icon">
-                <Icon src={item.icon} size={28} />
-              </div>
-              <span className="start-menu-item-label">{item.label}</span>
-              {item.hasSubmenu && <span className="start-menu-item-arrow">▶</span>}
-            </button>
-          ))}
+          <div className="start-menu-app-list">
+            {items.map((item) => (
+              <button
+                key={item.id}
+                className="start-menu-item"
+                onClick={() => { onItemClick(item); onClose() }}
+              >
+                <div className="start-menu-item-icon">
+                  <Icon src={item.icon} size={28} />
+                </div>
+                <span className="start-menu-item-label">{item.label}</span>
+                {item.hasSubmenu && <span className="start-menu-item-arrow">▶</span>}
+              </button>
+            ))}
+          </div>
           <div className="start-menu-divider" />
-          <button className="start-menu-item" onClick={onClose}>
+          <button className="start-menu-item start-menu-item-disabled" disabled>
             <div className="start-menu-item-icon">⏻</div>
             <span className="start-menu-item-label">시스템 종료...</span>
           </button>
@@ -122,7 +130,13 @@ function StartMenu({
   )
 }
 
-export function Taskbar({ onMenuItemClick }: { onMenuItemClick?: (item: MenuItem) => void }) {
+interface TaskbarAppProps {
+  pid: number;
+  menuItems?: MenuItem[];
+  onMenuItemClick?: (item: MenuItem) => void;
+}
+
+export function TaskbarApp({ pid, menuItems: propMenuItems, onMenuItemClick }: TaskbarAppProps) {
   const { windows, restore, focus } = useWindowManager()
   const [startOpen, setStartOpen] = useState(false)
 
@@ -130,15 +144,19 @@ export function Taskbar({ onMenuItemClick }: { onMenuItemClick?: (item: MenuItem
     <div className="taskbar">
       {startOpen && (
         <StartMenu
+          items={propMenuItems ?? []}
           onItemClick={(item) => onMenuItemClick?.(item)}
           onClose={() => setStartOpen(false)}
         />
       )}
 
-      <button className="taskbar-start" onClick={() => setStartOpen(!startOpen)}>
+      <button
+        className={`taskbar-start${startOpen ? ' active' : ''}`}
+        onClick={() => setStartOpen(!startOpen)}
+      >
         <img
           className="taskbar-start-img"
-          src="/assets/system/btn-start.svg"
+          src="/assets/system/Start.svg"
           alt="시작"
           draggable={false}
         />

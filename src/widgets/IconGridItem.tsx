@@ -11,6 +11,10 @@ interface IconGridItemProps {
 export function IconGridItem({ icon, label, style, onClick }: IconGridItemProps) {
   const t = tokens
 
+  const iconEl = typeof icon === 'string'
+    ? <img src={icon} alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} draggable={false} />
+    : icon ?? <div style={{ width: 48, height: 48 }} />
+
   const content = (
     <>
       <div
@@ -24,7 +28,7 @@ export function IconGridItem({ icon, label, style, onClick }: IconGridItemProps)
           overflow: 'hidden',
         }}
       >
-        {icon ?? <div style={{ width: 48, height: 48 }} />}
+        {iconEl}
       </div>
       <div
         style={{

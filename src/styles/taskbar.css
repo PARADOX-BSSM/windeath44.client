@@ -1,27 +1,25 @@
-/* ══════════════════════════════════════════════════════════════════════════
-   Taskbar — Figma node 839:3054
-   ══════════════════════════════════════════════════════════════════════════ */
+[data-windeath44-display] {
+  position: relative;
+}
 
 .taskbar {
-  position: fixed;
+  position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 42px;
+  height: calc(42 * var(--vh));
   background: #ffd3fb;
   border-top: 1px solid #2e2e2e;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 20px;
+  gap: calc(6 * var(--vw));
+  padding: 0 calc(20 * var(--vw));
   z-index: 9000;
 }
 
-/* ── Start button ─────────────────────────────────────────────────────────── */
-
 .taskbar-start {
-  width: 92px;
-  height: 34px;
+  height: calc(34 * var(--vh));
+  padding: calc(4 * var(--vh)) calc(10 * var(--vw));
   background: #ffd3fb;
   display: flex;
   align-items: center;
@@ -33,7 +31,6 @@
   outline: none;
   font: inherit;
   color: inherit;
-  padding: 0;
 }
 
 .taskbar-start::after {
@@ -42,24 +39,29 @@
   inset: 0;
   pointer-events: none;
   box-shadow:
-    inset -1.5px -1.5px 0 0 #ffbbf5,
-    inset 1.5px 1.5px 0 0 white,
-    inset -3px -3px 0 0 #dcafdd;
+    inset -1px -1px 0 0 #ffbbf5,
+    inset 1px 1px 0 0 white,
+    inset -2px -2px 0 0 #dcafdd;
+}
+
+.taskbar-start.active::after {
+  box-shadow:
+    inset -1px -1px 0 0 white,
+    inset 1.5px 1.5px 0 0 #2e2e2e,
+    inset -2px -2px 0 0 #ffbbf5,
+    inset 2px 2px 0 0 #dcafdd;
 }
 
 .taskbar-start-img {
-  width: 100%;
   height: 100%;
-  object-fit: contain;
+  width: auto;
   display: block;
   user-select: none;
 }
 
-/* ── Tabs area ────────────────────────────────────────────────────────────── */
-
 .taskbar-tabs {
   display: flex;
-  gap: 5px;
+  gap: calc(5 * var(--vw));
   flex: 1;
   overflow: hidden;
   align-items: center;
@@ -67,11 +69,11 @@
 
 .taskbar-tab {
   display: flex;
-  gap: 6px;
+  gap: calc(6 * var(--vw));
   align-items: center;
-  width: 185px;
-  height: 34px;
-  padding: 5px 6px;
+  width: calc(185 * var(--vw));
+  height: calc(36 * var(--vh));
+  padding: 0 calc(6 * var(--vw));
   background: #ffd3fb;
   overflow: hidden;
   cursor: pointer;
@@ -86,35 +88,31 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  box-shadow:
-    inset -1.5px -1.5px 0 0 #ffbbf5,
-    inset 1.5px 1.5px 0 0 white,
-    inset -3px -3px 0 0 #dcafdd;
-}
-
-.taskbar-tab.active::after {
-  box-shadow:
-    inset -1.5px -1.5px 0 0 #2e2e2e,
-    inset 1.5px 1.5px 0 0 white,
-    inset -3px -3px 0 0 #dcafdd,
-    inset 3px 3px 0 0 #ffbbf5;
 }
 
 .taskbar-tab.minimized::after {
   box-shadow:
-    inset -1.5px -1.5px 0 0 #ffbbf5,
-    inset 1.5px 1.5px 0 0 white,
-    inset -3px -3px 0 0 #dcafdd;
+    inset -1px -1px 0 0 #ffbbf5,
+    inset 1px 1px 0 0 white,
+    inset -2px -2px 0 0 #dcafdd;
+}
+
+.taskbar-tab.active::after {
+  box-shadow:
+    inset -1px -1px 0 0 white,
+    inset 1.5px 1.5px 0 0 #2e2e2e,
+    inset -2px -2px 0 0 #ffbbf5,
+    inset 2px 2px 0 0 #dcafdd;
 }
 
 .taskbar-tab-icon {
-  width: 25px;
-  height: 25px;
+  width: calc(25 * var(--vh));
+  height: calc(25 * var(--vh));
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 16px;
+  font-size: calc(16 * var(--vh));
 }
 
 .taskbar-tab-icon img {
@@ -126,8 +124,8 @@
 .taskbar-tab-label {
   flex: 1;
   font-family: 'Galmuri11', sans-serif;
-  font-size: 17px;
-  line-height: 15px;
+  font-size: calc(17 * var(--vh));
+  line-height: 1;
   color: #2e2e2e;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -135,14 +133,12 @@
   min-width: 0;
 }
 
-/* ── Tray (clock + notifications) ─────────────────────────────────────────── */
-
 .taskbar-tray {
   display: flex;
   align-items: center;
-  gap: 7px;
-  height: 34px;
-  padding: 12px 15px;
+  gap: calc(7 * var(--vw));
+  height: calc(36 * var(--vh));
+  padding: 0 calc(15 * var(--vw));
   background: #ffd3fb;
   position: relative;
   flex-shrink: 0;
@@ -159,41 +155,36 @@
 }
 
 .taskbar-tray-icon {
-  width: 25px;
-  height: 25px;
+  width: calc(25 * var(--vh));
+  height: calc(25 * var(--vh));
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: calc(16 * var(--vh));
   cursor: pointer;
 }
 
-.taskbar-clock {
-  display: flex;
-  align-items: center;
-}
+.taskbar-clock { display: flex; align-items: center; }
 
 .taskbar-clock-text {
   font-family: 'Galmuri11', sans-serif;
-  font-size: 17px;
-  line-height: 15px;
+  font-size: calc(17 * var(--vh));
+  line-height: 1;
   color: #2e2e2e;
 }
 
-/* ── XP-style balloon notification ───────────────────────────────────────── */
-
 .taskbar-balloon {
   position: absolute;
-  bottom: 50px;
+  bottom: calc(50 * var(--vh));
   left: 50%;
   transform: translateX(-50%);
-  min-width: 200px;
-  max-width: 280px;
+  min-width: calc(200 * var(--vw));
+  max-width: calc(280 * var(--vw));
   background: #ffd3fb;
   border: 2px solid #e774dd;
-  padding: 12px 16px;
+  padding: calc(12 * var(--vh)) calc(16 * var(--vw));
   display: flex;
-  gap: 8px;
+  gap: calc(8 * var(--vw));
   align-items: flex-start;
   z-index: 9999;
   white-space: nowrap;
@@ -213,44 +204,36 @@
 }
 
 .taskbar-balloon-icon {
-  width: 32px;
-  height: 32px;
+  width: calc(32 * var(--vh));
+  height: calc(32 * var(--vh));
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 24px;
+  font-size: calc(24 * var(--vh));
   background: #dcafdd;
   border: 2px solid #e774dd;
 }
 
-.taskbar-balloon-icon img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-
-.taskbar-balloon-body {
-  flex: 1;
-  min-width: 0;
-}
+.taskbar-balloon-icon img { width: 75%; height: 75%; object-fit: contain; }
+.taskbar-balloon-body { flex: 1; min-width: 0; }
 
 .taskbar-balloon-title {
   font-family: 'Galmuri11', sans-serif;
   font-weight: 600;
-  font-size: 14px;
+  font-size: calc(14 * var(--vh));
   color: #2e2e2e;
 }
 
 .taskbar-balloon-desc {
   font-family: 'Galmuri11', sans-serif;
-  font-size: 12px;
+  font-size: calc(12 * var(--vh));
   color: #9a5a95;
-  margin-top: 4px;
+  margin-top: calc(4 * var(--vh));
 }
 
 .taskbar-balloon-close {
-  font-size: 14px;
+  font-size: calc(14 * var(--vh));
   color: #e774dd;
   flex-shrink: 0;
   cursor: pointer;
@@ -260,44 +243,30 @@
   line-height: 1;
 }
 
-/* ── Tray notification icons (background apps) ───────────────────────────── */
-
-.taskbar-tray-notifications {
-  display: flex;
-  gap: 2px;
-  align-items: center;
-}
-
-.taskbar-tray-notification-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
+.taskbar-tray-notifications { display: flex; gap: 2px; align-items: center; }
+.taskbar-tray-notification-wrapper { position: relative; display: flex; align-items: center; }
 
 .taskbar-tray-notification-icon {
-  width: 25px;
-  height: 25px;
+  width: calc(25 * var(--vh));
+  height: calc(25 * var(--vh));
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: calc(16 * var(--vh));
   cursor: pointer;
 }
 
-/* ══════════════════════════════════════════════════════════════════════════
-   Start Menu — Figma node 3226:7879
-   ══════════════════════════════════════════════════════════════════════════ */
-
 .start-menu-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: 8999;
 }
 
 .start-menu {
-  position: fixed;
-  bottom: 42px;
+  position: absolute;
+  bottom: calc(42 * var(--vh));
   left: 0;
+  height: calc(500 * var(--vh));
   display: flex;
   z-index: 9001;
   background: #ffd3fb;
@@ -316,7 +285,7 @@
 }
 
 .start-menu-sidebar {
-  width: 60px;
+  width: calc(60 * var(--vw));
   align-self: stretch;
   background: #ffbbf5;
   flex-shrink: 0;
@@ -325,15 +294,22 @@
 .start-menu-content {
   display: flex;
   flex-direction: column;
-  width: 260px;
+  width: calc(260 * var(--vw));
+  overflow: hidden;
+}
+
+.start-menu-app-list {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .start-menu-item {
   display: flex;
-  gap: 12px;
-  height: 64px;
+  gap: calc(12 * var(--vw));
+  height: calc(48 * var(--vh));
   align-items: center;
-  padding: 8px 12px;
+  padding: calc(5 * var(--vh)) calc(12 * var(--vw));
   width: 100%;
   cursor: pointer;
   background: transparent;
@@ -344,28 +320,25 @@
   text-align: left;
 }
 
-.start-menu-item:hover {
-  background: #e774dd;
-}
-
-.start-menu-item:hover .start-menu-item-label {
-  color: white;
-}
+.start-menu-item:hover { background: #e774dd; }
+.start-menu-item:hover .start-menu-item-label { color: white; }
 
 .start-menu-item-icon {
-  width: 48px;
-  height: 48px;
+  width: calc(32 * var(--vh));
+  height: calc(32 * var(--vh));
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
+  font-size: calc(20 * var(--vh));
   flex-shrink: 0;
 }
+
+.start-menu-item-icon img { width: 100%; height: 100%; object-fit: contain; }
 
 .start-menu-item-label {
   flex: 1;
   font-family: 'Galmuri11', sans-serif;
-  font-size: 20px;
+  font-size: calc(15 * var(--vh));
   line-height: normal;
   color: #2e2e2e;
   min-width: 0;
@@ -375,14 +348,21 @@
 }
 
 .start-menu-item-arrow {
-  font-size: 12px;
+  font-size: calc(12 * var(--vh));
   color: #2e2e2e;
   flex-shrink: 0;
 }
 
-.start-menu-item:hover .start-menu-item-arrow {
-  color: white;
+.start-menu-item:hover .start-menu-item-arrow { color: white; }
+
+.start-menu-item-disabled {
+  opacity: 0.4;
+  cursor: not-allowed !important;
 }
+
+.start-menu-item-disabled:hover { background: transparent; }
+.start-menu-item-disabled:hover .start-menu-item-label { color: #2e2e2e; }
+.start-menu-item-disabled:hover .start-menu-item-arrow { color: #2e2e2e; }
 
 .start-menu-divider {
   width: 100%;
