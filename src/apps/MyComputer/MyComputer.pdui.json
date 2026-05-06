@@ -1,48 +1,155 @@
 {
   "version": 1,
-  "meta": { "title": "MyComputer" },
+  "meta": { "title": "MyComputer", "author": "PARADOX-BSSM" },
   "root": {
     "type": "Container",
-    "props": { "layout": "horizontal", "gap": 30, "padding": 30, "style": { "background": "#ffd3fb", "height": "100%", "overflow": "hidden" } },
+    "props": {
+      "layout": "horizontal",
+      "gap": "1.875rem",
+      "padding": "1.875rem",
+      "style": {
+        "background": "#ffd3fb",
+        "height": "100%",
+        "overflow": "hidden",
+        "boxSizing": "border-box"
+      }
+    },
     "children": [
       {
-        "type": "ProfileSection",
-        "props": { "name": "방태양" }
+        "type": "Container",
+        "props": {
+          "layout": "vertical",
+          "gap": 0,
+          "style": {
+            "width": "fit-content",
+            "height": "100%",
+            "flexShrink": 0,
+            "justifyContent": "space-between",
+            "alignItems": "center"
+          }
+        },
+        "children": [
+          {
+            "type": "ProfileCard",
+            "props": { "name": "게스트" }
+          },
+          {
+            "type": "Container",
+            "props": {
+              "layout": "vertical",
+              "gap": "1rem",
+              "style": { "alignItems": "center" }
+            },
+            "children": [
+              {
+                "type": "Button",
+                "props": { "label": "로그인", "style": { "width": 116 } }
+              }
+            ]
+          }
+        ]
       },
       {
         "type": "Container",
-        "props": { "layout": "vertical", "gap": 5, "padding": "5px 10px", "style": { "flex": 1, "minWidth": 0, "overflow": "hidden" } },
+        "props": {
+          "layout": "vertical",
+          "gap": "0.25rem",
+          "padding": "0.5rem 1rem",
+          "style": {
+            "flex": "1 0 0",
+            "minWidth": 0,
+            "overflow": "hidden",
+            "boxShadow": "inset -1px -1px 0 0 #2e2e2e, inset 1px 1px 0 0 #fff, inset -2px -2px 0 0 #dcafdd, inset 2px 2px 0 0 #ffbbf5",
+            "background": "#ffd3fb"
+          }
+        },
         "children": [
           {
             "type": "Container",
-            "props": { "layout": "vertical", "gap": 4 },
+            "props": {
+              "layout": "vertical",
+              "gap": "0.25rem",
+              "style": { "width": "100%", "flex": "1 0 0", "minHeight": 0, "overflow": "hidden" }
+            },
             "children": [
               {
-                "type": "Label",
-                "props": { "text": "최근 방문한 추모관", "style": { "fontSize": 20, "fontFamily": "'Galmuri11', sans-serif", "color": "#2e2e2e" } }
+                "type": "SectionTitle",
+                "props": { "text": "최근 방문한 추모관" }
               },
               {
-                "type": "ScrollableSection",
-                "props": { "height": 186 },
+                "type": "SunkenPanel",
                 "children": [
-                  { "type": "IconGrid", "props": {} }
+                  {
+                    "type": "ScrollBox",
+                    "props": {
+                      "style": {
+                        "display": "flex",
+                        "flexDirection": "row",
+                        "flexWrap": "wrap",
+                        "gap": "1.5rem",
+                        "padding": "0.5rem",
+                        "alignContent": "flex-start"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "IconGridItem",
+                        "props": { "label": "호시노\n아이", "icon": "/assets/apps/memorial.svg" }
+                      },
+                      {
+                        "type": "IconGridItem",
+                        "props": { "label": "야가미\n라이토", "icon": "/assets/apps/memorial.svg" }
+                      },
+                      {
+                        "type": "IconGridItem",
+                        "props": { "label": "포트거스\nD. 에이스", "icon": "/assets/apps/memorial.svg" }
+                      },
+                      {
+                        "type": "IconGridItem",
+                        "props": { "label": "사토\n카즈마", "icon": "/assets/apps/memorial.svg" }
+                      }
+                    ]
+                  }
                 ]
               }
             ]
           },
           {
             "type": "Container",
-            "props": { "layout": "vertical", "gap": 4 },
+            "props": {
+              "layout": "vertical",
+              "gap": "0.25rem",
+              "style": { "width": "100%", "flex": "1 0 0", "minHeight": 0, "overflow": "hidden" }
+            },
             "children": [
               {
-                "type": "Label",
-                "props": { "text": "작성한 추모글", "style": { "fontSize": 20, "fontFamily": "'Galmuri11', sans-serif", "color": "#2e2e2e" } }
+                "type": "SectionTitle",
+                "props": { "text": "상주 추모관 목록" }
               },
               {
-                "type": "ScrollableSection",
-                "props": { "height": 186 },
+                "type": "SunkenPanel",
                 "children": [
-                  { "type": "PostList", "props": {} }
+                  {
+                    "type": "ScrollBox",
+                    "props": {
+                      "style": {
+                        "padding": "0.5rem",
+                        "display": "flex",
+                        "flexDirection": "column",
+                        "gap": "0.5rem"
+                      }
+                    },
+                    "children": [
+                      {
+                        "type": "IconGridItem",
+                        "props": { "label": "호시노\n아이", "icon": "/assets/apps/memorial.svg" }
+                      },
+                      {
+                        "type": "IconGridItem",
+                        "props": { "label": "카타쿠리\n샬롯", "icon": "/assets/apps/memorial.svg" }
+                      }
+                    ]
+                  }
                 ]
               }
             ]
