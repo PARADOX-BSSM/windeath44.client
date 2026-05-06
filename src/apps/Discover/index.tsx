@@ -53,13 +53,13 @@ export function Discover({ pid, desktopIcons, onIconDoubleClick, children }: Dis
 
   return (
     <Desktop>
+      <div
+        style={{ position: 'fixed', inset: 0, zIndex: 0 }}
+        onPointerDown={blur}
+        onContextMenu={handleContextMenu}
+      />
       <DisplayProvider aspectRatio={4 / 3} designWidth={1280} designHeight={960}>
         <WindowRenderer />
-        <div
-          style={{ position: 'absolute', inset: 0, zIndex: 0 }}
-          onPointerDown={blur}
-          onContextMenu={handleContextMenu}
-        />
         <DesktopIconsManager
           pid={pid}
           icons={desktopIcons}

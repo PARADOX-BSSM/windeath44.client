@@ -1,15 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
-export const GRID_CELL_W  = 100;
-export const GRID_CELL_H  = 130;
+export const GRID_CELL_W  = 96;
+export const GRID_CELL_H  = 112;
 export const GRID_ORIGIN  = { x: 24, y: 24 };
 export const NATIVE_W     = 1280;
 export const NATIVE_H     = 960;
 
 export const CELL_W_CSS  = `calc(${GRID_CELL_W} * var(--vw))`;
 export const CELL_H_CSS  = `calc(${GRID_CELL_H} * var(--vh))`;
-export const ICON_CSS    = `calc(48 * var(--vw))`;
-export const FONT_CSS    = `calc(12 * var(--vh))`;
+export const ICON_CSS    = `calc(64 * var(--vw))`;
+export const FONT_CSS    = `calc(16 * var(--vh))`;
 export const PAD_TOP_CSS = `calc(8 * var(--vh))`;
 export const GAP_CSS     = `calc(4 * var(--vh))`;
 

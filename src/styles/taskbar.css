@@ -266,6 +266,7 @@
   position: absolute;
   bottom: calc(42 * var(--vh));
   left: 0;
+  height: calc(500 * var(--vh));
   display: flex;
   z-index: 9001;
   background: #ffd3fb;
