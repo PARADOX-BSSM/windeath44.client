@@ -91,20 +91,16 @@ function DesktopIconItem({
       }
     };
 
-    const onUp = () => {
+    const onUp = (upE: PointerEvent) => {
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerup', onUp);
       if (dragStarted) {
-        // 드래그가 실제로 발생한 경우에만 drop 처리
         const rect = containerRef.current?.getBoundingClientRect();
         if (rect) {
-          const p = pointerPosRef.current;
-          if (p) {
-            const designX = (p.x - rect.left) * NATIVE_W / rect.width;
-            const designY = (p.y - rect.top)  * NATIVE_H / rect.height;
-            const { col, row } = pixelToGrid(designX, designY);
-            onDrop(icon.id, col, row);
-          }
+          const designX = (upE.clientX - rect.left) * NATIVE_W / rect.width;
+          const designY = (upE.clientY - rect.top)  * NATIVE_H / rect.height;
+          const { col, row } = pixelToGrid(designX, designY);
+          onDrop(icon.id, col, row);
         }
         setIsDragging(false);
         endDrag();

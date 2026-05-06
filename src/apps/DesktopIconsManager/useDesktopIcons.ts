@@ -35,8 +35,8 @@ export function gridToPercent(col: number, row: number) {
 
 // 디자인 공간 픽셀 → 가장 가까운 그리드 셀
 export function pixelToGrid(px: number, py: number): GridPos {
-  const col = Math.max(0, Math.round((px - GRID_ORIGIN.x) / GRID_CELL_W));
-  const row = Math.max(0, Math.round((py - GRID_ORIGIN.y) / GRID_CELL_H));
+  const col = Math.max(0, Math.floor((px - GRID_ORIGIN.x) / GRID_CELL_W));
+  const row = Math.max(0, Math.floor((py - GRID_ORIGIN.y) / GRID_CELL_H));
   return { col, row };
 }
 
