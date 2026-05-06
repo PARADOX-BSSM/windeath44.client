@@ -9,8 +9,11 @@ export const appManifest = {
   displayName: '작업표시줄',
   version: '1.0.0',
   kind: 'app' as const,
+  priority: 'critical' as const,
   autoStart: true,
   dependencies: ['app.discover'],
+  // component는 아래 TaskbarApp 정의 후 채워짐
+  get component() { return TaskbarApp; },
 };
 
 interface MenuItem {
@@ -20,15 +23,6 @@ interface MenuItem {
   hasSubmenu?: boolean
   onClick?: () => void
 }
-
-const menuItems: MenuItem[] = [
-  { id: 'memorial',   icon: '/assets/apps/memorial.svg',    label: '추모관',      hasSubmenu: true },
-  { id: 'community',  icon: '/assets/apps/community.svg',   label: '커뮤니티',    hasSubmenu: true },
-  { id: 'search',     icon: '/assets/apps/search.svg',      label: '추모관 검색' },
-  { id: 'chatbot',    icon: '/assets/apps/chatbot.svg',      label: '채팅봇' },
-  { id: 'settings',   icon: '/assets/apps/settings.svg',    label: '설정' },
-  { id: 'my-computer',icon: '/assets/apps/my-computer.svg', label: '내 컴퓨터' },
-]
 
 function Icon({ src, size = 24 }: { src: string; size?: number }) {
   if (src.startsWith('/') || src.startsWith('http')) {
@@ -96,9 +90,11 @@ function TrayNotifications() {
 }
 
 function StartMenu({
+  items,
   onItemClick,
   onClose,
 }: {
+  items: MenuItem[]
   onItemClick: (item: MenuItem) => void
   onClose: () => void
 }) {
@@ -108,21 +104,23 @@ function StartMenu({
       <div className="start-menu">
         <div className="start-menu-sidebar" />
         <div className="start-menu-content">
-          {menuItems.map((item) => (
-            <button
-              key={item.id}
-              className="start-menu-item"
-              onClick={() => { onItemClick(item); onClose() }}
-            >
-              <div className="start-menu-item-icon">
-                <Icon src={item.icon} size={28} />
-              </div>
-              <span className="start-menu-item-label">{item.label}</span>
-              {item.hasSubmenu && <span className="start-menu-item-arrow">▶</span>}
-            </button>
-          ))}
+          <div className="start-menu-app-list">
+            {items.map((item) => (
+              <button
+                key={item.id}
+                className="start-menu-item"
+                onClick={() => { onItemClick(item); onClose() }}
+              >
+                <div className="start-menu-item-icon">
+                  <Icon src={item.icon} size={28} />
+                </div>
+                <span className="start-menu-item-label">{item.label}</span>
+                {item.hasSubmenu && <span className="start-menu-item-arrow">▶</span>}
+              </button>
+            ))}
+          </div>
           <div className="start-menu-divider" />
-          <button className="start-menu-item" onClick={onClose}>
+          <button className="start-menu-item start-menu-item-disabled" disabled>
             <div className="start-menu-item-icon">⏻</div>
             <span className="start-menu-item-label">시스템 종료...</span>
           </button>
@@ -134,10 +132,11 @@ function StartMenu({
 
 interface TaskbarAppProps {
   pid: number;
+  menuItems?: MenuItem[];
   onMenuItemClick?: (item: MenuItem) => void;
 }
 
-export function TaskbarApp({ pid, onMenuItemClick }: TaskbarAppProps) {
+export function TaskbarApp({ pid, menuItems: propMenuItems, onMenuItemClick }: TaskbarAppProps) {
   const { windows, restore, focus } = useWindowManager()
   const [startOpen, setStartOpen] = useState(false)
 
@@ -145,12 +144,16 @@ export function TaskbarApp({ pid, onMenuItemClick }: TaskbarAppProps) {
     <div className="taskbar">
       {startOpen && (
         <StartMenu
+          items={propMenuItems ?? []}
           onItemClick={(item) => onMenuItemClick?.(item)}
           onClose={() => setStartOpen(false)}
         />
       )}
 
-      <button className="taskbar-start" onClick={() => setStartOpen(!startOpen)}>
+      <button
+        className={`taskbar-start${startOpen ? ' active' : ''}`}
+        onClick={() => setStartOpen(!startOpen)}
+      >
         <img
           className="taskbar-start-img"
           src="/assets/system/Start.svg"
