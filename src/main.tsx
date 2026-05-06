@@ -6,6 +6,7 @@ import { WindowManagerProvider } from '@windeath44/core/window'
 import { NotificationProvider } from '@windeath44/core/notifications'
 import { ContextMenuProvider } from '@windeath44/core/context-menu'
 import { shellFeature, ScaleProvider } from '@windeath44/core/shell'
+import { DragDropProvider } from '@windeath44/core/drag-drop'
 import { BootLoader } from './boot/BootLoader'
 import './index.css'
 
@@ -19,7 +20,9 @@ createRoot(root).render(
           <ScaleProvider>
             <NotificationProvider>
               <ContextMenuProvider>
-                <BootLoader />
+                <DragDropProvider>
+                  <BootLoader />
+                </DragDropProvider>
               </ContextMenuProvider>
             </NotificationProvider>
           </ScaleProvider>
