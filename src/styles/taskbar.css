@@ -18,7 +18,7 @@
 }
 
 .taskbar-start {
-  height: calc(34 * var(--vh));
+  height: calc(36 * var(--vh));
   padding: calc(4 * var(--vh)) calc(10 * var(--vw));
   background: #ffd3fb;
   display: flex;
@@ -88,6 +88,10 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  box-shadow:
+    inset -1px -1px 0 0 #ffbbf5,
+    inset 1px 1px 0 0 white,
+    inset -2px -2px 0 0 #dcafdd;
 }
 
 .taskbar-tab.minimized::after {

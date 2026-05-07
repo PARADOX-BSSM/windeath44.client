@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useWindowManager } from '@windeath44/core/window';
 import { useNotifications } from '@windeath44/core/notifications';
+import { useKernel } from '@windeath44/core/react';
 
 export const appManifest = {
   id: 'app.taskbar',
@@ -137,8 +138,14 @@ interface TaskbarAppProps {
 }
 
 export function TaskbarApp({ pid, menuItems: propMenuItems, onMenuItemClick }: TaskbarAppProps) {
-  const { windows, restore, focus } = useWindowManager()
+  const { windows, focusedId, restore, focus } = useWindowManager()
+  const kernel = useKernel()
   const [startOpen, setStartOpen] = useState(false)
+
+  const visibleWindows = windows.filter((win) => {
+    const proc = kernel.processManager.get(win.pid)
+    return proc && proc.status !== 'loading' && proc.status !== 'killed'
+  })
 
   return (
     <div className="taskbar">
@@ -163,10 +170,10 @@ export function TaskbarApp({ pid, menuItems: propMenuItems, onMenuItemClick }: T
       </button>
 
       <div className="taskbar-tabs">
-        {windows.map((win) => (
+        {visibleWindows.map((win) => (
           <button
             key={win.id}
-            className={`taskbar-tab ${win.status === 'minimized' ? 'minimized' : 'active'}`}
+            className={`taskbar-tab ${win.status === 'minimized' ? 'minimized' : ''} ${focusedId === win.id ? 'active' : ''}`}
             onClick={() => {
               if (win.status === 'minimized') restore(win.id)
               else focus(win.id)
