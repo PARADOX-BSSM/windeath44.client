@@ -4,21 +4,22 @@ import { ThemeProvider } from '@windeath44/core/theme';
 import { WindowManagerProvider, useWindowManager } from '@windeath44/core/window';
 import { NotificationProvider } from '@windeath44/core/notifications';
 import { ContextMenuProvider } from '@windeath44/core/context-menu';
-import { shellFeature, ScaleProvider } from '@windeath44/core/shell';
+import { shellFeature } from '@windeath44/core/shell';
 import { DragDropProvider } from '@windeath44/core/drag-drop';
 import { startupRegistry } from '../services/startup/StartupRegistry';
 import type { DesktopIcon } from '../apps/DesktopIconsManager/useDesktopIcons';
-import { Discover } from '../apps/Discover';
-import { TaskbarApp } from '../apps/Taskbar';
 import type { MenuItem } from '../apps/Taskbar';
 
-// ── 앱 매니페스트 로컬 타입 ────────────────────────────────────────────────────
+type RenderMode = 'shell' | 'window' | 'hidden';
+
 interface LocalAppManifest {
   id: string;
   name: string;
   displayName: string;
   version: string;
   kind: 'app' | 'service';
+  renderMode?: RenderMode;
+  shellRole?: string;
   icon?: string;
   priority?: 'critical' | 'high' | 'normal' | 'low';
   autoStart?: boolean;
@@ -31,7 +32,6 @@ interface LocalAppManifest {
   [key: string]: unknown;
 }
 
-// ── BootScreen ────────────────────────────────────────────────────────────────
 function BootScreen({ progress }: { progress: number }) {
   return (
     <div style={{
@@ -49,36 +49,37 @@ function BootScreen({ progress }: { progress: number }) {
   );
 }
 
-// ── BootLoader (내부 — providers 안에서 실행) ──────────────────────────────────
 export function BootLoader() {
   const [bootPhase, setBootPhase] = useState<'loading' | 'booting' | 'complete'>('loading');
   const [progress, setProgress]   = useState(0);
   const [appPids, setAppPids]     = useState<Map<string, number> | null>(null);
 
-  // 레지스트리에서 파생 — desktopIcons, menuItems, 창 앱 맵
   const [desktopIcons,  setDesktopIcons]  = useState<DesktopIcon[]>([]);
   const [menuItems,     setMenuItems]     = useState<MenuItem[]>([]);
   const [windowedApps,  setWindowedApps]  = useState<Map<string, LocalAppManifest>>(new Map());
+  const [shellApps,     setShellApps]     = useState<LocalAppManifest[]>([]);
 
   const kernel = useKernel();
   const { open: openWindow } = useWindowManager();
 
-  // ── 앱 자동 탐색 ─────────────────────────────────────────────────────────────
-  const scanApps = useCallback(async () => {
+  const scanModules = useCallback(async () => {
     const modules = import.meta.glob('../apps/**/index.tsx', { eager: true });
 
-    const newWindowed  = new Map<string, LocalAppManifest>();
+    const newWindowed = new Map<string, LocalAppManifest>();
     const newIcons: DesktopIcon[] = [];
     const newMenuItems: MenuItem[] = [];
+    const newShell: LocalAppManifest[] = [];
 
     for (const [, module] of Object.entries(modules)) {
       const mod = module as { appManifest?: LocalAppManifest };
       const manifest = mod.appManifest;
       if (!manifest) continue;
 
-      if (manifest.autoStart && manifest.component) {
-        // 시스템 서비스 — startupRegistry
-        if (!startupRegistry.getEntry(manifest.id)) {
+      const mode: RenderMode = manifest.renderMode ?? 'window';
+
+      if (mode === 'shell') {
+        newShell.push(manifest);
+        if (manifest.component) {
           startupRegistry.register({
             id: manifest.id,
             name: manifest.name,
@@ -90,25 +91,52 @@ export function BootLoader() {
             autoStart: true,
           });
         }
-      } else if (manifest.component) {
-        // 창 기반 앱 — windowedApps 맵
-        newWindowed.set(manifest.id, manifest);
-
-        if (manifest.showOnDesktop !== false) {
-          newIcons.push({
-            id: manifest.id.replace('app.', ''),
-            name: manifest.displayName,
-            icon: manifest.icon ?? '/assets/apps/default.svg',
-            appId: manifest.id,
+      } else if (mode === 'hidden') {
+        if (manifest.component) {
+          startupRegistry.register({
+            id: manifest.id,
+            name: manifest.name,
+            description: manifest.displayName,
+            priority: manifest.priority ?? 'normal',
+            dependencies: manifest.dependencies ?? [],
+            kind: manifest.kind === 'service' ? 'service' : 'app',
+            component: manifest.component,
+            autoStart: true,
+          });
+        }
+      } else {
+        if (manifest.autoStart && manifest.component) {
+          startupRegistry.register({
+            id: manifest.id,
+            name: manifest.name,
+            description: manifest.displayName,
+            priority: manifest.priority ?? 'normal',
+            dependencies: manifest.dependencies ?? [],
+            kind: manifest.kind === 'service' ? 'service' : 'app',
+            component: manifest.component,
+            autoStart: true,
           });
         }
 
-        if (manifest.showInMenu !== false) {
-          newMenuItems.push({
-            id: manifest.id,
-            icon: manifest.icon ?? '/assets/apps/default.svg',
-            label: manifest.displayName,
-          });
+        if (manifest.component) {
+          newWindowed.set(manifest.id, manifest);
+
+          if (manifest.showOnDesktop !== false) {
+            newIcons.push({
+              id: manifest.id.replace('app.', ''),
+              name: manifest.displayName,
+              icon: manifest.icon ?? '/assets/apps/default.svg',
+              appId: manifest.id,
+            });
+          }
+
+          if (manifest.showInMenu !== false) {
+            newMenuItems.push({
+              id: manifest.id,
+              icon: manifest.icon ?? '/assets/apps/default.svg',
+              label: manifest.displayName,
+            });
+          }
         }
       }
     }
@@ -116,10 +144,10 @@ export function BootLoader() {
     setWindowedApps(newWindowed);
     setDesktopIcons(newIcons);
     setMenuItems(newMenuItems);
-    console.log(`[BootLoader] Windowed apps: ${newWindowed.size}, Startup entries: ${startupRegistry.getAllEntries().length}`);
+    setShellApps(newShell);
+    console.log(`[BootLoader] Windowed: ${newWindowed.size}, Shell: ${newShell.length}, Startup: ${startupRegistry.getAllEntries().length}`);
   }, []);
 
-  // ── 부팅 시퀀스 ──────────────────────────────────────────────────────────────
   useEffect(() => {
     const boot = async () => {
       setBootPhase('booting');
@@ -127,7 +155,7 @@ export function BootLoader() {
       await document.fonts.ready;
       setProgress(0.2);
 
-      await scanApps();
+      await scanModules();
       setProgress(0.5);
 
       await Promise.all(
@@ -140,7 +168,6 @@ export function BootLoader() {
       );
       setProgress(0.8);
 
-      // SYSTEMD: 의존성 순서로 시스템 앱 스폰
       let order: string[];
       try {
         order = startupRegistry.getExecutionOrder();
@@ -154,7 +181,7 @@ export function BootLoader() {
         const entry = startupRegistry.getEntry(id)!;
         const proc = kernel.spawn({
           name: entry.name.toLowerCase(),
-          kind: 'app',
+          kind: entry.kind,
           parentPid: kernel.initProcess.pid,
           metadata: { displayName: entry.description ?? entry.name, version: '1.0.0', packageId: id },
         });
@@ -169,9 +196,8 @@ export function BootLoader() {
     };
 
     boot();
-  }, [kernel, scanApps]);
+  }, [kernel, scanModules]);
 
-  // ── 창 앱 실행 (레지스트리 기반 — 딕셔너리 없음) ──────────────────────────────
   function launchApp(appId: string) {
     const manifest = windowedApps.get(appId);
     if (!manifest?.component) return;
@@ -200,16 +226,26 @@ export function BootLoader() {
     launchApp(item.id);
   }
 
-  // ── 렌더 ─────────────────────────────────────────────────────────────────────
   if (bootPhase !== 'complete' || !appPids) {
     return <BootScreen progress={progress} />;
   }
 
-  const discoverPid = appPids.get('app.discover') ?? kernel.initProcess.pid;
-  const taskbarPid  = appPids.get('app.taskbar')  ?? kernel.initProcess.pid;
+  const desktopManifest = shellApps.find(m => m.shellRole === 'desktop');
+  const DesktopComp = desktopManifest?.component;
+  const desktopPid = desktopManifest ? (appPids.get(desktopManifest.id) ?? kernel.initProcess.pid) : kernel.initProcess.pid;
 
-  const sideApps = Array.from(appPids.entries())
-    .filter(([id]) => id !== 'app.discover' && id !== 'app.taskbar')
+  const nonDesktopShell = shellApps
+    .filter(m => m.shellRole !== 'desktop')
+    .sort((a, b) => {
+      const order: Record<string, number> = { taskbar: 100 };
+      return (order[a.shellRole ?? ''] ?? 0) - (order[b.shellRole ?? ''] ?? 0);
+    });
+
+  const hiddenApps = Array.from(appPids.entries())
+    .filter(([id]) => {
+      const entry = startupRegistry.getEntry(id);
+      return entry && !shellApps.some(s => s.id === id);
+    })
     .map(([id, pid]) => {
       const entry = startupRegistry.getEntry(id);
       if (!entry?.component) return null;
@@ -217,33 +253,45 @@ export function BootLoader() {
       return <Comp key={id} pid={pid} />;
     });
 
+  const shellChildren = [
+    ...nonDesktopShell.map(m => {
+      const Comp = m.component!;
+      const pid = appPids.get(m.id) ?? kernel.initProcess.pid;
+      if (m.shellRole === 'taskbar') {
+        return <Comp key={m.id} pid={pid} menuItems={menuItems} onMenuItemClick={handleStartMenuItem} />;
+      }
+      return <Comp key={m.id} pid={pid} />;
+    }),
+    ...hiddenApps,
+  ];
+
+  if (!DesktopComp) {
+    return <>{shellChildren}</>;
+  }
+
   return (
-    <Discover
-      pid={discoverPid}
+    <DesktopComp
+      pid={desktopPid}
       desktopIcons={desktopIcons}
       onIconDoubleClick={handleIconDoubleClick}
     >
-      <TaskbarApp pid={taskbarPid} menuItems={menuItems} onMenuItemClick={handleStartMenuItem} />
-      {sideApps}
-    </Discover>
+      {shellChildren}
+    </DesktopComp>
   );
 }
 
-// ── Default export: Provider 트리 ─────────────────────────────────────────────
 export default function AppRoot() {
   return (
     <KernelProvider config={{ features: [shellFeature] }}>
       <ThemeProvider defaultTheme="dark">
         <WindowManagerProvider>
-          <ScaleProvider>
-            <NotificationProvider>
-              <ContextMenuProvider>
-                <DragDropProvider>
-                  <BootLoader />
-                </DragDropProvider>
-              </ContextMenuProvider>
-            </NotificationProvider>
-          </ScaleProvider>
+          <NotificationProvider>
+            <ContextMenuProvider>
+              <DragDropProvider>
+                <BootLoader />
+              </DragDropProvider>
+            </ContextMenuProvider>
+          </NotificationProvider>
         </WindowManagerProvider>
       </ThemeProvider>
     </KernelProvider>
