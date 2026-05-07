@@ -10,6 +10,8 @@ export const appManifest = {
   displayName: '바탕화면',
   version: '1.0.0',
   kind: 'app' as const,
+  renderMode: 'shell' as const,
+  shellRole: 'desktop',
   icon: '/assets/apps/my-computer.svg',
   priority: 'critical' as const,
   autoStart: true,

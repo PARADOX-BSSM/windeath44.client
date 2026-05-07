@@ -1,6 +1,17 @@
 import { useEffect } from 'react';
 import { useNotifications } from '@windeath44/core/notifications';
 
+export const appManifest = {
+  id: 'service.background-tasks',
+  name: 'BackgroundTasks',
+  displayName: '백그라운드 작업',
+  version: '1.0.0',
+  kind: 'service' as const,
+  renderMode: 'hidden' as const,
+  autoStart: true,
+  get component() { return BackgroundTasks; },
+};
+
 interface BackgroundTasksProps {
   pid: number;
 }

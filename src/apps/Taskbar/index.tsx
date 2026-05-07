@@ -2,17 +2,17 @@ import { useEffect, useState } from 'react';
 import { useWindowManager } from '@windeath44/core/window';
 import { useNotifications } from '@windeath44/core/notifications';
 
-// Taskbar 앱 메니페스트
 export const appManifest = {
   id: 'app.taskbar',
   name: 'Taskbar',
   displayName: '작업표시줄',
   version: '1.0.0',
   kind: 'app' as const,
+  renderMode: 'shell' as const,
+  shellRole: 'taskbar',
   priority: 'critical' as const,
   autoStart: true,
   dependencies: ['app.discover'],
-  // component는 아래 TaskbarApp 정의 후 채워짐
   get component() { return TaskbarApp; },
 };
 
