@@ -26,6 +26,7 @@ export const appManifest = {
   displayName: '인증',
   version: '0.1.0',
   kind: 'app' as const,
+  singleton: true,
   icon: '/assets/apps/user.svg',
   autoStart: false,
   showOnDesktop: false,

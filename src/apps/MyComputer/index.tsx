@@ -11,6 +11,7 @@ export const appManifest = {
   displayName: '내 컴퓨터',
   version: '1.0.0',
   kind: 'app' as const,
+  singleton: true,
   icon: '/assets/apps/my-computer.svg',
   autoStart: false,
   showOnDesktop: true,
