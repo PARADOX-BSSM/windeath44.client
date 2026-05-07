@@ -20,6 +20,7 @@ interface LocalAppManifest {
   kind: 'app' | 'service';
   renderMode?: RenderMode;
   shellRole?: string;
+  singleton?: boolean;
   icon?: string;
   priority?: 'critical' | 'high' | 'normal' | 'low';
   autoStart?: boolean;
@@ -60,7 +61,7 @@ export function BootLoader() {
   const [shellApps,     setShellApps]     = useState<LocalAppManifest[]>([]);
 
   const kernel = useKernel();
-  const { open: openWindow } = useWindowManager();
+  const { open: openWindow, focus, restore, findByPackageId } = useWindowManager();
 
   const scanModules = useCallback(async () => {
     const modules = import.meta.glob('../apps/**/index.tsx', { eager: true });
@@ -201,20 +202,32 @@ export function BootLoader() {
   function launchApp(appId: string) {
     const manifest = windowedApps.get(appId);
     if (!manifest?.component) return;
+
+    if (manifest.singleton) {
+      const existing = findByPackageId(appId);
+      if (existing) {
+        if (existing.status === 'minimized') restore(existing.id);
+        else focus(existing.id);
+        return;
+      }
+    }
+
     const Comp = manifest.component;
     const proc = kernel.spawn({
       name: manifest.name.toLowerCase(),
       kind: 'app',
       parentPid: kernel.initProcess.pid,
+      initialStatus: 'loading',
       metadata: { displayName: manifest.displayName, version: manifest.version, packageId: manifest.id },
     });
     openWindow({
       pid: proc.pid,
+      packageId: manifest.id,
       title: manifest.displayName,
       icon: manifest.icon,
       initialSize: manifest.windowSize ?? { width: 640, height: 480 },
       initialPosition: manifest.windowPosition ?? { x: 80, y: 60 },
-      children: <Comp />,
+      children: <Comp pid={proc.pid} />,
     });
   }
 
