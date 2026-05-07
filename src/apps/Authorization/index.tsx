@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import api from '../../services/api/client';
 import { setCookie, deleteCookie, getCookie } from '../../services/api/cookie';
 import { apiUrls } from '../../services/api/config';
+import { useMarkReady } from '@windeath44/core/react';
 
 type View = 'login' | 'signup' | 'findId' | 'findPassword';
 
@@ -36,9 +37,14 @@ export const appManifest = {
   get component() { return Authorization; },
 };
 
-export function Authorization() {
+export function Authorization({ pid }: { pid?: number }) {
+  const markReady = useMarkReady();
   const [view, setView] = useState<View>('login');
   const goTo = useCallback((next: View) => setView(next), []);
+
+  useEffect(() => {
+    if (pid) markReady(pid);
+  }, [pid, markReady]);
 
   return (
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>

@@ -3,7 +3,6 @@ import { getCookie, deleteCookie, setCookie } from './cookie';
 import { apiUrls } from './config';
 
 const api = axios.create({
-  baseURL: apiUrls.auth,
   withCredentials: true,
 });
 
