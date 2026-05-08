@@ -1,14 +1,18 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { tokens } from './tokens'
+import { usePduiData } from '@windeath44/core/pdui'
 
 interface ProfileCardProps {
   imageUrl?: string
-  name: string
+  name?: string
   style?: CSSProperties
 }
 
 export function ProfileCard({ imageUrl, name, style }: ProfileCardProps) {
   const t = tokens
+  const data = usePduiData()
+  const displayName = name ?? String(data.userName ?? '게스트')
+  const img = imageUrl ?? String(data.userProfile ?? '')
   return (
     <div
       data-pdui-widget="ProfileCard"
@@ -27,9 +31,10 @@ export function ProfileCard({ imageUrl, name, style }: ProfileCardProps) {
           width: 116,
           height: 116,
           backgroundColor: '#eee',
-          backgroundImage: imageUrl ? `url(${imageUrl})` : undefined,
+          backgroundImage: img ? `url(${img})` : undefined,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
+          border: '3px solid #e774dd',
         }}
       />
       <p
@@ -42,7 +47,7 @@ export function ProfileCard({ imageUrl, name, style }: ProfileCardProps) {
           margin: 0,
         }}
       >
-        {name}
+        {displayName}
       </p>
     </div>
   )

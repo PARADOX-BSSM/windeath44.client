@@ -1,6 +1,7 @@
 import { Desktop, DisplayProvider } from '@windeath44/core/shell';
 import { useWindowManager, Window } from '@windeath44/core/window';
 import { useContextMenu } from '@windeath44/core/context-menu';
+import { useKernel } from '@windeath44/core/react';
 import { DesktopIconsManager } from '../DesktopIconsManager';
 import type { DesktopIcon } from '../DesktopIconsManager/useDesktopIcons';
 
@@ -27,9 +28,14 @@ interface DiscoverProps {
 
 function WindowRenderer() {
   const { windows } = useWindowManager();
+  const kernel = useKernel();
+  const visible = windows.filter((win) => {
+    const proc = kernel.processManager.get(win.pid);
+    return proc && proc.status !== 'loading' && proc.status !== 'killed';
+  });
   return (
     <>
-      {windows.map((win) => (
+      {visible.map((win) => (
         <Window key={win.id} window={win} />
       ))}
     </>
