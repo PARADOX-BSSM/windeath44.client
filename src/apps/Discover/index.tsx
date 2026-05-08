@@ -29,15 +29,12 @@ interface DiscoverProps {
 function WindowRenderer() {
   const { windows } = useWindowManager();
   const kernel = useKernel();
-  const visible = windows.filter((win) => {
-    const proc = kernel.processManager.get(win.pid);
-    return proc && proc.status !== 'loading' && proc.status !== 'killed';
-  });
   return (
     <>
-      {visible.map((win) => (
-        <Window key={win.id} window={win} />
-      ))}
+      {windows.map((win) => {
+        const proc = kernel.processManager.get(win.pid);
+        return <Window key={win.id} window={win} loading={proc?.status === 'loading'} />;
+      })}
     </>
   );
 }
