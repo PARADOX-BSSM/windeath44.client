@@ -2,6 +2,7 @@ import { Desktop, DisplayProvider } from '@windeath44/core/shell';
 import { useWindowManager, Window } from '@windeath44/core/window';
 import { useContextMenu } from '@windeath44/core/context-menu';
 import { useKernel } from '@windeath44/core/react';
+import { useEffect, useState } from 'react';
 import { DesktopIconsManager } from '../DesktopIconsManager';
 import type { DesktopIcon } from '../DesktopIconsManager/useDesktopIcons';
 
@@ -29,11 +30,18 @@ interface DiscoverProps {
 function WindowRenderer() {
   const { windows } = useWindowManager();
   const kernel = useKernel();
+  const [, setTick] = useState(0);
+
+  useEffect(() => {
+    return kernel.processManager.subscribe(() => setTick(t => t + 1));
+  }, [kernel]);
+
   return (
     <>
       {windows.map((win) => {
         const proc = kernel.processManager.get(win.pid);
-        return <Window key={win.id} window={win} loading={proc?.status === 'loading'} />;
+        const isLoading = proc?.status === 'loading' && proc?.kind !== 'service';
+        return <Window key={win.id} window={win} loading={isLoading} />;
       })}
     </>
   );
@@ -63,7 +71,7 @@ export function Discover({ pid, desktopIcons, onIconDoubleClick, children }: Dis
         onPointerDown={blur}
         onContextMenu={handleContextMenu}
       />
-      <DisplayProvider aspectRatio={4 / 3} designWidth={1280} designHeight={960}>
+      <DisplayProvider aspectRatio={4 / 3}>
         <WindowRenderer />
         <DesktopIconsManager
           pid={pid}

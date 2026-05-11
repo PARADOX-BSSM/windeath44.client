@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { useState } from 'react'
 import { tokens } from './tokens'
 
 interface ButtonProps {
@@ -8,7 +9,6 @@ interface ButtonProps {
   disabled?: boolean
   style?: CSSProperties
   onClick?: () => void
-  scale?: number
 }
 
 export function Button({
@@ -17,12 +17,14 @@ export function Button({
   disabled,
   style,
   onClick,
-  scale = 1,
 }: ButtonProps) {
   const t = tokens
-  const s = scale
-
+  const [pressed, setPressed] = useState(false)
   const isPrimary = variant === 'primary'
+
+  const shadow = pressed
+    ? t.shadow.buttonDown
+    : isPrimary ? t.shadow.buttonUp : t.shadow.buttonSecondary
 
   return (
     <button
@@ -30,23 +32,26 @@ export function Button({
       data-variant={variant}
       disabled={disabled}
       onClick={onClick}
+      onMouseDown={() => setPressed(true)}
+      onMouseUp={() => setPressed(false)}
+      onMouseLeave={() => setPressed(false)}
       style={{
         position: 'relative',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: `${t.spacing.buttonPaddingY * s}px ${t.spacing.buttonPaddingX * s}px`,
+        padding: `${t.spacing.buttonPaddingY} ${t.spacing.buttonPaddingX}`,
         border: 'none',
         outline: 'none',
         cursor: disabled ? 'not-allowed' : 'pointer',
         fontFamily: t.font.family,
-        fontSize: t.font.size.lg * s,
-        lineHeight: `${t.font.lineHeight.lg}px`,
+        fontSize: t.font.size.lg,
+        lineHeight: 'normal',
         color: isPrimary ? t.color.black : t.color.darkPrimary,
         textAlign: 'center',
         whiteSpace: 'nowrap',
-        background: isPrimary ? t.color.lightPrimary : t.color.lightPrimary,
-        boxShadow: isPrimary ? t.shadow.buttonPrimary : t.shadow.buttonSecondary,
+        background: t.color.lightPrimary,
+        boxShadow: shadow,
         opacity: disabled ? 0.5 : 1,
         ...style,
       }}

@@ -13,7 +13,7 @@ export const appManifest = {
   shellRole: 'taskbar',
   priority: 'critical' as const,
   autoStart: true,
-  dependencies: ['app.discover'],
+  dependencies: ['app.discover', 'service.authorization'],
   get component() { return TaskbarApp; },
 };
 

@@ -12,15 +12,15 @@ export function IconGridItem({ icon, label, style, onClick }: IconGridItemProps)
   const t = tokens
 
   const iconEl = typeof icon === 'string'
-    ? <img src={icon} alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} draggable={false} />
-    : icon ?? <div style={{ width: 48, height: 48 }} />
+    ? <img src={icon} alt="" style={{ width: t.spacing.iconSize, height: t.spacing.iconSize, objectFit: 'contain' }} draggable={false} />
+    : icon ?? <div style={{ width: t.spacing.iconSize, height: t.spacing.iconSize }} />
 
   const content = (
     <>
       <div
         style={{
-          width: 48,
-          height: 48,
+          width: t.spacing.iconContainer,
+          height: t.spacing.iconContainer,
           flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
@@ -33,8 +33,8 @@ export function IconGridItem({ icon, label, style, onClick }: IconGridItemProps)
       <div
         style={{
           fontFamily: t.font.family,
-          fontSize: 16.5,
-          lineHeight: '18px',
+          fontSize: t.font.size.md,
+          lineHeight: 'normal',
           color: t.color.black,
           textAlign: 'center',
           minWidth: '100%',
@@ -55,10 +55,10 @@ export function IconGridItem({ icon, label, style, onClick }: IconGridItemProps)
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 9,
+          gap: t.spacing.widgetGap,
           alignItems: 'center',
           justifyContent: 'center',
-          width: 86.25,
+          width: t.spacing.gridItemWidth,
           background: 'transparent',
           border: 'none',
           cursor: 'pointer',
@@ -78,10 +78,10 @@ export function IconGridItem({ icon, label, style, onClick }: IconGridItemProps)
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: 9,
+        gap: t.spacing.widgetGap,
         alignItems: 'center',
         justifyContent: 'center',
-        width: 86.25,
+        width: t.spacing.gridItemWidth,
         ...style,
       }}
     >

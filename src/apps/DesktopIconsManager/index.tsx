@@ -15,12 +15,6 @@ import {
 } from './useDesktopIcons';
 import type { DesktopIcon } from './useDesktopIcons';
 
-interface DesktopIconsManagerProps {
-  pid: number;
-  icons: DesktopIcon[];
-  onIconDoubleClick?: (icon: DesktopIcon) => void;
-}
-
 function usePointerPosRef() {
   const ref = useRef({ x: 0, y: 0 });
   useEffect(() => {
@@ -140,7 +134,7 @@ function DesktopIconItem({
       draggable={false}
       onDragStart={(e) => e.preventDefault()}
       onPointerDown={handlePointerDown}
-      onDoubleClick={() => onDoubleClick(icon)}
+      onDoubleClick={() => { console.log('[DesktopIcon] doubleClick:', icon.appId); onDoubleClick(icon); }}
     >
       <img
         src={icon.icon}
@@ -174,7 +168,7 @@ function DesktopIconItem({
   );
 }
 
-export function DesktopIconsManager({ pid, icons, onIconDoubleClick }: DesktopIconsManagerProps) {
+export function DesktopIconsManager({ pid, icons, onIconDoubleClick }: { pid: number; icons: DesktopIcon[]; onIconDoubleClick?: (icon: DesktopIcon) => void }) {
   const { positions, selectedId, setSelectedId, containerRef, handleDrop } = useDesktopIcons(icons);
   const pointerPosRef = usePointerPosRef();
 
@@ -202,5 +196,3 @@ export function DesktopIconsManager({ pid, icons, onIconDoubleClick }: DesktopIc
     </div>
   );
 }
-
-export type { DesktopIcon };

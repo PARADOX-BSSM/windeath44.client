@@ -11,7 +11,6 @@ interface SelectProps {
   disabled?: boolean
   style?: CSSProperties
   onChange?: (v: string) => void
-  scale?: number
 }
 
 export function Select({
@@ -22,10 +21,8 @@ export function Select({
   disabled,
   style,
   onChange,
-  scale = 1,
 }: SelectProps) {
   const t = tokens
-  const s = scale
   const [open, setOpen] = useState(false)
 
   const selected = options.find((o) => o.value === value)
@@ -37,7 +34,7 @@ export function Select({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: t.spacing.labelGap * s,
+        gap: t.spacing.labelGap,
         alignItems: 'flex-start',
         width: '100%',
         ...style,
@@ -48,8 +45,8 @@ export function Select({
           <span
             style={{
               fontFamily: t.font.family,
-              fontSize: t.font.size.sm * s,
-              lineHeight: `${t.font.lineHeight.sm * s}px`,
+              fontSize: t.font.size.sm,
+              lineHeight: t.font.lineHeight.sm,
               color: t.color.black,
               whiteSpace: 'nowrap',
             }}
@@ -62,7 +59,7 @@ export function Select({
         style={{
           position: 'relative',
           width: '100%',
-          height: t.size.inputHeight * s,
+          height: t.size.inputHeight,
         }}
       >
         <button
@@ -76,13 +73,13 @@ export function Select({
             height: '100%',
             display: 'flex',
             alignItems: 'center',
-            gap: 8 * s,
-            padding: `${t.spacing.inputPaddingY * s}px ${2 * s}px ${t.spacing.inputPaddingY * s}px ${5 * s}px`,
+            gap: t.spacing.widgetGap,
+            padding: `${t.spacing.inputPaddingY} ${t.spacing.inputPaddingX}`,
             border: 'none',
             outline: 'none',
             fontFamily: t.font.family,
-            fontSize: t.font.size.sm * s,
-            lineHeight: `${t.font.lineHeight.sm * s}px`,
+            fontSize: t.font.size.sm,
+            lineHeight: t.font.lineHeight.sm,
             color: t.color.black,
             background: t.color.white,
             cursor: disabled ? 'not-allowed' : 'pointer',
@@ -100,10 +97,10 @@ export function Select({
         <div
           style={{
             position: 'absolute',
-            right: 2 * s,
-            top: 2 * s,
-            width: t.size.dropdownBtnWidth * s,
-            height: t.size.dropdownBtnHeight * s,
+            right: t.spacing.borderWidth,
+            top: t.spacing.borderWidth,
+            width: t.size.dropdownBtnWidth,
+            height: t.size.dropdownBtnHeight,
             background: t.color.lightPrimary,
             display: 'flex',
             alignItems: 'center',
@@ -112,7 +109,7 @@ export function Select({
             pointerEvents: 'none',
           }}
         >
-          <ChevronDown size={12 * s} color={t.color.black} />
+          <ChevronDown size={12} color={t.color.black} />
         </div>
 
         {open && !disabled && (
@@ -125,7 +122,7 @@ export function Select({
               zIndex: 9999,
               background: t.color.white,
               boxShadow: t.shadow.inset,
-              marginTop: 2 * s,
+              marginTop: t.spacing.borderWidth,
             }}
           >
             {options.map((opt) => (
@@ -136,9 +133,9 @@ export function Select({
                   setOpen(false)
                 }}
                 style={{
-                  padding: `${4 * s}px ${8 * s}px`,
+                  padding: `${t.spacing.inputPaddingY} ${t.spacing.inputPaddingX}`,
                   fontFamily: t.font.family,
-                  fontSize: t.font.size.sm * s,
+                  fontSize: t.font.size.sm,
                   color: t.color.black,
                   cursor: 'pointer',
                   background: value === opt.value ? t.color.lightPrimary : 'transparent',

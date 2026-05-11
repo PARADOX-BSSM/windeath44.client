@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { PduiParser, PduiRenderer, defaultRegistry } from '@windeath44/core/pdui';
-import { useMarkReady } from '@windeath44/core/react';
+import { PduiParser, PduiRenderer, defaultRegistry, usePduiData } from '@windeath44/core/pdui';
+import { useMarkReady, useKernel } from '@windeath44/core/react';
+import { useWindowManager } from '@windeath44/core/window';
+import { tokens } from '../../widgets/tokens';
+import { Button } from '../../widgets/Button';
 import api from '../../services/api/client';
 import { apiUrls } from '../../services/api/config';
 import { isLoggedIn, setLoggedIn, logout as doLogout } from '../Authorization';
 import { registerCustomWidgets } from '../../widgets';
+import type React from 'react';
 
 registerCustomWidgets();
 
@@ -42,15 +46,15 @@ export const appManifest = {
   get component() { return MyComputer; },
 };
 
-const pduiDoc = PduiParser.parse(JSON.stringify({
+const doc = PduiParser.parse(JSON.stringify({
   version: 1,
   meta: { title: 'MyComputer', author: 'PARADOX-BSSM' },
   root: {
     type: 'Container',
     props: {
       layout: 'horizontal',
-      gap: 30,
-      padding: 30,
+      gap: 20,
+      padding: 20,
       style: { background: '#ffd3fb', height: '100%', overflow: 'hidden', boxSizing: 'border-box' },
     },
     children: [
@@ -65,12 +69,12 @@ const pduiDoc = PduiParser.parse(JSON.stringify({
           { type: 'ProfileCard' },
           {
             type: 'Container',
-            props: { layout: 'vertical', gap: 10, style: { alignItems: 'center' } },
+            props: { layout: 'vertical', gap: 7, style: { alignItems: 'center' } },
             children: [
               {
-                type: 'Button',
-                props: { label: '로그아웃', style: { width: 116 } },
-                events: { onClick: 'handlers.logout' },
+                type: 'AuthButton',
+                props: { style: { width: 116 } },
+                events: { onClick: 'handlers.authAction' },
               },
             ],
           },
@@ -81,7 +85,7 @@ const pduiDoc = PduiParser.parse(JSON.stringify({
         props: {
           layout: 'vertical',
           gap: 4,
-          padding: '8px 16px',
+          padding: '5px 11px',
           style: {
             flex: '1 0 0',
             minWidth: 0,
@@ -99,15 +103,7 @@ const pduiDoc = PduiParser.parse(JSON.stringify({
               {
                 type: 'SunkenPanel',
                 children: [
-                  {
-                    type: 'ScrollBox',
-                    props: {
-                      style: { display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: 24, padding: 8, alignContent: 'flex-start' },
-                    },
-                    children: [
-                      { type: 'IconGridItem', props: { label: '로딩 중...', icon: '/assets/apps/memorial.svg' } },
-                    ],
-                  },
+                  { type: 'ScrollBox', children: [{ type: 'RecentMemorials' }] },
                 ],
               },
             ],
@@ -120,13 +116,7 @@ const pduiDoc = PduiParser.parse(JSON.stringify({
               {
                 type: 'SunkenPanel',
                 children: [
-                  {
-                    type: 'ScrollBox',
-                    props: { style: { padding: 8 } },
-                    children: [
-                      { type: 'Label', props: { text: '준비 중...', style: { fontFamily: "'Galmuri11', sans-serif", fontSize: 16, color: '#9a5a95', padding: 12 } } },
-                    ],
-                  },
+                  { type: 'ScrollBox', children: [{ type: 'ChiefMemorials' }] },
                 ],
               },
             ],
@@ -137,20 +127,80 @@ const pduiDoc = PduiParser.parse(JSON.stringify({
   },
 }));
 
+const msgStyle: React.CSSProperties = {
+  fontFamily: "'Galmuri11', sans-serif",
+  fontSize: 16,
+  color: '#9a5a95',
+  padding: 12,
+};
+
+function RecentMemorials() {
+  const data = usePduiData();
+  const items = data.recentMemorials as { name: string; icon: string }[] | undefined;
+
+  if (!data.isLoggedIn) {
+    return <div style={msgStyle}>로그인 후 이용할 수 있습니다.</div>;
+  }
+
+  if (!items || items.length === 0) {
+    return <div style={msgStyle}>방문한 추모관이 없습니다.</div>;
+  }
+
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, padding: 8 }}>
+      {items.map((item, i) => (
+        <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, cursor: 'default' }}>
+          <img src={item.icon || '/assets/apps/memorial.svg'} alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} draggable={false} />
+          <span style={{ fontFamily: "'Galmuri11', sans-serif", fontSize: 12, color: '#2e2e2e', textAlign: 'center', maxWidth: 54, lineHeight: 1.3 }}>{item.name}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ChiefMemorials() {
+  const data = usePduiData();
+
+  if (!data.isLoggedIn) {
+    return <div style={msgStyle}>로그인 후 이용할 수 있습니다.</div>;
+  }
+
+  return <div style={msgStyle}>준비 중...</div>;
+}
+
+function AuthButton({ style, onClick }: { style?: React.CSSProperties; onClick?: () => void }) {
+  const data = usePduiData();
+  const label = data.isLoggedIn ? '로그아웃' : '로그인';
+  return <Button label={label} onClick={onClick} style={style} />;
+}
+
+let _registered = false;
+function ensureCustomWidgets() {
+  if (_registered) return;
+  _registered = true;
+  defaultRegistry.register('RecentMemorials', RecentMemorials as React.ComponentType<Record<string, unknown>>);
+  defaultRegistry.register('ChiefMemorials', ChiefMemorials as React.ComponentType<Record<string, unknown>>);
+  defaultRegistry.register('AuthButton', AuthButton as React.ComponentType<Record<string, unknown>>);
+}
+ensureCustomWidgets();
+
 export function MyComputer({ pid }: { pid?: number }) {
   const markReady = useMarkReady();
   const loggedIn = isLoggedIn();
+  const { open: openWindow } = useWindowManager();
 
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [memorialItems, setMemorialItems] = useState<{ name: string; icon: string }[]>([]);
-  const [loading, setLoading] = useState(true);
+  const kernel = useKernel();
 
   useEffect(() => {
-    if (pid) markReady(pid);
+    if (pid) {
+      markReady(pid);
+    }
   }, [pid, markReady]);
 
   useEffect(() => {
-    if (!loggedIn) { setLoading(false); return; }
+    if (!loggedIn) return;
     let cancelled = false;
 
     (async () => {
@@ -185,10 +235,8 @@ export function MyComputer({ pid }: { pid?: number }) {
           }
         }
         if (!cancelled) setMemorialItems(memorialItems);
-      } catch {
-        doLogout();
-      } finally {
-        if (!cancelled) setLoading(false);
+      } catch (e) {
+        console.error('[MyComputer] API error:', e);
       }
     })();
 
@@ -202,121 +250,21 @@ export function MyComputer({ pid }: { pid?: number }) {
       setProfile(null);
       setMemorialItems([]);
     },
-  }), []);
+    authAction: () => {
+      if (loggedIn) {
+        handlers.logout();
+      } else {
+        kernel.bus.publish('auth:show', 0, {});
+      }
+    },
+  }), [loggedIn, kernel]);
 
   const data = useMemo(() => ({
     userName: profile?.name ?? (loggedIn ? '로딩 중...' : '게스트'),
     userProfile: profile?.profile ?? '',
     isLoggedIn: loggedIn,
-  }), [profile, loggedIn]);
-
-  const doc = useMemo(() => {
-    if (!loggedIn) return pduiDoc;
-
-    const items = loading
-      ? [{ name: '로딩 중...', icon: '/assets/apps/memorial.svg' }]
-      : memorialItems.length === 0
-        ? [{ name: '방문한 추모관이 없습니다', icon: '' }]
-        : memorialItems;
-
-    return PduiParser.parse(JSON.stringify({
-      version: 1,
-      meta: { title: 'MyComputer', author: 'PARADOX-BSSM' },
-      root: {
-        type: 'Container',
-        props: {
-          layout: 'horizontal',
-          gap: 30,
-          padding: 30,
-          style: { background: '#ffd3fb', height: '100%', overflow: 'hidden', boxSizing: 'border-box' },
-        },
-        children: [
-          {
-            type: 'Container',
-            props: {
-              layout: 'vertical',
-              gap: 0,
-              style: { width: 'fit-content', height: '100%', flexShrink: 0, justifyContent: 'space-between', alignItems: 'center' },
-            },
-            children: [
-              { type: 'ProfileCard' },
-              {
-                type: 'Container',
-                props: { layout: 'vertical', gap: 10, style: { alignItems: 'center' } },
-                children: [
-                  {
-                    type: 'Button',
-                    props: { label: loggedIn ? '로그아웃' : '로그인', style: { width: 116 } },
-                    events: loggedIn ? { onClick: 'handlers.logout' } : undefined,
-                  },
-                ],
-              },
-            ],
-          },
-          {
-            type: 'Container',
-            props: {
-              layout: 'vertical',
-              gap: 4,
-              padding: '8px 16px',
-              style: {
-                flex: '1 0 0',
-                minWidth: 0,
-                overflow: 'hidden',
-                boxShadow: 'inset -1px -1px 0 0 #2e2e2e, inset 1px 1px 0 0 #fff, inset -2px -2px 0 0 #dcafdd, inset 2px 2px 0 0 #ffbbf5',
-                background: '#ffd3fb',
-              },
-            },
-            children: [
-              {
-                type: 'Container',
-                props: { layout: 'vertical', gap: 4, style: { width: '100%', flex: '1 0 0', minHeight: 0, overflow: 'hidden' } },
-                children: [
-                  { type: 'SectionTitle', props: { text: '최근 방문한 추모관' } },
-                  {
-                    type: 'SunkenPanel',
-                    children: [
-                      {
-                        type: 'ScrollBox',
-                        props: {
-                          style: { display: 'flex', flexDirection: 'row', flexWrap: 'wrap', gap: 24, padding: 8, alignContent: 'flex-start' },
-                        },
-                        children: loggedIn
-                          ? items.map((item, i) => ({
-                              type: 'IconGridItem',
-                              props: { label: item.name, icon: item.icon || '/assets/apps/memorial.svg' },
-                            }))
-                          : [{ type: 'Label', props: { text: '로그인 후 이용할 수 있습니다.', style: { fontFamily: "'Galmuri11', sans-serif", fontSize: 16, color: '#9a5a95', padding: 12 } } }],
-                      },
-                    ],
-                  },
-                ],
-              },
-              {
-                type: 'Container',
-                props: { layout: 'vertical', gap: 4, style: { width: '100%', flex: '1 0 0', minHeight: 0, overflow: 'hidden' } },
-                children: [
-                  { type: 'SectionTitle', props: { text: '상주 추모관 목록' } },
-                  {
-                    type: 'SunkenPanel',
-                    children: [
-                      {
-                        type: 'ScrollBox',
-                        props: { style: { padding: 8 } },
-                        children: loggedIn
-                          ? [{ type: 'Label', props: { text: '준비 중...', style: { fontFamily: "'Galmuri11', sans-serif", fontSize: 16, color: '#9a5a95', padding: 12 } } }]
-                          : [{ type: 'Label', props: { text: '로그인 후 이용할 수 있습니다.', style: { fontFamily: "'Galmuri11', sans-serif", fontSize: 16, color: '#9a5a95', padding: 12 } } }],
-                      },
-                    ],
-                  },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-    }));
-  }, [loggedIn, loading, memorialItems]);
+    recentMemorials: memorialItems,
+  }), [profile, loggedIn, memorialItems]);
 
   return <PduiRenderer document={doc} handlers={handlers} data={data} />;
 }

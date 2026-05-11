@@ -53,9 +53,9 @@ export function WindowChrome({
   )
 
   const btnStyle: CSSProperties = {
-    width: 26,
-    height: 26,
-    border: `2.5px solid ${t.color.titleBar}`,
+    width: t.size.chromeBtn,
+    height: t.size.chromeBtn,
+    border: `${t.size.chromeBorder} solid ${t.color.titleBar}`,
     background: 'transparent',
     cursor: 'pointer',
     display: 'flex',
@@ -73,7 +73,7 @@ export function WindowChrome({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        border: `2.5px solid ${t.color.primary}`,
+        border: `${t.size.chromeBorder} solid ${t.color.primary}`,
         background: t.color.white,
         overflow: 'hidden',
         ...style,
@@ -83,13 +83,13 @@ export function WindowChrome({
         onPointerDown={handlePointerDown}
         style={{
           background: t.color.titleBarBg,
-          border: `2.5px solid ${t.color.titleBar}`,
+          border: `${t.size.chromeBorder} solid ${t.color.titleBar}`,
           borderBottom: 'none',
-          height: 34,
+          height: t.size.chromeTitleBar,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '2.5px 8px',
+          padding: `${t.spacing.borderWidth} ${t.spacing.inputPaddingX}`,
           boxSizing: 'border-box',
           overflow: 'hidden',
           cursor: 'grab',
@@ -97,12 +97,12 @@ export function WindowChrome({
           flexShrink: 0,
         }}
       >
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          {icon && <div style={{ width: 24, height: 20 }}>{icon}</div>}
+        <div style={{ display: 'flex', gap: t.spacing.inputPaddingX, alignItems: 'center' }}>
+          {icon && <div style={{ width: t.size.chromeIcon, height: t.size.chromeIconSmall }}>{icon}</div>}
           <span
             style={{
               fontFamily: "'DOSIyagiBoldface', sans-serif",
-              fontSize: 26,
+              fontSize: t.size.chromeTitleFont,
               color: t.color.titleText,
               whiteSpace: 'nowrap',
               lineHeight: 'normal',
@@ -113,20 +113,20 @@ export function WindowChrome({
         </div>
         <div style={{ display: 'flex' }}>
           <button onClick={onMinimize} style={btnStyle} aria-label="Minimize">
-            <MinimizeIcon width={10} height={2.5} color={t.color.titleBar} />
+            <MinimizeIcon width={t.size.chromeIconSmall} height={t.size.chromeBorder} color={t.color.titleBar} />
           </button>
           <button onClick={onMaximize} style={btnStyle} aria-label="Maximize">
-            <MaximizeIcon size={15} color={t.color.titleBar} />
+            <MaximizeIcon size={t.size.chromeIconSmall} color={t.color.titleBar} />
           </button>
           <button onClick={onClose} style={{ ...btnStyle }} aria-label="Close">
-            <CloseIcon size={15} color={t.color.titleBar} />
+            <CloseIcon size={t.size.chromeIconSmall} color={t.color.titleBar} />
           </button>
         </div>
       </div>
       <div
         style={{
           flex: 1,
-          border: `2.5px solid ${t.color.titleBar}`,
+          border: `${t.size.chromeBorder} solid ${t.color.titleBar}`,
           borderTop: 'none',
           overflow: 'hidden',
           display: 'flex',

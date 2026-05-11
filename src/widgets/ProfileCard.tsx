@@ -20,21 +20,21 @@ export function ProfileCard({ imageUrl, name, style }: ProfileCardProps) {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: 9,
-        width: 116,
+        gap: t.spacing.widgetGap,
+        width: t.spacing.profileCardSize,
         flexShrink: 0,
         ...style,
       }}
     >
       <div
         style={{
-          width: 116,
-          height: 116,
+          width: t.spacing.profileCardSize,
+          height: t.spacing.profileCardSize,
           backgroundColor: '#eee',
           backgroundImage: img ? `url(${img})` : undefined,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          border: '3px solid #e774dd',
+          border: `${t.spacing.profileBorder} solid #e774dd`,
         }}
       />
       <p

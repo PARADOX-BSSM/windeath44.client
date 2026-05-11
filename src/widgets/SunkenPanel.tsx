@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { tokens } from './tokens'
 
 interface SunkenPanelProps {
   style?: CSSProperties
@@ -6,6 +7,7 @@ interface SunkenPanelProps {
 }
 
 export function SunkenPanel({ style, children }: SunkenPanelProps) {
+  const t = tokens
   return (
     <div
       data-pdui-widget="SunkenPanel"
@@ -13,10 +15,10 @@ export function SunkenPanel({ style, children }: SunkenPanelProps) {
         flex: 1,
         minHeight: 0,
         backgroundColor: '#000',
-        borderWidth: '0 1px 1px 0',
+        borderWidth: `0 ${t.spacing.borderWidth} ${t.spacing.borderWidth} 0`,
         borderStyle: 'solid',
         borderColor: '#fff',
-        padding: '1px 1px 1px 0',
+        padding: `${t.spacing.borderWidth} ${t.spacing.borderWidth} ${t.spacing.borderWidth} 0`,
         ...style,
       }}
     >

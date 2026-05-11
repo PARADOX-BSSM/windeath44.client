@@ -9,7 +9,6 @@ interface InputProps {
   disabled?: boolean
   style?: CSSProperties
   onChange?: (v: string) => void
-  scale?: number
 }
 
 export function Input({
@@ -20,10 +19,8 @@ export function Input({
   disabled,
   style,
   onChange,
-  scale = 1,
 }: InputProps) {
   const t = tokens
-  const s = scale
 
   return (
     <div
@@ -31,7 +28,7 @@ export function Input({
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: t.spacing.labelGap * s,
+        gap: t.spacing.labelGap,
         alignItems: 'flex-start',
         width: '100%',
         ...style,
@@ -42,8 +39,8 @@ export function Input({
           <span
             style={{
               fontFamily: t.font.family,
-              fontSize: t.font.size.sm * s,
-              lineHeight: `${t.font.lineHeight.sm * s}px`,
+              fontSize: t.font.size.sm,
+              lineHeight: t.font.lineHeight.sm,
               color: t.color.black,
               whiteSpace: 'nowrap',
             }}
@@ -56,7 +53,7 @@ export function Input({
         style={{
           position: 'relative',
           width: '100%',
-          height: t.size.inputHeight * s,
+          height: t.size.inputHeight,
           boxSizing: 'border-box',
         }}
       >
@@ -71,12 +68,12 @@ export function Input({
             inset: 0,
             width: '100%',
             height: '100%',
-            padding: `${t.spacing.inputPaddingY * s}px ${2 * s}px ${t.spacing.inputPaddingY * s}px ${t.spacing.inputPaddingX * s}px`,
+            padding: `${t.spacing.inputPaddingY} ${t.spacing.inputPaddingX}`,
             border: 'none',
             outline: 'none',
             fontFamily: t.font.family,
-            fontSize: t.font.size.sm * s,
-            lineHeight: `${t.font.lineHeight.sm * s}px`,
+            fontSize: t.font.size.sm,
+            lineHeight: t.font.lineHeight.sm,
             color: t.color.black,
             background: t.color.white,
             boxSizing: 'border-box',

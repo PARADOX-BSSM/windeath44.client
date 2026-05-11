@@ -1,3 +1,5 @@
+const u = (v: number, unit: 'vw' | 'vh' = 'vw') => `calc(${v} * var(--${unit}))`
+
 export const tokens = {
   color: {
     black: '#2e2e2e',
@@ -10,51 +12,66 @@ export const tokens = {
     titleBarBg: '#ffd3fb',
     titleText: '#e774dd',
   },
-  border: {
-    width: 2,
-  },
   font: {
     family: "'Galmuri11', sans-serif",
     size: {
-      sm: 11,
-      md: 16.5,
-      lg: 20,
-      xl: 24.75,
+      sm: u(11, 'vh'),
+      md: u(13, 'vh'),
+      lg: u(16, 'vh'),
+      xl: u(20, 'vh'),
     },
     lineHeight: {
-      sm: 10,
-      md: 15,
-      lg: 22.5,
+      sm: 'normal',
+      md: 'normal',
+      lg: 'normal',
     },
   },
-  spacing: {
-    inputPaddingX: 8,
-    inputPaddingY: 7,
-    buttonPaddingX: 16,
-    buttonPaddingY: 6,
-    labelGap: 5,
-    fieldGap: 7.5,
-    windowPadding: 10,
-    windowGap: 12,
-  },
   size: {
-    inputHeight: 22,
-    dropdownBtnWidth: 16,
-    dropdownBtnHeight: 18,
+    inputHeight: u(30, 'vh'),
+    dropdownBtnWidth: u(18, 'vh'),
+    dropdownBtnHeight: u(18, 'vh'),
+    chromeBtn: u(22, 'vh'),
+    chromeTitleBar: u(28, 'vh'),
+    chromeBorder: u(2, 'vh'),
+    chromeIcon: u(18, 'vh'),
+    chromeIconSmall: u(12, 'vh'),
+    chromeTitleFont: u(20, 'vh'),
+    chromeIconHeight: u(16, 'vh'),
+  },
+  spacing: {
+    inputPaddingX: u(8),
+    inputPaddingY: u(5, 'vh'),
+    buttonPaddingX: u(16),
+    buttonPaddingY: u(6, 'vh'),
+    labelGap: u(4),
+    fieldGap: u(6, 'vh'),
+    windowPadding: u(8, 'vh'),
+    windowGap: u(10, 'vh'),
+    widgetGap: u(6, 'vh'),
+    iconSize: u(32, 'vh'),
+    iconContainer: u(48, 'vh'),
+    profileCardSize: u(78, 'vh'),
+    profileBorder: u(2, 'vh'),
+    gridItemWidth: u(58, 'vh'),
+    borderWidth: u(1.2, 'vh'),
+    borderWidthLg: u(1.8, 'vh'),
   },
   shadow: {
-    inset:
-      'inset -1px -1px 0 0 white, inset 1px 1px 0 0 var(--black, #2e2e2e), inset -2px -2px 0 0 var(--darkprimary, #dcafdd), inset 2px 2px 0 0 var(--darkprimary, #dcafdd)',
-    insetDropdown:
-      'inset -1px -1px 0 0 white, inset 1px 1px 0 0 var(--black, #2e2e2e), inset -2px -2px 0 0 var(--darkprimary, #dcafdd), inset 2px 2px 0 0 var(--darkprimary, #dcafdd)',
-    dropdownBtn:
-      'inset -1px -1px 0 0 var(--black, #2e2e2e), inset 1px 1px 0 0 var(--lightprimary, #ffd3fb), inset -2px -2px 0 0 var(--darkprimary, #dcafdd), inset 2px 2px 0 0 white',
+    buttonUp:
+      'inset -1px -1px 0 0 #2e2e2e, inset 1px 1px 0 0 #fff, inset -2px -2px 0 0 #dcafdd, inset 2px 2px 0 0 #ffbbf5',
+    buttonDown:
+      'inset -1px -1px 0 0 #fff, inset 1px 1px 0 0 #2e2e2e, inset -2px -2px 0 0 #ffbbf5, inset 2px 2px 0 0 #dcafdd',
     buttonPrimary:
-      'inset -1px -1px 0 0 var(--black, #2e2e2e), inset 1px 1px 0 0 var(--black, #2e2e2e), inset -2px -2px 0 0 var(--black, #2e2e2e), inset 2px 2px 0 0 white, inset -3px -3px 0 0 var(--darkprimary, #dcafdd), inset 3px 3px 0 0 var(--secondary, #ffbbf5)',
+      'inset -1px -1px 0 0 #2e2e2e, inset 1px 1px 0 0 #fff, inset -2px -2px 0 0 #dcafdd, inset 2px 2px 0 0 #ffbbf5',
     buttonSecondary:
-      'inset -1px -1px 0 0 var(--black, #2e2e2e), inset 1px 1px 0 0 white, inset -2px -2px 0 0 var(--darkprimary, #dcafdd), inset 2px 2px 0 0 var(--secondary, #ffbbf5)',
+      'inset -1px -1px 0 0 #2e2e2e, inset 1px 1px 0 0 #fff, inset -2px -2px 0 0 #dcafdd, inset 2px 2px 0 0 #ffbbf5',
     windowFrame:
-      'inset -1px -1px 0 0 var(--black, #2e2e2e), inset 1px 1px 0 0 white, inset -2px -2px 0 0 var(--darkprimary, #dcafdd), inset 2px 2px 0 0 var(--secondary, #ffbbf5)',
-    windowBorder: `2px solid var(--primary, #ff8ef6)`,
+      'inset -1px -1px 0 0 #2e2e2e, inset 1px 1px 0 0 white, inset -2px -2px 0 0 #dcafdd, inset 2px 2px 0 0 #ffbbf5',
+    inset:
+      'inset -1.5px -1.5px 0 0 #2e2e2e, inset 1.5px 1.5px 0 0 white, inset -3px -3px 0 0 #dcafdd, inset 3px 3px 0 0 #ffbbf5',
+    insetDropdown:
+      'inset -1.5px -1.5px 0 0 #2e2e2e, inset 1.5px 1.5px 0 0 #dcafdd, inset -3px -3px 0 0 #dcafdd, inset 3px 3px 0 0 white',
+    dropdownBtn:
+      'inset -1.5px -1.5px 0 0 #2e2e2e, inset 1.5px 1.5px 0 0 #ffd3fb, inset -3px -3px 0 0 #dcafdd, inset 3px 3px 0 0 white',
   },
 } as const

@@ -4,12 +4,10 @@ import { tokens } from './tokens'
 interface WindowFrameProps {
   style?: CSSProperties
   children?: ReactNode
-  scale?: number
 }
 
-export function WindowFrame({ style, children, scale = 1 }: WindowFrameProps) {
+export function WindowFrame({ style, children }: WindowFrameProps) {
   const t = tokens
-  const s = scale
 
   return (
     <div
@@ -17,9 +15,9 @@ export function WindowFrame({ style, children, scale = 1 }: WindowFrameProps) {
       style={{
         display: 'flex',
         flexDirection: 'column',
-        gap: t.spacing.windowGap * s,
+        gap: t.spacing.windowGap,
         alignItems: 'center',
-        padding: `${t.spacing.windowPadding * s}px ${30 * s}px`,
+        padding: t.spacing.windowPadding,
         position: 'relative',
         background: t.color.lightPrimary,
         boxShadow: t.shadow.windowFrame,

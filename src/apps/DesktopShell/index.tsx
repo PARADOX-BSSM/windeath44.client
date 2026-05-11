@@ -6,7 +6,6 @@ import { TaskbarApp } from '../Taskbar';
 import type { MenuItem } from '../Taskbar';
 import { DesktopIconsManager } from '../DesktopIconsManager';
 import type { DesktopIcon } from '../DesktopIconsManager/useDesktopIcons';
-import { BackgroundTasks } from '../BackgroundTasks';
 
 interface DesktopShellProps {
   desktopIcons: DesktopIcon[];
@@ -58,10 +57,6 @@ export function DesktopShell({
       style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
     >
       <div className="desktop-surface">
-        {/* 백그라운드 태스크 */}
-        <BackgroundTasks pid={kernel.initProcess.pid} />
-
-        {/* 윈도우 렌더러 */}
         <WindowRenderer />
 
         {/* 컨텍스트 메뉴 캐치 레이어 */}

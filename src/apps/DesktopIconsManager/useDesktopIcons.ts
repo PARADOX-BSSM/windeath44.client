@@ -98,7 +98,11 @@ export function useDesktopIcons(icons: DesktopIcon[]) {
   const positionsRef = useRef(positions);
   positionsRef.current = positions;
 
+  const iconIdsRef = useRef('');
   useEffect(() => {
+    const next = icons.map(i => i.id).join(',');
+    if (next === iconIdsRef.current) return;
+    iconIdsRef.current = next;
     setPositions(prev => buildPositions(icons, prev, DESIGN_MAX_COLS, DESIGN_MAX_ROWS));
   }, [icons]);
 

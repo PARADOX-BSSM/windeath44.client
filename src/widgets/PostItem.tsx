@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { tokens } from './tokens'
 
+const u = (v: number, unit: 'vw' | 'vh' = 'vw') => `calc(${v} * var(--${unit}))`
+
 interface PostItemProps {
   avatar?: ReactNode
   username: string
@@ -12,6 +14,7 @@ interface PostItemProps {
 
 export function PostItem({ avatar, username, handle, content, style, onClick }: PostItemProps) {
   const t = tokens
+  const avatarSize = u(30, 'vh')
 
   return (
     <div
@@ -19,43 +22,43 @@ export function PostItem({ avatar, username, handle, content, style, onClick }: 
       onClick={onClick}
       style={{
         display: 'flex',
-        gap: 9,
+        gap: t.spacing.widgetGap,
         alignItems: 'flex-start',
-        padding: '12px 15px',
+        padding: `${u(8, 'vh')} ${u(10, 'vh')}`,
         background: t.color.white,
-        borderBottom: '1px solid #ccc',
+        borderBottom: `${t.spacing.borderWidth} solid #ccc`,
         cursor: onClick ? 'pointer' : undefined,
         ...style,
       }}
     >
       <div
         style={{
-          width: 45,
-          height: 45,
+          width: avatarSize,
+          height: avatarSize,
           flexShrink: 0,
           overflow: 'hidden',
           borderRadius: 0,
         }}
       >
-        {avatar ?? <div style={{ width: 45, height: 45, background: '#eee' }} />}
+        {avatar ?? <div style={{ width: avatarSize, height: avatarSize, background: '#eee' }} />}
       </div>
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
-          gap: 3,
+          gap: u(2, 'vh'),
           alignItems: 'flex-start',
-          padding: '0 7px',
+          padding: `0 ${u(5, 'vh')}`,
           fontFamily: t.font.family,
           whiteSpace: 'nowrap',
           overflow: 'hidden',
         }}
       >
-        <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', padding: '5px 0' }}>
-          <span style={{ color: '#9a5a95', fontSize: 12 }}>{username}</span>
-          <span style={{ color: t.color.darkPrimary, fontSize: 10 }}>@{handle}</span>
+        <div style={{ display: 'flex', gap: u(5), alignItems: 'flex-end', padding: `${u(3, 'vh')} 0` }}>
+          <span style={{ color: '#9a5a95', fontSize: t.font.size.sm }}>{username}</span>
+          <span style={{ color: t.color.darkPrimary, fontSize: u(7, 'vh') }}>@{handle}</span>
         </div>
-        <span style={{ color: t.color.black, fontSize: 12, lineHeight: 'normal' }}>{content}</span>
+        <span style={{ color: t.color.black, fontSize: t.font.size.sm, lineHeight: 'normal' }}>{content}</span>
       </div>
     </div>
   )
