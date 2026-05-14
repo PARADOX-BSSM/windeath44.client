@@ -54,7 +54,7 @@ export function BootLoader() {
   const [bootPhase, setBootPhase] = useState<'loading' | 'booting' | 'complete'>('loading');
   const [progress, setProgress]   = useState(0);
   const [appPids, setAppPids]     = useState<Map<string, number> | null>(null);
-  const [authReady, setAuthReady] = useState(false);
+  const [criticalReady, setCriticalReady] = useState(false);
 
   const [desktopIcons,  setDesktopIcons]  = useState<DesktopIcon[]>([]);
   const [menuItems,     setMenuItems]     = useState<MenuItem[]>([]);
@@ -151,17 +151,6 @@ export function BootLoader() {
     console.log(`[BootLoader] Windowed: ${newWindowed.size}, Shell: ${newShell.length}, Startup: ${startupRegistry.getAllEntries().length}`);
   }, []);
 
-  useEffect(() => {
-    if (!kernel.bus) return;
-    const token = kernel.bus.subscribe('process:ready', (event) => {
-      const proc = kernel.processManager.get(event.payload.pid);
-      if (proc?.metadata?.packageId === 'service.authorization') {
-        console.log('[BootLoader] Auth service ready');
-        setAuthReady(true);
-      }
-    });
-    return () => { kernel.bus.unsubscribe(token); };
-  }, [kernel]);
 
   useEffect(() => {
     if (bootedRef.current) return;
@@ -217,6 +206,33 @@ export function BootLoader() {
 
     boot();
   }, [kernel, scanModules]);
+
+  useEffect(() => {
+    if (!appPids) return;
+
+    const criticalPids = [...appPids.entries()]
+      .filter(([id]) => {
+        const entry = startupRegistry.getEntry(id);
+        return entry?.kind === 'service' && entry?.priority === 'critical';
+      })
+      .map(([, pid]) => pid);
+
+    if (criticalPids.length === 0) {
+      setCriticalReady(true);
+      return;
+    }
+
+    const check = () => {
+      const allReady = criticalPids.every(pid => {
+        const proc = kernel.processManager.get(pid);
+        return proc?.status === 'running';
+      });
+      if (allReady) setCriticalReady(true);
+    };
+
+    check();
+    return kernel.processManager.subscribe(check);
+  }, [appPids, kernel]);
 
   function launchApp(appId: string) {
     console.log('[BootLoader] launchApp called:', appId, 'windowedApps:', [...windowedApps.keys()]);
@@ -283,18 +299,15 @@ export function BootLoader() {
       return <Comp key={id} pid={pid} />;
     });
 
-  const shellChildren = [
-    ...hiddenApps,
-  ];
+  const nonDesktopShell = shellApps
+    .filter(m => m.shellRole !== 'desktop')
+    .sort((a, b) => {
+      const order: Record<string, number> = { taskbar: 100 };
+      return (order[a.shellRole ?? ''] ?? 0) - (order[b.shellRole ?? ''] ?? 0);
+    });
 
-  if (authReady) {
-    const nonDesktopShell = shellApps
-      .filter(m => m.shellRole !== 'desktop')
-      .sort((a, b) => {
-        const order: Record<string, number> = { taskbar: 100 };
-        return (order[a.shellRole ?? ''] ?? 0) - (order[b.shellRole ?? ''] ?? 0);
-      });
-
+  const shellChildren = [...hiddenApps];
+  if (criticalReady) {
     for (const m of nonDesktopShell) {
       const Comp = m.component!;
       const pid = appPids.get(m.id) ?? kernel.initProcess.pid;
@@ -313,7 +326,7 @@ export function BootLoader() {
   return (
     <DesktopComp
       pid={desktopPid}
-      desktopIcons={authReady ? desktopIcons : []}
+      desktopIcons={criticalReady ? desktopIcons : []}
       onIconDoubleClick={handleIconDoubleClick}
     >
       {shellChildren}
