@@ -3,6 +3,7 @@ import api from '../../services/api/client';
 import { setCookie } from '../../services/api/cookie';
 import { apiUrls } from '../../services/api/config';
 import { setLoggedIn } from './index';
+import { showModal } from '../Alert';
 import type { HandlerRegistry } from '@windeath44/core/pdui';
 
 type View = 'login' | 'signup' | 'findId' | 'findPassword';
@@ -35,14 +36,14 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
     if (!email || !email.includes('@')) { setError('이메일을 확인해주세요'); return; }
     if (verified) return;
     try { await api.post('/email', { email }); setCodeSent(true); setTimeLeft(180); setError(''); }
-    catch { setError('이메일 전송 실패'); }
+    catch { showModal({ text: '이메일 전송에 실패했습니다.', icon: '/assets/apps/black_stone.svg' }); }
   }, [fields.email, verified]);
 
   const verifyCode = useCallback(async () => {
     const check = fields.check ?? '';
     if (check.length !== 5) { setError('인증코드 5자리'); return; }
     try { await api.patch('/email/valid', { authorizationCode: check, email: fields.email }); setVerified(true); setError(''); }
-    catch { setError('인증 실패'); }
+    catch { showModal({ text: '인증에 실패했습니다.', icon: '/assets/apps/black_stone.svg' }); }
   }, [fields.check, fields.email]);
 
   const handlers = useMemo<HandlerRegistry>(() => ({
@@ -58,7 +59,7 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
         if (token) setCookie('access_token', token, 1);
         setLoggedIn(true);
         onAuthSuccess?.();
-      } catch { setError('아이디와 비밀번호를 확인해주세요'); }
+      } catch { showModal({ text: '아이디와 비밀번호를 확인해주세요.', icon: '/assets/apps/black_stone.svg' }); }
       finally { setLoading(false); }
     },
     guest: () => { onAuthSuccess?.(); },
@@ -79,8 +80,11 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
       setLoading(true); setError('');
       try {
         await api.post(`${apiUrls.user}/register`, { userId, email: fields.email, name, password: pw });
-        alert('회원가입 완료'); goBack();
-      } catch (e: any) { setError(e?.response?.status === 400 ? '이미 존재하는 이메일' : '회원가입 실패'); }
+        showModal({ text: '회원가입이 완료되었습니다.', icon: '/assets/apps/black_stone.svg', onConfirm: () => goBack() });
+      } catch (e: any) {
+        const msg = e?.response?.status === 400 ? '이미 존재하는 이메일입니다.' : '회원가입에 실패했습니다.';
+        showModal({ text: msg, icon: '/assets/apps/black_stone.svg' });
+      }
       finally { setLoading(false); }
     },
     findId: async () => {
@@ -88,10 +92,10 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
       if (!email || !email.includes('@')) { setError('이메일을 확인해주세요'); return; }
       setLoading(true); setError('');
       try { await api.post('/user-id', { email }); setSent(true); }
-      catch { setError('아이디 찾기 실패'); }
+      catch { showModal({ text: '아이디 찾기에 실패했습니다.', icon: '/assets/apps/black_stone.svg' }); }
       finally { setLoading(false); }
     },
-  }), [fields, verified, goBack, setView]);
+  }), [fields, verified, goBack, setView, onAuthSuccess]);
 
   const pwActions = useMemo(() => ({
     _sendResetEmail: async () => {
@@ -99,7 +103,7 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
       if (!email || !email.includes('@')) { setError('이메일을 확인해주세요'); return; }
       setLoading(true); setError('');
       try { await api.post('/password', { userId: email.split('@')[0], email }); setPwStep('code'); }
-      catch { setError('이메일 전송 실패'); }
+      catch { showModal({ text: '이메일 전송에 실패했습니다.', icon: '/assets/apps/black_stone.svg' }); }
       finally { setLoading(false); }
     },
     _verifyPwCode: async () => {
@@ -107,7 +111,7 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
       if (code.length !== 5) { setError('인증코드 5자리'); return; }
       setLoading(true); setError('');
       try { await api.patch('/password/valid', { authorizationCode: code }); setPwStep('reset'); }
-      catch { setError('인증 실패'); }
+      catch { showModal({ text: '인증에 실패했습니다.', icon: '/assets/apps/black_stone.svg' }); }
       finally { setLoading(false); }
     },
     _resetPassword: async () => {
@@ -117,7 +121,7 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
       if (pw !== checkingPw) { setError('비밀번호 불일치'); return; }
       setLoading(true); setError('');
       try { await api.patch(`${apiUrls.user}/retrieve/password`, { email: fields.email, password: pw }); setPwDone(true); }
-      catch { setError('비밀번호 재설정 실패'); }
+      catch { showModal({ text: '비밀번호 재설정에 실패했습니다.', icon: '/assets/apps/black_stone.svg' }); }
       finally { setLoading(false); }
     },
     _goBack: goBack,
