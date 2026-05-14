@@ -41,7 +41,7 @@ export const tokens = {
   spacing: {
     inputPaddingX: u(8),
     inputPaddingY: u(5, 'vh'),
-    buttonPaddingX: u(16),
+    buttonPaddingX: u(28),
     buttonPaddingY: u(6, 'vh'),
     labelGap: u(4),
     fieldGap: u(6, 'vh'),
@@ -68,7 +68,7 @@ export const tokens = {
     windowFrame:
       'inset -1px -1px 0 0 #2e2e2e, inset 1px 1px 0 0 white, inset -2px -2px 0 0 #dcafdd, inset 2px 2px 0 0 #ffbbf5',
     inset:
-      'inset -1.5px -1.5px 0 0 #2e2e2e, inset 1.5px 1.5px 0 0 white, inset -3px -3px 0 0 #dcafdd, inset 3px 3px 0 0 #ffbbf5',
+      'inset -1.5px -1.5px 0 0 white, inset 1.5px 1.5px 0 0 #2e2e2e, inset -3px -3px 0 0 #dcafdd, inset 3px 3px 0 0 #ffbbf5',
     insetDropdown:
       'inset -1.5px -1.5px 0 0 #2e2e2e, inset 1.5px 1.5px 0 0 #dcafdd, inset -3px -3px 0 0 #dcafdd, inset 3px 3px 0 0 white',
     dropdownBtn:
