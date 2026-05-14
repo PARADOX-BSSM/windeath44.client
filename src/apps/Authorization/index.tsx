@@ -3,7 +3,7 @@ import { PduiRenderer } from '@windeath44/core/pdui';
 import { useMarkReady } from '@windeath44/core/react';
 import { useWindowManager } from '@windeath44/core/window';
 import { useKernel } from '@windeath44/core/react';
-import { deleteCookie } from '../../services/api/cookie';
+import { deleteCookie, getCookie } from '../../services/api/cookie';
 import './Widgets';
 import { viewDocs } from './Views';
 import { useAuthScript } from './Script';
@@ -54,7 +54,7 @@ function AuthWindow({ onAuthSuccess }: { onAuthSuccess: () => void }) {
 export function AuthorizationService({ pid }: { pid?: number }) {
   const markReady = useMarkReady();
   const kernel = useKernel();
-  const { open: openWindow, focus, restore, findByPackageId } = useWindowManager();
+  const { open: openWindow, close, focus, restore, findByPackageId } = useWindowManager();
 
   const openAuthWindow = useCallback(() => {
     const existing = findByPackageId('service.authorization');
@@ -73,10 +73,12 @@ export function AuthorizationService({ pid }: { pid?: number }) {
       resizable: false,
       closable: false,
       children: <AuthWindow onAuthSuccess={() => {
+        const win = findByPackageId('service.authorization');
+        if (win) close(win.id);
         if (pid) markReady(pid);
       }} />,
     });
-  }, [pid, openWindow, focus, restore, findByPackageId, markReady]);
+  }, [pid, openWindow, close, focus, restore, findByPackageId, markReady]);
 
   const openedRef = useRef(false);
   useEffect(() => {

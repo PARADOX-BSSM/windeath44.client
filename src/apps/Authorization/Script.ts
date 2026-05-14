@@ -61,7 +61,7 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
       } catch { setError('아이디와 비밀번호를 확인해주세요'); }
       finally { setLoading(false); }
     },
-    guest: () => { setLoggedIn(true); onAuthSuccess?.(); },
+    guest: () => { onAuthSuccess?.(); },
     goSignup: () => { setView('signup'); setError(''); setFields({}); setVerified(false); setCodeSent(false); },
     goFindId: () => { setView('findId'); setError(''); setFields({}); setSent(false); },
     goFindPassword: () => { setView('findPassword'); setError(''); setFields({}); setPwStep('email'); setPwDone(false); },
