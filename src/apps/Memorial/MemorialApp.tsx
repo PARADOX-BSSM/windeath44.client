@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { PduiRenderer } from '@windeath44/core/pdui';
-import { useMarkReady } from '@windeath44/core/react';
+import { useMarkReady, useKernel } from '@windeath44/core/react';
 import { useWindowManager } from '@windeath44/core/window';
 import './Widgets';
 import { viewDocs } from './Views';
@@ -16,9 +16,15 @@ interface MemorialAppProps {
 
 export function MemorialApp({ pid, initialView, initialMemorialId, initialCharacterId }: MemorialAppProps) {
   const markReady = useMarkReady();
+  const kernel = useKernel();
   const [view, setView] = useState<View>(initialView ?? 'menu');
   const wm = useWindowManager();
-  const { handlers, data } = useMemorialScript(view, setView, wm, () => {}, initialMemorialId ?? 0, initialCharacterId ?? 0);
+
+  const alert = useCallback((text: string) => {
+    kernel.bus.publish('alert:show', 0, { text, icon: '/assets/apps/black_stone.svg' });
+  }, [kernel]);
+
+  const { handlers, data } = useMemorialScript(view, setView, wm, () => {}, alert, initialMemorialId ?? 0, initialCharacterId ?? 0);
 
   useEffect(() => {
     if (pid) markReady(pid);

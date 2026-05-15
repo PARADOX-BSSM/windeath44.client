@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, createElement } from 'react';
 import { PduiRenderer } from '@windeath44/core/pdui';
-import { useMarkReady } from '@windeath44/core/react';
+import { useMarkReady, useKernel } from '@windeath44/core/react';
 import { useWindowManager } from '@windeath44/core/window';
 import './Widgets';
 import { viewDocs } from './Views';
@@ -30,6 +30,11 @@ export const appManifest = {
 export function MemorialMenu({ pid }: { pid?: number }) {
   const markReady = useMarkReady();
   const wm = useWindowManager();
+  const kernel = useKernel();
+
+  const alert = useCallback((text: string) => {
+    kernel.bus.publish('alert:show', 0, { text, icon: '/assets/apps/black_stone.svg' });
+  }, [kernel]);
 
   const openMemorialWindow = useCallback((view: View, memorialId?: number, characterId?: number) => {
     const titles: Record<View, string> = {
@@ -63,7 +68,7 @@ export function MemorialMenu({ pid }: { pid?: number }) {
     });
   }, [wm, pid]);
 
-  const { handlers, data } = useMemorialScript('menu', () => {}, wm, openMemorialWindow);
+  const { handlers, data } = useMemorialScript('menu', () => {}, wm, openMemorialWindow, alert);
 
   useEffect(() => {
     if (pid) markReady(pid);

@@ -2,7 +2,6 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 import type React from 'react';
 import type { HandlerRegistry } from '@windeath44/core/pdui';
 import type { WindowManagerContextValue } from '@windeath44/core/window';
-import { showAlert, showModal } from '../Alert';
 import type { View } from './Views';
 import type { MemorialData } from '../../services/api/memorial';
 import type { CharacterData } from '../../services/api/anime';
@@ -51,6 +50,7 @@ export function useMemorialScript(
   setView: (v: View) => void,
   wm: WindowManagerContextValue,
   openWindow: (view: View, memorialId?: number, characterId?: number) => void,
+  alert: (text: string) => void,
   initialMemorialId?: number,
   initialCharacterId?: number,
 ) {
@@ -357,11 +357,7 @@ export function useMemorialScript(
         _onSubmit: () => {
           if (menuIdx === 0) {
             if (!token) {
-              showModal({
-                text: '게스트는 추모관 신청이 불가합니다.',
-                icon: '/assets/apps/black_stone.svg',
-                showCancel: false,
-              });
+              alert('게스트는 추모관 신청이 불가합니다.');
               return;
             }
             openWindow('apply');
