@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "meta": { "title": "Notification" },
+  "root": {
+    "type": "Container",
+    "props": {
+      "layout": "vertical",
+      "gap": 0,
+      "style": { "background": "#ffd3fb", "height": "100%", "overflow": "hidden", "boxSizing": "border-box" }
+    },
+    "children": [
+      {
+        "type": "Container",
+        "props": {
+          "layout": "vertical",
+          "gap": 0,
+          "style": { "flex": "1 0 0", "margin": 8, "background": "#fff", "border": "1px solid black", "overflow": "hidden" }
+        },
+        "children": [
+          { "type": "NotificationDetail" }
+        ]
+      }
+    ]
+  }
+}
