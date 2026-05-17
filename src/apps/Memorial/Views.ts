@@ -1,6 +1,25 @@
 import { PduiParser } from '@windeath44/core/pdui';
+import type { ViewManagerConfig } from '@windeath44/core/router';
 
-type View =
+import menuPage from './Pages/menu.pdui.json';
+import searchPage from './Pages/search.pdui.json';
+import viewerPage from './Pages/viewer.pdui.json';
+import applyPage from './Pages/apply.pdui.json';
+import previewPage from './Pages/preview.pdui.json';
+import commitPage from './Pages/commit.pdui.json';
+import historyPage from './Pages/history.pdui.json';
+import chiefPage from './Pages/chief.pdui.json';
+import prManagerPage from './Pages/prManager.pdui.json';
+import prDetailPage from './Pages/prDetail.pdui.json';
+import prPreviewPage from './Pages/prPreview.pdui.json';
+import conflictResolvePage from './Pages/conflictResolve.pdui.json';
+import bowPage from './Pages/bow.pdui.json';
+import applicationListPage from './Pages/applicationList.pdui.json';
+import applicationViewerPage from './Pages/applicationViewer.pdui.json';
+import applicationEditPage from './Pages/applicationEdit.pdui.json';
+import loadingPage from './Pages/loading.pdui.json';
+
+export type MemorialView =
   | 'menu'
   | 'viewer'
   | 'search'
@@ -19,133 +38,48 @@ type View =
   | 'applicationEdit'
   | 'loading';
 
-const mkView = (children: unknown[]) =>
-  PduiParser.parse(
-    JSON.stringify({
-      version: 1,
-      meta: { title: 'Memorial' },
-      root: {
-        type: 'MemorialContainer',
-        children: [
-          { type: 'MemorialPinkBar' },
-          { type: 'MemorialScrollView', children },
-        ],
-      },
-    }),
-  );
+const p = (src: any) => PduiParser.parse(JSON.stringify(src));
 
-const mkMenuView = () =>
-  PduiParser.parse(
-    JSON.stringify({
-      version: 1,
-      meta: { title: 'Memorial' },
-      root: {
-        type: 'MemorialContainer',
-        children: [
-          { type: 'MemorialMenuHeader' },
-          { type: 'MemorialMenuBody' },
-          { type: 'MemorialErrorMsg' },
-          { type: 'MemorialMenuFooter' },
-        ],
-      },
-    }),
-  );
-
-const mkSearchView = () =>
-  PduiParser.parse(
-    JSON.stringify({
-      version: 1,
-      meta: { title: 'Memorial' },
-      root: {
-        type: 'MemorialSearchScreen',
-      },
-    }),
-  );
-
-const mkFlatView = (children: unknown[]) =>
-  PduiParser.parse(
-    JSON.stringify({
-      version: 1,
-      meta: { title: 'Memorial' },
-      root: {
-        type: 'MemorialContainer',
-        children,
-      },
-    }),
-  );
-
-export const viewDocs: Record<View, ReturnType<typeof PduiParser.parse>> = {
-  menu: mkMenuView(),
-
-  search: mkSearchView(),
-
-  viewer: mkView([
-    { type: 'MemorialViewerHeader' },
-    { type: 'MemorialProfileSection' },
-    { type: 'MemorialArticleSection' },
-    { type: 'MemorialCommentSection' },
-  ]),
-
-  apply: mkView([
-    { type: 'MemorialApplyForm' },
-  ]),
-
-  preview: mkView([
-    { type: 'MemorialViewerHeader' },
-    { type: 'MemorialProfileSection' },
-    { type: 'MemorialArticleSection' },
-  ]),
-
-  commit: mkView([
-    { type: 'MemorialCommitForm' },
-  ]),
-
-  history: mkView([
-    { type: 'MemorialViewerHeader' },
-    { type: 'MemorialHistoryList' },
-  ]),
-
-  chief: mkView([
-    { type: 'MemorialPRList' },
-  ]),
-
-  prManager: mkView([
-    { type: 'MemorialPRList' },
-  ]),
-
-  prDetail: mkView([
-    { type: 'MemorialPRDetail' },
-  ]),
-
-  prPreview: mkView([
-    { type: 'MemorialViewerHeader' },
-    { type: 'MemorialProfileSection' },
-    { type: 'MemorialArticleSection' },
-  ]),
-
-  conflictResolve: mkView([
-    { type: 'MemorialConflictEditor' },
-  ]),
-
-  bow: mkView([
-    { type: 'MemorialBowSection' },
-  ]),
-
-  applicationList: mkFlatView([
-    { type: 'MemorialApplicationList' },
-  ]),
-
-  applicationViewer: mkView([
-    { type: 'MemorialApplicationViewer' },
-  ]),
-
-  applicationEdit: mkView([
-    { type: 'MemorialCommitForm' },
-  ]),
-
-  loading: mkView([
-    { type: 'MemorialLoading' },
-  ]),
+export const memorialViewConfig: ViewManagerConfig<MemorialView> = {
+  views: [
+    { name: 'menu', pduiDocument: p(menuPage) },
+    { name: 'viewer', pduiDocument: p(viewerPage) },
+    { name: 'search', pduiDocument: p(searchPage) },
+    { name: 'apply', pduiDocument: p(applyPage) },
+    { name: 'preview', pduiDocument: p(previewPage) },
+    { name: 'commit', pduiDocument: p(commitPage) },
+    { name: 'history', pduiDocument: p(historyPage) },
+    { name: 'chief', pduiDocument: p(chiefPage) },
+    { name: 'prManager', pduiDocument: p(prManagerPage) },
+    { name: 'prDetail', pduiDocument: p(prDetailPage) },
+    { name: 'prPreview', pduiDocument: p(prPreviewPage) },
+    { name: 'conflictResolve', pduiDocument: p(conflictResolvePage) },
+    { name: 'bow', pduiDocument: p(bowPage) },
+    { name: 'applicationList', pduiDocument: p(applicationListPage) },
+    { name: 'applicationViewer', pduiDocument: p(applicationViewerPage) },
+    { name: 'applicationEdit', pduiDocument: p(applicationEditPage) },
+    { name: 'loading', pduiDocument: p(loadingPage) },
+  ],
+  initialView: 'menu',
 };
 
-export type { View };
+// Keep viewDocs for backward compatibility during migration
+export const viewDocs: Record<MemorialView, ReturnType<typeof PduiParser.parse>> = {
+  menu: p(menuPage),
+  search: p(searchPage),
+  viewer: p(viewerPage),
+  apply: p(applyPage),
+  preview: p(previewPage),
+  commit: p(commitPage),
+  history: p(historyPage),
+  chief: p(chiefPage),
+  prManager: p(prManagerPage),
+  prDetail: p(prDetailPage),
+  prPreview: p(prPreviewPage),
+  conflictResolve: p(conflictResolvePage),
+  bow: p(bowPage),
+  applicationList: p(applicationListPage),
+  applicationViewer: p(applicationViewerPage),
+  applicationEdit: p(applicationEditPage),
+  loading: p(loadingPage),
+};

@@ -2,9 +2,9 @@ import { useState, useEffect, useMemo, useCallback, createElement } from 'react'
 import { PduiRenderer } from '@windeath44/core/pdui';
 import { useMarkReady, useKernel } from '@windeath44/core/react';
 import { useWindowManager } from '@windeath44/core/window';
+import { ViewManagerProvider, useViewManager } from '@windeath44/core/router';
 import './Widgets';
-import { viewDocs } from './Views';
-import type { View } from './Views';
+import { memorialViewConfig, type MemorialView, viewDocs } from './Views';
 import { useMemorialScript } from './Script';
 import { MemorialApp } from './MemorialApp';
 
@@ -36,8 +36,8 @@ export function MemorialMenu({ pid }: { pid?: number }) {
     kernel.bus.publish('alert:show', 0, { text, icon: '/assets/apps/black_stone.svg' });
   }, [kernel]);
 
-  const openMemorialWindow = useCallback((view: View, memorialId?: number, characterId?: number) => {
-    const titles: Record<View, string> = {
+  const openMemorialWindow = useCallback((view: MemorialView, memorialId?: number, characterId?: number) => {
+    const titles: Record<MemorialView, string> = {
       menu: '추모관 메뉴',
       search: '추모관 검색',
       applicationList: '신청 목록',
@@ -56,6 +56,7 @@ export function MemorialMenu({ pid }: { pid?: number }) {
       applicationEdit: '신청 수정',
       loading: '로딩',
     };
+    const config = { ...memorialViewConfig, initialView: view };
     wm.open({
       pid: pid ?? 0,
       packageId: 'app.memorial',
@@ -64,17 +65,37 @@ export function MemorialMenu({ pid }: { pid?: number }) {
       initialSize: { width: 800, height: 562 },
       minSize: { width: 400, height: 300 },
       initialPosition: { x: 120 + Math.random() * 60, y: 80 + Math.random() * 40 },
-      children: createElement(MemorialApp, { initialView: view, initialMemorialId: memorialId, initialCharacterId: characterId }),
+      children: (
+        <ViewManagerProvider config={config}>
+          <MemorialApp initialView={view} initialMemorialId={memorialId} initialCharacterId={characterId} />
+        </ViewManagerProvider>
+      ),
     });
   }, [wm, pid]);
 
-  const { handlers, data } = useMemorialScript('menu', () => {}, wm, openMemorialWindow, alert);
+  return (
+    <ViewManagerProvider config={memorialViewConfig}>
+      <MemorialMenuInner pid={pid} wm={wm} alert={alert} openMemorialWindow={openMemorialWindow} markReady={markReady} />
+    </ViewManagerProvider>
+  );
+}
+
+function MemorialMenuInner({ pid, wm, alert, openMemorialWindow, markReady }: {
+  pid?: number;
+  wm: ReturnType<typeof useWindowManager>;
+  alert: (text: string) => void;
+  openMemorialWindow: (view: MemorialView, memorialId?: number, characterId?: number) => void;
+  markReady: ReturnType<typeof useMarkReady>;
+}) {
+  const vm = useViewManager<MemorialView>();
+  const { handlers, data } = useMemorialScript(wm, openMemorialWindow, alert);
 
   useEffect(() => {
     if (pid) markReady(pid);
   }, [pid, markReady]);
 
-  return <PduiRenderer document={viewDocs.menu} handlers={handlers} data={data} />;
+  const doc = vm.currentViewDef.pduiDocument ?? viewDocs.menu;
+  return <PduiRenderer document={doc} handlers={handlers} data={data} />;
 }
 
 export { MemorialMenu as Memorial };

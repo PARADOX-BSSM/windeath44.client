@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "meta": { "title": "Memorial" },
+  "root": {
+    "type": "MemorialContainer",
+    "children": [
+      { "type": "MemorialMenuHeader" },
+      { "type": "MemorialMenuBody" },
+      { "type": "MemorialErrorMsg" },
+      { "type": "MemorialMenuFooter" }
+    ]
+  }
+}

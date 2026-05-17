@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "meta": { "title": "Memorial" },
+  "root": {
+    "type": "MemorialContainer",
+    "children": [
+      { "type": "MemorialApplicationList" }
+    ]
+  }
+}

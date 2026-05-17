@@ -2,7 +2,8 @@ import { useState, useCallback, useMemo, useEffect } from 'react';
 import type React from 'react';
 import type { HandlerRegistry } from '@windeath44/core/pdui';
 import type { WindowManagerContextValue } from '@windeath44/core/window';
-import type { View } from './Views';
+import { useViewManager } from '@windeath44/core/router';
+import type { MemorialView } from './Views';
 import type { MemorialData } from '../../services/api/memorial';
 import type { CharacterData } from '../../services/api/anime';
 import type { MemorialCommentData } from '../../services/api/memorial/comments';
@@ -46,14 +47,13 @@ import {
 import { getCookie } from '../../services/api/cookie';
 
 export function useMemorialScript(
-  view: View,
-  setView: (v: View) => void,
   wm: WindowManagerContextValue,
-  openWindow: (view: View, memorialId?: number, characterId?: number) => void,
+  openWindow: (view: MemorialView, memorialId?: number, characterId?: number) => void,
   alert: (text: string) => void,
   initialMemorialId?: number,
   initialCharacterId?: number,
 ) {
+  const vm = useViewManager<MemorialView>();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -182,19 +182,19 @@ export function useMemorialScript(
   }, []);
 
   const goBack = useCallback(() => {
-    setView('menu');
+    vm.navigate('menu');
     setMemorialId(0);
     setCharacterId(0);
-  }, [setView]);
+  }, [vm]);
 
   useEffect(() => {
-    if (view === 'viewer' && memorialId && characterId) {
+    if (vm.currentView === 'viewer' && memorialId && characterId) {
       loadViewer(memorialId, characterId);
     }
-    if (view === 'menu') {
+    if (vm.currentView === 'menu') {
       loadUser();
     }
-  }, [view, memorialId, characterId]);
+  }, [vm.currentView, memorialId, characterId]);
 
   useEffect(() => {
     if (comments.length > 0) {
@@ -203,7 +203,7 @@ export function useMemorialScript(
   }, [comments]);
 
   useEffect(() => {
-    if (view === 'chief') {
+    if (vm.currentView === 'chief') {
       (async () => {
         try {
           const res = await fetchMyChiefMemorials();
@@ -211,10 +211,10 @@ export function useMemorialScript(
         } catch { /* ignore */ }
       })();
     }
-  }, [view]);
+  }, [vm.currentView]);
 
   useEffect(() => {
-    if (view === 'applicationList') {
+    if (vm.currentView === 'applicationList') {
       (async () => {
         try {
           if (activeTab === 0) {
@@ -227,10 +227,10 @@ export function useMemorialScript(
         } catch { /* ignore */ }
       })();
     }
-  }, [view, activeTab]);
+  }, [vm.currentView, activeTab]);
 
   useEffect(() => {
-    if (view !== 'search') return;
+    if (vm.currentView !== 'search') return;
     let aborted = false;
     const run = async () => {
       setSearchLoading(true);
@@ -300,34 +300,34 @@ export function useMemorialScript(
     };
     run();
     return () => { aborted = true; };
-  }, [view, searchName, searchAni, searchDeath, searchPage]);
+  }, [vm.currentView, searchName, searchAni, searchDeath, searchPage]);
 
   const handlers = useMemo<HandlerRegistry>(
     () => ({
-      goViewer: () => setView('viewer' as View),
-      goMenu: () => setView('menu' as View),
-      goApply: () => setView('apply' as View),
-      goPreview: () => setView('preview' as View),
-      goCommit: () => setView('commit' as View),
-      goHistory: () => setView('history' as View),
-      goChief: () => setView('chief' as View),
-      goPRManager: () => setView('prManager' as View),
-      goPRDetail: () => setView('prDetail' as View),
-      goPRPreview: () => setView('prPreview' as View),
-      goConflictResolve: () => setView('conflictResolve' as View),
-      goBow: () => setView('bow' as View),
-      goApplicationList: () => setView('applicationList' as View),
-      goApplicationViewer: () => setView('applicationViewer' as View),
-      goApplicationEdit: () => setView('applicationEdit' as View),
+      goViewer: () => vm.navigate('viewer'),
+      goMenu: () => vm.navigate('menu'),
+      goApply: () => vm.navigate('apply'),
+      goPreview: () => vm.navigate('preview'),
+      goCommit: () => vm.navigate('commit'),
+      goHistory: () => vm.navigate('history'),
+      goChief: () => vm.navigate('chief'),
+      goPRManager: () => vm.navigate('prManager'),
+      goPRDetail: () => vm.navigate('prDetail'),
+      goPRPreview: () => vm.navigate('prPreview'),
+      goConflictResolve: () => vm.navigate('conflictResolve'),
+      goBow: () => vm.navigate('bow'),
+      goApplicationList: () => vm.navigate('applicationList'),
+      goApplicationViewer: () => vm.navigate('applicationViewer'),
+      goApplicationEdit: () => vm.navigate('applicationEdit'),
       goBack: () => goBack(),
-      goSearch: () => setView('search' as View),
+      goSearch: () => vm.navigate('search'),
     }),
-    [setView, goBack],
+    [vm, goBack],
   );
 
   const data = useMemo(() => {
     const token = getCookie('access_token');
-    const v = view;
+    const v = vm.currentView;
 
     const base: Record<string, unknown> = {
       ...fields,
@@ -539,7 +539,7 @@ export function useMemorialScript(
                 memorialCommitId: commitRes.data,
               });
             }
-            setView('viewer' as View);
+            vm.navigate('viewer');
           } catch {
             setError('수정 요청에 실패했습니다.');
           } finally {
@@ -557,7 +557,7 @@ export function useMemorialScript(
           const item = historyItems[idx];
           if (!item) return;
           setFields({ content: item.content });
-          setView('prPreview' as View);
+          vm.navigate('prPreview');
         },
       };
     }
@@ -572,7 +572,7 @@ export function useMemorialScript(
           content: '',
           createdAt: '',
         })),
-        _onViewPR: () => setView('prManager' as View),
+        _onViewPR: () => vm.navigate('prManager'),
         _onMerge: () => {},
         _onReject: () => {},
       };
@@ -596,7 +596,7 @@ export function useMemorialScript(
             if (diffRes.data?.hasConflicts) {
               setConflictContent(diffRes.data.diffContent);
               setEditedConflict(diffRes.data.diffContent);
-              setView('conflictResolve' as View);
+              vm.navigate('conflictResolve');
             } else {
               await mergeMemorialPullRequest(pr.memorialPullRequestId);
               const res = await fetchMemorialPullRequests(memorialId);
@@ -620,7 +620,7 @@ export function useMemorialScript(
         _onViewPR: (idx: number) => {
           setSelectedPR(pullRequests[idx]);
           setFields({ content: pullRequests[idx].memorialCommit?.content ?? '' });
-          setView('prDetail' as View);
+          vm.navigate('prDetail');
         },
       };
     }
@@ -632,7 +632,7 @@ export function useMemorialScript(
         _prUserId: selectedPR.userId,
         _prContent: selectedPR.memorialCommit?.content ?? '',
         _prCreatedAt: selectedPR.updatedAt ?? '',
-        _onPreviewPR: () => setView('prPreview' as View),
+        _onPreviewPR: () => vm.navigate('prPreview'),
       };
     }
 
@@ -711,7 +711,7 @@ export function useMemorialScript(
             state: app.state,
             likes: app.likes,
           });
-          setView('applicationViewer' as View);
+          vm.navigate('applicationViewer');
         },
         _onApprove: async (idx: number) => {
           const app = applicationItems[idx];
@@ -776,11 +776,11 @@ export function useMemorialScript(
 
     return base;
   }, [
-    view, memorialId, characterId, fields, error, setField, characterData, animeName, memorialData,
+    vm.currentView, memorialId, characterId, fields, error, setField, characterData, animeName, memorialData,
     comments, hasNextComment, commentInput, userDataMap, currentUserId, menuIdx,
     chiefMemorialIds, pullRequests, selectedPR, conflictContent, editedConflict,
     bowCount, totalBow, canBow, remainClick, mourners, applicationItems, historyItems,
-    selectedApp, activeTab, loading, openWindow, setView, goBack,
+    selectedApp, activeTab, loading, openWindow, goBack, vm,
     searchName, searchAni, searchDeath, searchPage, searchMaxPage, searchResults, searchMemorials, searchLoading,
   ]);
 

@@ -1,15 +1,15 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useCallback } from 'react';
 import { PduiRenderer } from '@windeath44/core/pdui';
 import { useMarkReady, useKernel } from '@windeath44/core/react';
 import { useWindowManager } from '@windeath44/core/window';
+import { ViewManagerProvider, useViewManager } from '@windeath44/core/router';
 import './Widgets';
-import { viewDocs } from './Views';
-import type { View } from './Views';
+import { memorialViewConfig, type MemorialView } from './Views';
 import { useMemorialScript } from './Script';
 
 interface MemorialAppProps {
   pid?: number;
-  initialView?: View;
+  initialView?: MemorialView;
   initialMemorialId?: number;
   initialCharacterId?: number;
 }
@@ -17,22 +17,37 @@ interface MemorialAppProps {
 export function MemorialApp({ pid, initialView, initialMemorialId, initialCharacterId }: MemorialAppProps) {
   const markReady = useMarkReady();
   const kernel = useKernel();
-  const [view, setView] = useState<View>(initialView ?? 'menu');
   const wm = useWindowManager();
+  const vm = useViewManager<MemorialView>();
 
   const alert = useCallback((text: string) => {
     kernel.bus.publish('alert:show', 0, { text, icon: '/assets/apps/black_stone.svg' });
   }, [kernel]);
 
-  const { handlers, data } = useMemorialScript(view, setView, wm, () => {}, alert, initialMemorialId ?? 0, initialCharacterId ?? 0);
+  const { handlers, data } = useMemorialScript(wm, () => {}, alert, initialMemorialId ?? 0, initialCharacterId ?? 0);
 
   useEffect(() => {
     if (pid) markReady(pid);
   }, [pid, markReady]);
 
-  const doc = viewDocs[view] ?? viewDocs.menu;
+  const doc = vm.currentViewDef.pduiDocument;
 
   return <PduiRenderer document={doc} handlers={handlers} data={data} />;
 }
 
-export { MemorialApp as MemorialSubWindow };
+export function MemorialAppWithProvider({ pid, initialView, initialMemorialId, initialCharacterId }: MemorialAppProps) {
+  const config = initialView ? { ...memorialViewConfig, initialView } : memorialViewConfig;
+  
+  return (
+    <ViewManagerProvider config={config}>
+      <MemorialApp 
+        pid={pid}
+        initialView={initialView}
+        initialMemorialId={initialMemorialId}
+        initialCharacterId={initialCharacterId}
+      />
+    </ViewManagerProvider>
+  );
+}
+
+export { MemorialAppWithProvider as MemorialSubWindow };

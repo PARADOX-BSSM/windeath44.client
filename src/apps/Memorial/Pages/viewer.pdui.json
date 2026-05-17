@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "meta": { "title": "Memorial" },
+  "root": {
+    "type": "MemorialContainer",
+    "children": [
+      { "type": "MemorialPinkBar" },
+      {
+        "type": "MemorialScrollView",
+        "children": [
+          { "type": "MemorialViewerHeader" },
+          { "type": "MemorialProfileSection" },
+          { "type": "MemorialArticleSection" },
+          { "type": "MemorialCommentSection" }
+        ]
+      }
+    ]
+  }
+}
