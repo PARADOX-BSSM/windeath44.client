@@ -16,6 +16,9 @@ const registerWidgets = () => {
   defaultRegistry.register('AuthFindIdResult', FindIdResult as React.ComponentType<Record<string, unknown>>);
   defaultRegistry.register('AuthPasswordStep', PasswordStep as React.ComponentType<Record<string, unknown>>);
   defaultRegistry.register('AuthPasswordButtonBar', PasswordButtonBar as React.ComponentType<Record<string, unknown>>);
+  defaultRegistry.register('AuthProfileArea', ProfileArea as React.ComponentType<Record<string, unknown>>);
+  defaultRegistry.register('AuthProfileCard', ProfileCard as React.ComponentType<Record<string, unknown>>);
+  defaultRegistry.register('AuthProfileActions', ProfileActions as React.ComponentType<Record<string, unknown>>);
 };
 registerWidgets();
 
@@ -151,6 +154,73 @@ function PasswordButtonBar() {
       {step === 'code' && !done && <Button label="확인" onClick={data._verifyPwCode as () => void} disabled={loading} />}
       {step === 'reset' && !done && <Button label="재설정" onClick={data._resetPassword as () => void} disabled={loading} />}
       <Button label="뒤로" onClick={data._goBack as () => void} />
+    </div>
+  );
+}
+
+function ProfileArea({ children }: { children?: React.ReactNode }) {
+  return (
+    <div style={{
+      flex: 1, display: 'flex', flexDirection: 'column',
+      alignItems: 'center', justifyContent: 'center', gap: 20,
+      padding: '24px 20px',
+    }}>
+      {children}
+    </div>
+  );
+}
+
+function ProfileCard() {
+  const data = usePduiData();
+  const name = String(data._userName ?? '');
+  const profile = String(data._userProfile ?? '');
+  const selectProfile = data.selectProfile as (() => void) | undefined;
+
+  return (
+    <div
+      onClick={selectProfile}
+      style={{
+        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10,
+        padding: '20px 32px', cursor: 'pointer',
+        background: t.color.lightPrimary,
+        boxShadow: t.shadow.buttonUp,
+        transition: 'box-shadow 0.1s',
+      }}
+      onMouseDown={(e) => {
+        e.currentTarget.style.boxShadow = t.shadow.buttonDown;
+      }}
+      onMouseUp={(e) => {
+        e.currentTarget.style.boxShadow = t.shadow.buttonUp;
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.boxShadow = t.shadow.buttonUp;
+      }}
+    >
+      <div style={{
+        width: 96, height: 96,
+        border: `3px solid ${t.color.titleBar}`, overflow: 'hidden',
+        background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>
+        {profile ? (
+          <img src={profile} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        ) : (
+          <img src="/assets/apps/user.svg" alt="user" style={{ width: 56, height: 56, opacity: 0.5 }} />
+        )}
+      </div>
+      <span style={{ fontFamily: t.font.family, fontSize: 18, fontWeight: 600, color: '#333' }}>
+        {name || '사용자'}
+      </span>
+    </div>
+  );
+}
+
+function ProfileActions() {
+  const data = usePduiData();
+  const goLogin = data.goLogin as (() => void) | undefined;
+
+  return (
+    <div style={{ position: 'absolute', bottom: 0, right: 0, display: 'flex', gap: 10, padding: '12px 16px' }}>
+      <Button label="다른 계정으로 로그인" onClick={goLogin} />
     </div>
   );
 }

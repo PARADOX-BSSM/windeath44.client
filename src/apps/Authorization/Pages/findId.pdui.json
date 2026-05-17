@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "meta": { "title": "Auth" },
+  "root": {
+    "type": "Container",
+    "props": { "layout": "vertical", "gap": 0, "style": { "height": "100%" } },
+    "children": [
+      { "type": "AuthLogo" },
+      { "type": "AuthPinkBar" },
+      {
+        "type": "Container",
+        "props": { "layout": "vertical", "gap": 0, "style": { "background": "#ffd3fb", "flex": 1, "position": "relative" } },
+        "children": [
+          {
+            "type": "AuthFormArea",
+            "children": [
+              { "type": "AuthSectionTitle", "props": { "text": "아이디 찾기" } },
+              { "type": "AuthInputField", "props": { "fieldKey": "email", "label": "이메일", "placeholder": "example@email.com" } },
+              { "type": "AuthFindIdResult" },
+              { "type": "AuthErrorMsg" }
+            ]
+          },
+          {
+            "type": "AuthButtonBar",
+            "children": [
+              { "type": "Button", "props": { "label": "발송" }, "events": { "onClick": "handlers.findId" } },
+              { "type": "Button", "props": { "label": "뒤로" }, "events": { "onClick": "handlers.goBack" } }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

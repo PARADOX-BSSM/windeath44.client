@@ -2,14 +2,15 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
 import api from '../../services/api/client';
 import { setCookie } from '../../services/api/cookie';
 import { apiUrls } from '../../services/api/config';
-import { setLoggedIn } from './index';
 import { useKernel } from '@windeath44/core/react';
+import { useViewManager } from '@windeath44/core/router';
 import type { HandlerRegistry } from '@windeath44/core/pdui';
+import type { AuthView } from './Views';
+import type { UserData } from '../../services/api/user';
 
-type View = 'login' | 'signup' | 'findId' | 'findPassword';
-
-export function useAuthScript(view: string, setView: (v: View) => void, onAuthSuccess?: () => void) {
+export function useAuthScript(onAuthSuccess?: () => void, initialUser?: UserData | null) {
   const kernel = useKernel();
+  const vm = useViewManager<AuthView>();
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -19,6 +20,7 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
   const [sent, setSent] = useState(false);
   const [pwStep, setPwStep] = useState<'email' | 'code' | 'reset'>('email');
   const [pwDone, setPwDone] = useState(false);
+  const [userData] = useState<UserData | null>(initialUser ?? null);
 
   const alert = useCallback((text: string) => {
     kernel.bus.publish('alert:show', 0, { text, icon: '/assets/apps/black_stone.svg' });
@@ -34,24 +36,28 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
     setFields(prev => ({ ...prev, [key]: val }));
   }, []);
 
-  const goBack = useCallback(() => { setView('login'); setError(''); setFields({}); }, [setView]);
+  const goBack = useCallback(() => { vm.navigate('login'); setError(''); setFields({}); }, [vm]);
 
   const sendCode = useCallback(async () => {
     const email = fields.email ?? '';
     if (!email || !email.includes('@')) { setError('이메일을 확인해주세요'); return; }
     if (verified) return;
-    try { await api.post('/email', { email }); setCodeSent(true); setTimeLeft(180); setError(''); }
+    try { await api.post(`${apiUrls.auth}/email`, { email }); setCodeSent(true); setTimeLeft(180); setError(''); }
     catch { alert('이메일 전송에 실패했습니다.'); }
   }, [fields.email, verified, alert]);
 
   const verifyCode = useCallback(async () => {
     const check = fields.check ?? '';
     if (check.length !== 5) { setError('인증코드 5자리'); return; }
-    try { await api.patch('/email/valid', { authorizationCode: check, email: fields.email }); setVerified(true); setError(''); }
+    try { await api.patch(`${apiUrls.auth}/email/valid`, { authorizationCode: check, email: fields.email }); setVerified(true); setError(''); }
     catch { alert('인증에 실패했습니다.'); }
   }, [fields.check, fields.email, alert]);
 
   const handlers = useMemo<HandlerRegistry>(() => ({
+    selectProfile: () => {
+      onAuthSuccess?.();
+    },
+    goLogin: () => { vm.navigate('login'); setError(''); setFields({}); },
     login: async () => {
       const userId = fields.userId ?? '';
       const password = fields.password ?? '';
@@ -59,18 +65,17 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
       if (!password) { setError('비밀번호를 입력해주세요'); return; }
       setLoading(true); setError('');
       try {
-        const res = await api.post('/login', { userId, password });
+        const res = await api.post(`${apiUrls.auth}/login`, { userId, password });
         const token = res.headers['authorization'];
         if (token) setCookie('access_token', token, 1);
-        setLoggedIn(true);
         onAuthSuccess?.();
       } catch { alert('아이디와 비밀번호를 확인해주세요.'); }
       finally { setLoading(false); }
     },
     guest: () => { onAuthSuccess?.(); },
-    goSignup: () => { setView('signup'); setError(''); setFields({}); setVerified(false); setCodeSent(false); },
-    goFindId: () => { setView('findId'); setError(''); setFields({}); setSent(false); },
-    goFindPassword: () => { setView('findPassword'); setError(''); setFields({}); setPwStep('email'); setPwDone(false); },
+    goSignup: () => { vm.navigate('signup'); setError(''); setFields({}); setVerified(false); setCodeSent(false); },
+    goFindId: () => { vm.navigate('findId'); setError(''); setFields({}); setSent(false); },
+    goFindPassword: () => { vm.navigate('findPassword'); setError(''); setFields({}); setPwStep('email'); setPwDone(false); },
     goBack,
     signUp: async () => {
       const name = fields.name ?? '';
@@ -97,18 +102,18 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
       const email = fields.email ?? '';
       if (!email || !email.includes('@')) { setError('이메일을 확인해주세요'); return; }
       setLoading(true); setError('');
-      try { await api.post('/user-id', { email }); setSent(true); }
+      try { await api.post(`${apiUrls.auth}/user-id`, { email }); setSent(true); }
       catch { alert('아이디 찾기에 실패했습니다.'); }
       finally { setLoading(false); }
     },
-  }), [fields, verified, goBack, setView, onAuthSuccess]);
+  }), [fields, verified, goBack, vm, onAuthSuccess]);
 
   const pwActions = useMemo(() => ({
     _sendResetEmail: async () => {
       const email = fields.email ?? '';
       if (!email || !email.includes('@')) { setError('이메일을 확인해주세요'); return; }
       setLoading(true); setError('');
-      try { await api.post('/password', { userId: email.split('@')[0], email }); setPwStep('code'); }
+      try { await api.post(`${apiUrls.auth}/password`, { userId: email.split('@')[0], email }); setPwStep('code'); }
       catch { alert('이메일 전송에 실패했습니다.'); }
       finally { setLoading(false); }
     },
@@ -116,7 +121,7 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
       const code = fields.code ?? '';
       if (code.length !== 5) { setError('인증코드 5자리'); return; }
       setLoading(true); setError('');
-      try { await api.patch('/password/valid', { authorizationCode: code }); setPwStep('reset'); }
+      try { await api.patch(`${apiUrls.auth}/password/valid`, { authorizationCode: code }); setPwStep('reset'); }
       catch { alert('인증에 실패했습니다.'); }
       finally { setLoading(false); }
     },
@@ -146,8 +151,12 @@ export function useAuthScript(view: string, setView: (v: View) => void, onAuthSu
     _pwDone: pwDone,
     _sendCode: sendCode,
     _verifyCode: verifyCode,
+    _userName: userData?.name ?? '',
+    _userProfile: userData?.profile ?? '',
+    selectProfile: handlers.selectProfile,
+    goLogin: handlers.goLogin,
     ...pwActions,
-  }), [fields, error, loading, verified, codeSent, timeLeft, sent, pwStep, pwDone, setField, sendCode, verifyCode, pwActions]);
+  }), [fields, error, loading, verified, codeSent, timeLeft, sent, pwStep, pwDone, setField, sendCode, verifyCode, pwActions, userData, handlers]);
 
   return { handlers, data };
 }

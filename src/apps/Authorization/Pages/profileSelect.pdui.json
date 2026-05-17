@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "meta": { "title": "Profile Select" },
+  "root": {
+    "type": "Container",
+    "props": { "layout": "vertical", "gap": 0, "style": { "height": "100%" } },
+    "children": [
+      { "type": "AuthLogo" },
+      { "type": "AuthPinkBar" },
+      {
+        "type": "Container",
+        "props": { "layout": "vertical", "gap": 0, "style": { "background": "#ffd3fb", "flex": 1, "position": "relative" } },
+        "children": [
+          {
+            "type": "AuthProfileArea",
+            "children": [
+              { "type": "AuthProfileCard" },
+              { "type": "AuthProfileActions" }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
