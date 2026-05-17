@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "meta": { "title": "MyComputer", "author": "PARADOX-BSSM" },
+  "root": {
+    "type": "Container",
+    "props": {
+      "layout": "horizontal",
+      "gap": 20,
+      "padding": 20,
+      "style": { "background": "#ffd3fb", "height": "100%", "overflow": "hidden", "boxSizing": "border-box" }
+    },
+    "children": [
+      {
+        "type": "Container",
+        "props": {
+          "layout": "vertical",
+          "gap": 0,
+          "style": { "width": "fit-content", "height": "100%", "flexShrink": 0, "justifyContent": "space-between", "alignItems": "center" }
+        },
+        "children": [
+          { "type": "ProfileCard" },
+          {
+            "type": "Container",
+            "props": { "layout": "vertical", "gap": 7, "style": { "alignItems": "center" } },
+            "children": [
+              {
+                "type": "AuthButton",
+                "props": { "style": { "width": 116 } },
+                "events": { "onClick": "handlers.authAction" }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "Container",
+        "props": {
+          "layout": "vertical",
+          "gap": 4,
+          "padding": "5px 11px",
+          "style": {
+            "flex": "1 0 0",
+            "minWidth": 0,
+            "overflow": "hidden",
+            "boxShadow": "inset -1px -1px 0 0 #2e2e2e, inset 1px 1px 0 0 #fff, inset -2px -2px 0 0 #dcafdd, inset 2px 2px 0 0 #ffbbf5",
+            "background": "#ffd3fb"
+          }
+        },
+        "children": [
+          {
+            "type": "Container",
+            "props": { "layout": "vertical", "gap": 4, "style": { "width": "100%", "flex": "1 0 0", "minHeight": 0, "overflow": "hidden" } },
+            "children": [
+              { "type": "SectionTitle", "props": { "text": "최근 방문한 추모관" } },
+              {
+                "type": "SunkenPanel",
+                "children": [
+                  { "type": "ScrollBox", "children": [{ "type": "RecentMemorials" }] }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "Container",
+            "props": { "layout": "vertical", "gap": 4, "style": { "width": "100%", "flex": "1 0 0", "minHeight": 0, "overflow": "hidden" } },
+            "children": [
+              { "type": "SectionTitle", "props": { "text": "상주 추모관 목록" } },
+              {
+                "type": "SunkenPanel",
+                "children": [
+                  { "type": "ScrollBox", "children": [{ "type": "ChiefMemorials" }] }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
