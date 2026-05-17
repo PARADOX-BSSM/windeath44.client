@@ -1,5 +1,5 @@
-import axios from 'axios';
-import { apiUrls } from '../../services/api/config';
+import api from '../../services/api/client';
+import publicApi from '../../services/api/publicClient';
 
 export interface IntegratedCharacterSearchParams {
   name?: string;
@@ -27,9 +27,8 @@ export interface MemorialSearchResult {
 }
 
 export const fetchAnimesByName = async (animeName: string, size = 10) => {
-  const response = await axios.get(`${apiUrls.anime}`, {
+  const response = await api.get('/animes', {
     params: { size, animeName },
-    withCredentials: true,
   });
   return response.data;
 };
@@ -54,9 +53,8 @@ export const fetchIntegratedCharactersOffset = async (
     }
   });
 
-  const response = await axios.get(
-    `${apiUrls.anime}/characters/search/integrated/offset?${searchParams.toString()}`,
-    { withCredentials: true },
+  const response = await publicApi.get(
+    `/animes/characters/search/integrated/offset?${searchParams.toString()}`,
   );
   return response.data;
 };
@@ -67,10 +65,9 @@ export const fetchMemorialsByCharacters = async (
   page = 1,
 ): Promise<{ data: { values: MemorialSearchResult[] } }> => {
   const uniqSorted = Array.from(new Set(characters.filter((n) => Number.isInteger(n)))).sort((a, b) => a - b);
-  const response = await axios.post(
-    `${apiUrls.memorial}/character-filtered`,
+  const response = await api.post(
+    '/memorials/character-filtered',
     { orderBy, page, characters: uniqSorted },
-    { withCredentials: true },
   );
   return response.data;
 };
