@@ -214,10 +214,8 @@ export const registerSettingsWidgets = () => {
   if ((defaultRegistry as any)._settingsRegistered) return;
   (defaultRegistry as any)._settingsRegistered = true;
   
-  defaultRegistry.register('SectionTitle', SectionTitle);
-  defaultRegistry.register('RadioGroup', RadioGroup);
-  defaultRegistry.register('NumberInput', NumberInput);
-  defaultRegistry.register('Checkbox', CustomCheckbox);
-  
-  console.log('[Settings] Custom widgets registered');
+  defaultRegistry.register('SectionTitle', SectionTitle as unknown as React.ComponentType<Record<string, unknown>>);
+  defaultRegistry.register('RadioGroup', RadioGroup as unknown as React.ComponentType<Record<string, unknown>>);
+  defaultRegistry.register('NumberInput', NumberInput as unknown as React.ComponentType<Record<string, unknown>>);
+  defaultRegistry.register('Checkbox', CustomCheckbox as unknown as React.ComponentType<Record<string, unknown>>);
 };
