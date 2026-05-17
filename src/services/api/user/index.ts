@@ -1,5 +1,4 @@
-import axios from 'axios';
-import { apiUrls } from '../config';
+import api from '../client';
 
 export interface UserData {
   userId: string;
@@ -8,13 +7,13 @@ export interface UserData {
 }
 
 export const fetchUser = async (): Promise<UserData> => {
-  const response = await axios.get(`${apiUrls.user}/profile`);
+  const response = await api.get('/users/profile');
   return response.data.data;
 };
 
 export const fetchUsersByIds = async (userIds: string[]): Promise<UserData[]> => {
   if (userIds.length === 0) return [];
-  const response = await axios.get(`${apiUrls.user}`, {
+  const response = await api.get('/users', {
     params: { userIds },
     paramsSerializer: (params) => {
       const searchParams = new URLSearchParams();
@@ -23,4 +22,16 @@ export const fetchUsersByIds = async (userIds: string[]): Promise<UserData[]> =>
     },
   });
   return response.data.data;
+};
+
+export interface DeleteAccountResponse {
+  message: string;
+  data: null;
+}
+
+export const deleteAccount = async (userId: string): Promise<DeleteAccountResponse> => {
+  const response = await api.delete('/users', {
+    headers: { 'user-id': userId },
+  });
+  return response.data;
 };

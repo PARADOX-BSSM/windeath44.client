@@ -1,5 +1,4 @@
-import axios from 'axios';
-import { apiUrls } from '../config';
+import api from '../client';
 
 export interface CharacterData {
   characterId: number;
@@ -24,12 +23,12 @@ export interface AnimeData {
 }
 
 export const fetchCharacter = async (characterId: number): Promise<CharacterData> => {
-  const response = await axios.get(`${apiUrls.anime}/characters/${characterId}`);
+  const response = await api.get(`/animes/characters/${characterId}`);
   return response.data.data;
 };
 
 export const fetchCharactersByCharacterIds = async (characterIds: number[]): Promise<CharacterData[]> => {
-  const response = await axios.get(`${apiUrls.anime}/characters/ids`, {
+  const response = await api.get('/animes/characters/ids', {
     params: { characterIds },
     paramsSerializer: { indexes: null },
   });
@@ -37,21 +36,21 @@ export const fetchCharactersByCharacterIds = async (characterIds: number[]): Pro
 };
 
 export const fetchCharactersByAnimeId = async (animeId: number): Promise<CharacterData[]> => {
-  const response = await axios.get(`${apiUrls.anime}/${animeId}/characters`);
+  const response = await api.get(`/animes/${animeId}/characters`);
   return response.data.data;
 };
 
 export const fetchAnime = async (animeId: number): Promise<AnimeData> => {
-  const response = await axios.get(`${apiUrls.anime}/${animeId}`);
+  const response = await api.get(`/animes/${animeId}`);
   return response.data.data;
 };
 
 export const fetchAnimes = async (params?: { page?: number; size?: number; search?: string }) => {
-  const response = await axios.get(`${apiUrls.anime}`, { params });
+  const response = await api.get('/animes', { params });
   return response.data;
 };
 
 export const updateCharacter = async (characterId: number, data: Partial<CharacterData>) => {
-  const response = await axios.patch(`${apiUrls.anime}/characters/${characterId}`, data);
+  const response = await api.patch(`/animes/characters/${characterId}`, data);
   return response.data;
 };
