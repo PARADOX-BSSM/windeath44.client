@@ -50,8 +50,8 @@ export function useNotificationScript() {
     setSelectedIndex(-1);
   }, [vm]);
 
-  const selectItem = useCallback((index: number) => {
-    setSelectedIndex(index);
+  const selectItem = useCallback((index: unknown) => {
+    setSelectedIndex(index as number);
     vm.navigate('detail');
   }, [vm]);
 

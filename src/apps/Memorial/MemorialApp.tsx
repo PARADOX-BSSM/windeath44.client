@@ -30,7 +30,7 @@ export function MemorialApp({ pid, initialView, initialMemorialId, initialCharac
     if (pid) markReady(pid);
   }, [pid, markReady]);
 
-  const doc = vm.currentViewDef.pduiDocument;
+  const doc = vm.currentViewDef.pduiDocument!;
 
   return <PduiRenderer document={doc} handlers={handlers} data={data} />;
 }

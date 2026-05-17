@@ -120,9 +120,9 @@ export function AuthorizationService({ pid }: { pid?: number }) {
     const token = kernel.bus.subscribe('auth:logout', () => {
       clearAuthState(kernel);
       // 모든 열린 창 닫기
-      const allWindows = Array.from(wm.getState().windows.keys());
+      const allWindows = wm.windows.map(w => w.id);
       for (const winId of allWindows) {
-        close(winId);
+        wm.close(winId);
       }
       // 로그인 창 띄우기
       openedRef.current = false;
