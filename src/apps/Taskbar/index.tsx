@@ -99,6 +99,8 @@ function StartMenu({
   onItemClick: (item: MenuItem) => void
   onClose: () => void
 }) {
+  const kernel = useKernel()
+
   return (
     <>
       <div className="start-menu-overlay" onClick={onClose} />
@@ -121,6 +123,13 @@ function StartMenu({
             ))}
           </div>
           <div className="start-menu-divider" />
+          <button
+            className="start-menu-item"
+            onClick={() => { kernel.bus.publish('auth:logout', 0, {}); onClose() }}
+          >
+            <div className="start-menu-item-icon">🔓</div>
+            <span className="start-menu-item-label">로그아웃</span>
+          </button>
           <button className="start-menu-item start-menu-item-disabled" disabled>
             <div className="start-menu-item-icon">⏻</div>
             <span className="start-menu-item-label">시스템 종료...</span>
