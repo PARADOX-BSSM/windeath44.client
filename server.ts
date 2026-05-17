@@ -19,49 +19,53 @@ async function createHandler() {
   return { render: null, template: null, vite }
 }
 
-const { render: prodRender, template: prodTemplate, vite } = await createHandler()
+async function main() {
+  const { render: prodRender, template: prodTemplate, vite } = await createHandler()
 
-const server = createServer((req, res) => {
-  const handle = async () => {
-    const url = req.url ?? '/'
+  const server = createServer((req, res) => {
+    const handle = async () => {
+      const url = req.url ?? '/'
 
-    let render = prodRender
-    let template = prodTemplate
+      let render = prodRender
+      let template = prodTemplate
 
-    if (vite) {
-      template = readFileSync(resolve(__dirname, 'index.html'), 'utf-8')
-      template = await vite.transformIndexHtml(url, template)
-      ;({ render } = await vite.ssrLoadModule('/src/entry-server.tsx'))
+      if (vite) {
+        template = readFileSync(resolve(__dirname, 'index.html'), 'utf-8')
+        template = await vite.transformIndexHtml(url, template)
+        ;({ render } = await vite.ssrLoadModule('/src/entry-server.tsx'))
+      }
+
+      const { html: appHtml, headScripts } = render({ version: 1 }, url)
+
+      const finalHtml = template
+        .replace('<!--ssr-head-->', headScripts)
+        .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`)
+
+      res.writeHead(200, { 'Content-Type': 'text/html' })
+      res.end(finalHtml)
     }
 
-    const { html: appHtml, headScripts } = render({ version: 1 }, url)
-
-    const finalHtml = template
-      .replace('<!--ssr-head-->', headScripts)
-      .replace('<div id="root"></div>', `<div id="root">${appHtml}</div>`)
-
-    res.writeHead(200, { 'Content-Type': 'text/html' })
-    res.end(finalHtml)
-  }
-
-  if (vite) {
-    vite.middlewares.handle(req, res, () =>
+    if (vite) {
+      vite.middlewares.handle(req, res, () =>
+        handle().catch((err) => {
+          vite.ssrFixStacktrace(err)
+          console.error(err)
+          res.writeHead(500)
+          res.end(err.message)
+        }),
+      )
+    } else {
       handle().catch((err) => {
-        vite.ssrFixStacktrace(err)
         console.error(err)
         res.writeHead(500)
         res.end(err.message)
-      }),
-    )
-  } else {
-    handle().catch((err) => {
-      console.error(err)
-      res.writeHead(500)
-      res.end(err.message)
-    })
-  }
-})
+      })
+    }
+  })
 
-server.listen(PORT, () => {
-  console.log(`SSR server (${isProd ? 'prod' : 'dev'}): http://localhost:${PORT}`)
-})
+  server.listen(PORT, () => {
+    console.log(`SSR server (${isProd ? 'prod' : 'dev'}): http://localhost:${PORT}`)
+  })
+}
+
+main()
