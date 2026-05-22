@@ -1,13 +1,13 @@
 import { useEffect } from 'react';
-import { PduiParser, PduiRenderer } from '@windeath44/core/pdui';
+import { PduiRenderer } from '@windeath44/core/pdui';
 import { useMarkReady } from '@windeath44/core/react';
 import { registerMyComputerWidgets } from './Widgets';
 import { useMyComputerScript } from './Script';
-import mainPage from './Pages/main.pdui.json';
+import { myComputerViewConfig } from './Views';
 
 registerMyComputerWidgets();
 
-const doc = PduiParser.parse(JSON.stringify(mainPage));
+const doc = myComputerViewConfig.views[0].pduiDocument!;
 
 export const appManifest = {
   id: 'app.my-computer',

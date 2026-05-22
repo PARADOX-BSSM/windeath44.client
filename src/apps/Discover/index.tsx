@@ -4,7 +4,7 @@ import { useContextMenu } from '@windeath44/core/context-menu';
 import { useKernel } from '@windeath44/core/react';
 import { useEffect, useState } from 'react';
 import { DesktopIconsManager } from '../DesktopIconsManager';
-import type { DesktopIcon } from '../DesktopIconsManager/useDesktopIcons';
+import type { DesktopIcon } from '../DesktopIconsManager/Script';
 
 export const appManifest = {
   id: 'app.discover',

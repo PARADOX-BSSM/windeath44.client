@@ -5,7 +5,7 @@ import { useKernel } from '@windeath44/core/react';
 import { TaskbarApp } from '../Taskbar';
 import type { MenuItem } from '../Taskbar';
 import { DesktopIconsManager } from '../DesktopIconsManager';
-import type { DesktopIcon } from '../DesktopIconsManager/useDesktopIcons';
+import type { DesktopIcon } from '../DesktopIconsManager/Script';
 
 interface DesktopShellProps {
   desktopIcons: DesktopIcon[];

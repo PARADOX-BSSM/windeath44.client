@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useMemo } from 'react';
 import api from '../../services/api/client';
-import { setCookie } from '../../services/api/cookie';
+import { setCookie, deleteCookie } from '../../services/api/cookie';
 import { apiUrls } from '../../services/api/config';
 import { useKernel } from '@windeath44/core/react';
 import { useViewManager } from '@windeath44/core/router';
@@ -159,4 +159,21 @@ export function useAuthScript(onAuthSuccess?: () => void, initialUser?: UserData
   }), [fields, error, loading, verified, codeSent, timeLeft, sent, pwStep, pwDone, setField, sendCode, verifyCode, pwActions, userData, handlers]);
 
   return { handlers, data };
+}
+
+// --- Auth state utilities (used by AuthorizationService in index.tsx) ---
+
+const STORAGE_KEY = 'isLoggedIn';
+
+type KernelBus = { bus: { publish: (topic: string, pid: number, data: unknown) => void } };
+
+export function setLoggedInInternal(v: boolean, kernel: KernelBus, user?: UserData | null) {
+  localStorage.setItem(STORAGE_KEY, v ? 'true' : 'false');
+  kernel.bus.publish('auth:state', 0, { isLoggedIn: v, user });
+}
+
+export function clearAuthState(kernel: KernelBus) {
+  deleteCookie('access_token');
+  localStorage.removeItem(STORAGE_KEY);
+  kernel.bus.publish('auth:state', 0, { isLoggedIn: false, user: null });
 }

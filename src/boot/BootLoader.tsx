@@ -7,7 +7,7 @@ import { ContextMenuProvider } from '@windeath44/core/context-menu';
 import { shellFeature } from '@windeath44/core/shell';
 import { DragDropProvider } from '@windeath44/core/drag-drop';
 import { startupRegistry } from '../services/startup/StartupRegistry';
-import type { DesktopIcon } from '../apps/DesktopIconsManager/useDesktopIcons';
+import type { DesktopIcon } from '../apps/DesktopIconsManager/Script';
 import type { MenuItem } from '../apps/Taskbar';
 
 type RenderMode = 'shell' | 'window' | 'hidden';

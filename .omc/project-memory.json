@@ -1,0 +1,377 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1779408197388,
+  "projectRoot": "/home/bitbyte08/Documents/windeath44.frontend.workspace/packages/frontend",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      },
+      {
+        "name": "TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "tsconfig.json"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "react",
+        "version": "18.3.1",
+        "category": "frontend"
+      },
+      {
+        "name": "react-dom",
+        "version": "18.3.1",
+        "category": "frontend"
+      },
+      {
+        "name": "vite",
+        "version": "5.4.10",
+        "category": "build"
+      },
+      {
+        "name": "vitest",
+        "version": "2.1.9",
+        "category": "testing"
+      }
+    ],
+    "packageManager": "npm",
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": "pnpm tsc --noEmit 2>&1 | head -20",
+    "testCommand": "npm test",
+    "lintCommand": null,
+    "devCommand": "npm run dev",
+    "scripts": {
+      "dev": "vite",
+      "build": "tsc -b && vite build",
+      "preview": "vite preview",
+      "dev:ssr": "tsx server.ts",
+      "build:ssr": "tsc -b && vite build --outDir dist/client && vite build --ssr src/entry-server.tsx --outDir dist/server",
+      "typecheck": "tsc --noEmit",
+      "test": "vitest run",
+      "test:watch": "vitest"
+    }
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "docs",
+      "public",
+      "src"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "dist": {
+      "path": "dist",
+      "purpose": "Distribution/build output",
+      "fileCount": 1,
+      "lastAccessed": 1779408197369,
+      "keyFiles": [
+        "index.html"
+      ]
+    },
+    "docs": {
+      "path": "docs",
+      "purpose": "Documentation",
+      "fileCount": 15,
+      "lastAccessed": 1779408197370,
+      "keyFiles": [
+        "PLAN.md",
+        "README.md",
+        "api-client.md",
+        "context-menu.md",
+        "custom-widgets.md"
+      ]
+    },
+    "public": {
+      "path": "public",
+      "purpose": "Public files",
+      "fileCount": 0,
+      "lastAccessed": 1779408197380,
+      "keyFiles": []
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 5,
+      "lastAccessed": 1779408197384,
+      "keyFiles": [
+        "AGENTS.md",
+        "entry-client.tsx",
+        "entry-server.tsx",
+        "index.css",
+        "main.tsx"
+      ]
+    },
+    "dist/assets": {
+      "path": "dist/assets",
+      "purpose": "Static assets",
+      "fileCount": 2,
+      "lastAccessed": 1779408197384,
+      "keyFiles": [
+        "index-70on96Me.js",
+        "index-BYUITssO.css"
+      ]
+    },
+    "public/assets": {
+      "path": "public/assets",
+      "purpose": "Static assets",
+      "fileCount": 0,
+      "lastAccessed": 1779408197385,
+      "keyFiles": []
+    },
+    "src/data": {
+      "path": "src/data",
+      "purpose": "Data files",
+      "fileCount": 1,
+      "lastAccessed": 1779408197386,
+      "keyFiles": [
+        "notifications.ts"
+      ]
+    },
+    "src/services": {
+      "path": "src/services",
+      "purpose": "Business logic services",
+      "fileCount": 1,
+      "lastAccessed": 1779408197386,
+      "keyFiles": [
+        "AGENTS.md"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "src/apps/DesktopShell/index.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1779409279203,
+      "type": "directory"
+    },
+    {
+      "path": "src/apps/Discover/index.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1779409279290,
+      "type": "directory"
+    },
+    {
+      "path": "src/apps/Memorial/Widgets.tsx",
+      "accessCount": 5,
+      "lastAccessed": 1779409889421,
+      "type": "file"
+    },
+    {
+      "path": "src/boot/BootLoader.tsx",
+      "accessCount": 4,
+      "lastAccessed": 1779408435217,
+      "type": "directory"
+    },
+    {
+      "path": "src/apps/Alert/index.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1779408387588,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Taskbar/index.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1779408397357,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/DesktopIconsManager/index.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1779408402023,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/Views.ts",
+      "accessCount": 2,
+      "lastAccessed": 1779408629124,
+      "type": "file"
+    },
+    {
+      "path": "src",
+      "accessCount": 2,
+      "lastAccessed": 1779408633686,
+      "type": "directory"
+    },
+    {
+      "path": "src/apps/Memorial/index.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1779408681668,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/Widgets/Menu.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1779409855512,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/Widgets/Viewer.tsx",
+      "accessCount": 2,
+      "lastAccessed": 1779410223241,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/DesktopIconsManager/useDesktopIcons.ts",
+      "accessCount": 1,
+      "lastAccessed": 1779408207612,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Authorization/index.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779408207840,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Alert/Widgets.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779408308490,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Taskbar/Widgets.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779408319832,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/DesktopIconsManager/Script.ts",
+      "accessCount": 1,
+      "lastAccessed": 1779408337897,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Alert/Script.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779408350156,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Taskbar/Script.ts",
+      "accessCount": 1,
+      "lastAccessed": 1779408353713,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/DesktopIconsManager/Widgets.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779408378608,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/MemorialApp.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779408495243,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/api.ts",
+      "accessCount": 1,
+      "lastAccessed": 1779408496299,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/SubWindow.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779408661691,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/base.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409035130,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/menu.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409049606,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/search.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409074638,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/viewer.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409113277,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/apply.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409141595,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/commit.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409148029,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/history.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409154366,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/pr.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409164915,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/conflict.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409173230,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/bow.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409180094,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/application.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409208981,
+      "type": "file"
+    },
+    {
+      "path": "src/apps/Memorial/widgets/misc.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1779409214529,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

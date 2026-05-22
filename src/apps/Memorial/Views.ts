@@ -1,23 +1,26 @@
 import { PduiParser } from '@windeath44/core/pdui';
 import type { ViewManagerConfig } from '@windeath44/core/router';
 
+// --- Menu window pages (used by MemorialMenu in index.tsx) ---
 import menuPage from './Pages/menu.pdui.json';
-import searchPage from './Pages/search.pdui.json';
-import viewerPage from './Pages/viewer.pdui.json';
-import applyPage from './Pages/apply.pdui.json';
-import previewPage from './Pages/preview.pdui.json';
-import commitPage from './Pages/commit.pdui.json';
-import historyPage from './Pages/history.pdui.json';
-import chiefPage from './Pages/chief.pdui.json';
-import prManagerPage from './Pages/prManager.pdui.json';
-import prDetailPage from './Pages/prDetail.pdui.json';
-import prPreviewPage from './Pages/prPreview.pdui.json';
-import conflictResolvePage from './Pages/conflictResolve.pdui.json';
-import bowPage from './Pages/bow.pdui.json';
-import applicationListPage from './Pages/applicationList.pdui.json';
-import applicationViewerPage from './Pages/applicationViewer.pdui.json';
-import applicationEditPage from './Pages/applicationEdit.pdui.json';
-import loadingPage from './Pages/loading.pdui.json';
+
+// --- Sub-window pages (used by MemorialSubWindow in SubWindow.tsx) ---
+import searchPage from './Pages/sub/search.pdui.json';
+import viewerPage from './Pages/sub/viewer.pdui.json';
+import applyPage from './Pages/sub/apply.pdui.json';
+import previewPage from './Pages/sub/preview.pdui.json';
+import commitPage from './Pages/sub/commit.pdui.json';
+import historyPage from './Pages/sub/history.pdui.json';
+import chiefPage from './Pages/sub/chief.pdui.json';
+import prManagerPage from './Pages/sub/prManager.pdui.json';
+import prDetailPage from './Pages/sub/prDetail.pdui.json';
+import prPreviewPage from './Pages/sub/prPreview.pdui.json';
+import conflictResolvePage from './Pages/sub/conflictResolve.pdui.json';
+import bowPage from './Pages/sub/bow.pdui.json';
+import applicationListPage from './Pages/sub/applicationList.pdui.json';
+import applicationViewerPage from './Pages/sub/applicationViewer.pdui.json';
+import applicationEditPage from './Pages/sub/applicationEdit.pdui.json';
+import loadingPage from './Pages/sub/loading.pdui.json';
 
 export type MemorialView =
   | 'menu'
@@ -38,8 +41,17 @@ export type MemorialView =
   | 'applicationEdit'
   | 'loading';
 
-const p = (src: any) => PduiParser.parse(JSON.stringify(src));
+const p = (src: unknown) => PduiParser.parse(JSON.stringify(src));
 
+/** Menu window — only the menu view. Used by MemorialMenu (index.tsx). */
+export const menuViewConfig: ViewManagerConfig<'menu'> = {
+  views: [
+    { name: 'menu', pduiDocument: p(menuPage) },
+  ],
+  initialView: 'menu',
+};
+
+/** Sub-window — all content views. Used by MemorialSubWindow (SubWindow.tsx). */
 export const memorialViewConfig: ViewManagerConfig<MemorialView> = {
   views: [
     { name: 'menu', pduiDocument: p(menuPage) },
@@ -61,25 +73,4 @@ export const memorialViewConfig: ViewManagerConfig<MemorialView> = {
     { name: 'loading', pduiDocument: p(loadingPage) },
   ],
   initialView: 'menu',
-};
-
-// Keep viewDocs for backward compatibility during migration
-export const viewDocs: Record<MemorialView, ReturnType<typeof PduiParser.parse>> = {
-  menu: p(menuPage),
-  search: p(searchPage),
-  viewer: p(viewerPage),
-  apply: p(applyPage),
-  preview: p(previewPage),
-  commit: p(commitPage),
-  history: p(historyPage),
-  chief: p(chiefPage),
-  prManager: p(prManagerPage),
-  prDetail: p(prDetailPage),
-  prPreview: p(prPreviewPage),
-  conflictResolve: p(conflictResolvePage),
-  bow: p(bowPage),
-  applicationList: p(applicationListPage),
-  applicationViewer: p(applicationViewerPage),
-  applicationEdit: p(applicationEditPage),
-  loading: p(loadingPage),
 };
