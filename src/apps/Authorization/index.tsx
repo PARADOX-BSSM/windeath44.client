@@ -9,21 +9,7 @@ import { fetchUser } from '../../services/api/user';
 import type { UserData } from '../../services/api/user';
 import './Widgets';
 import { authViewConfig, type AuthView } from './Views';
-import { useAuthScript } from './Script';
-
-const STORAGE_KEY = 'isLoggedIn';
-
-// 내부 전용 - 외부에서 import하지 말 것
-function setLoggedInInternal(v: boolean, kernel: { bus: { publish: (topic: string, pid: number, data: unknown) => void } }, user?: UserData | null) {
-  localStorage.setItem(STORAGE_KEY, v ? 'true' : 'false');
-  kernel.bus.publish('auth:state', 0, { isLoggedIn: v, user });
-}
-
-function clearAuthState(kernel: { bus: { publish: (topic: string, pid: number, data: unknown) => void } }) {
-  deleteCookie('access_token');
-  localStorage.removeItem(STORAGE_KEY);
-  kernel.bus.publish('auth:state', 0, { isLoggedIn: false, user: null });
-}
+import { useAuthScript, setLoggedInInternal, clearAuthState } from './Script';
 
 export const appManifest = {
   id: 'service.authorization',
@@ -107,7 +93,7 @@ export function AuthorizationService({ pid }: { pid?: number }) {
         })
         .catch(() => {
           deleteCookie('access_token');
-          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem('isLoggedIn');
           openAuthWindow();
         });
     } else {
@@ -117,19 +103,17 @@ export function AuthorizationService({ pid }: { pid?: number }) {
 
   useEffect(() => {
     if (!pid) return;
-    const token = kernel.bus.subscribe('auth:logout', () => {
+    const sub = kernel.bus.subscribe('auth:logout', () => {
       clearAuthState(kernel);
-      // 모든 열린 창 닫기
       const allWindows = wm.windows.map(w => w.id);
       for (const winId of allWindows) {
         wm.close(winId);
       }
-      // 로그인 창 띄우기
       openedRef.current = false;
       openAuthWindow();
     });
-    return () => { kernel.bus.unsubscribe(token); };
-  }, [pid, kernel, openAuthWindow, wm, close]);
+    return () => { kernel.bus.unsubscribe(sub); };
+  }, [pid, kernel, openAuthWindow, wm]);
 
   return null;
 }

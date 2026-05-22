@@ -1,13 +1,13 @@
-import { useEffect, useMemo } from 'react';
-import { PduiParser, PduiRenderer } from '@windeath44/core/pdui';
+import { useEffect } from 'react';
+import { PduiRenderer } from '@windeath44/core/pdui';
 import { useMarkReady } from '@windeath44/core/react';
 import { registerSettingsWidgets } from './Widgets';
 import { useSettingsScript } from './Script';
-import settingsPdui from './Settings.pdui.json';
+import { settingsViewConfig } from './Views';
 
 registerSettingsWidgets();
 
-const doc = PduiParser.parse(JSON.stringify(settingsPdui));
+const doc = settingsViewConfig.views[0].pduiDocument!;
 
 export const appManifest = {
   id: 'app.settings',
