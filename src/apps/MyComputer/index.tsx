@@ -1,11 +1,9 @@
 import { useEffect } from 'react';
 import { PduiRenderer } from '@windeath44/core/pdui';
 import { useMarkReady } from '@windeath44/core/react';
-import { registerMyComputerWidgets } from './Widgets';
+import './Widgets';
 import { useMyComputerScript } from './Script';
 import { myComputerViewConfig } from './Views';
-
-registerMyComputerWidgets();
 
 const doc = myComputerViewConfig.views[0].pduiDocument!;
 

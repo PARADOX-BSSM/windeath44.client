@@ -35,6 +35,7 @@ function AuthWindow({ onAuthSuccess, initialUser }: { onAuthSuccess: () => void;
   const vm = useViewManager<AuthView>();
   const kernel = useKernel();
   const handleAuthSuccess = useCallback(() => {
+    console.log('[Authorization] setLoggedInInternal(true) called');
     setLoggedInInternal(true, kernel, initialUser);
     onAuthSuccess();
   }, [kernel, onAuthSuccess, initialUser]);
@@ -93,7 +94,6 @@ export function AuthorizationService({ pid }: { pid?: number }) {
         })
         .catch(() => {
           deleteCookie('access_token');
-          localStorage.removeItem('isLoggedIn');
           openAuthWindow();
         });
     } else {
@@ -102,8 +102,7 @@ export function AuthorizationService({ pid }: { pid?: number }) {
   }, []);
 
   useEffect(() => {
-    if (!pid) return;
-    const sub = kernel.bus.subscribe('auth:logout', () => {
+    const logoutSub = kernel.bus.subscribe('auth:logout', () => {
       clearAuthState(kernel);
       const allWindows = wm.windows.map(w => w.id);
       for (const winId of allWindows) {
@@ -112,8 +111,17 @@ export function AuthorizationService({ pid }: { pid?: number }) {
       openedRef.current = false;
       openAuthWindow();
     });
-    return () => { kernel.bus.unsubscribe(sub); };
+    return () => { kernel.bus.unsubscribe(logoutSub); };
   }, [pid, kernel, openAuthWindow, wm]);
+
+  useEffect(() => {
+    const requestSub = kernel.bus.subscribe('auth:request-state', () => {
+      const token = getCookie('access_token');
+      console.log('[Authorization] auth:request-state received, cookie:', !!token);
+      kernel.bus.publish('auth:state', 0, { isLoggedIn: !!token });
+    });
+    return () => { kernel.bus.unsubscribe(requestSub); };
+  }, [kernel]);
 
   return null;
 }
