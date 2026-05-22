@@ -1,7 +1,7 @@
 import type React from 'react';
 import { usePduiData } from '@windeath44/core/pdui';
 import { tokens } from '../../../widgets/tokens';
-import { MemorialTitle } from './base';
+import { MemorialTitle } from './Base';
 
 const t = tokens;
 

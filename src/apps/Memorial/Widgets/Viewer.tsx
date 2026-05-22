@@ -1,5 +1,5 @@
 import { usePduiData } from '@windeath44/core/pdui';
-import { parseCustomContent } from '../parseCustomContent';
+import { parseCustomContent } from './parseContent';
 
 function formatDate(dateString: string) {
   if (!dateString) return '';

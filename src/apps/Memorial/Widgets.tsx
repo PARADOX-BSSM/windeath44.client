@@ -2,52 +2,52 @@ import { defaultRegistry } from '@windeath44/core/pdui';
 import type React from 'react';
 
 // --- Base ---
-export { MemorialTitle, MemorialPinkBar, MemorialContainer, MemorialScrollView } from './widgets/base';
-import { MemorialTitle, MemorialPinkBar, MemorialContainer, MemorialScrollView } from './widgets/base';
+export { MemorialTitle, MemorialPinkBar, MemorialContainer, MemorialScrollView } from './Widgets/Base';
+import { MemorialTitle, MemorialPinkBar, MemorialContainer, MemorialScrollView } from './Widgets/Base';
 
 // --- Menu ---
-export { MemorialMenuHeader, MemorialMenuBody, MemorialMenuFooter } from './widgets/menu';
-import { MemorialMenuHeader, MemorialMenuBody, MemorialMenuFooter } from './widgets/menu';
+export { MemorialMenuHeader, MemorialMenuBody, MemorialMenuFooter } from './Widgets/Menu';
+import { MemorialMenuHeader, MemorialMenuBody, MemorialMenuFooter } from './Widgets/Menu';
 
 // --- Search ---
-export { MemorialSearchScreen } from './widgets/search';
-import { MemorialSearchScreen } from './widgets/search';
+export { MemorialSearchScreen } from './Widgets/Search';
+import { MemorialSearchScreen } from './Widgets/Search';
 
 // --- Viewer ---
-export { MemorialViewerHeader, MemorialProfileSection, MemorialArticleSection, MemorialCommentSection } from './widgets/viewer';
-import { MemorialViewerHeader, MemorialProfileSection, MemorialArticleSection, MemorialCommentSection } from './widgets/viewer';
+export { MemorialViewerHeader, MemorialProfileSection, MemorialArticleSection, MemorialCommentSection } from './Widgets/Viewer';
+import { MemorialViewerHeader, MemorialProfileSection, MemorialArticleSection, MemorialCommentSection } from './Widgets/Viewer';
 
 // --- Apply ---
-export { MemorialApplyForm } from './widgets/apply';
-import { MemorialApplyForm } from './widgets/apply';
+export { MemorialApplyForm } from './Widgets/Apply';
+import { MemorialApplyForm } from './Widgets/Apply';
 
 // --- Commit ---
-export { MemorialCommitForm } from './widgets/commit';
-import { MemorialCommitForm } from './widgets/commit';
+export { MemorialCommitForm } from './Widgets/Commit';
+import { MemorialCommitForm } from './Widgets/Commit';
 
 // --- History ---
-export { MemorialHistoryList } from './widgets/history';
-import { MemorialHistoryList } from './widgets/history';
+export { MemorialHistoryList } from './Widgets/History';
+import { MemorialHistoryList } from './Widgets/History';
 
 // --- PR ---
-export { MemorialPRList, MemorialPRDetail } from './widgets/pr';
-import { MemorialPRList, MemorialPRDetail } from './widgets/pr';
+export { MemorialPRList, MemorialPRDetail } from './Widgets/PR';
+import { MemorialPRList, MemorialPRDetail } from './Widgets/PR';
 
 // --- Conflict ---
-export { MemorialConflictEditor } from './widgets/conflict';
-import { MemorialConflictEditor } from './widgets/conflict';
+export { MemorialConflictEditor } from './Widgets/Conflict';
+import { MemorialConflictEditor } from './Widgets/Conflict';
 
 // --- Bow ---
-export { MemorialBowSection } from './widgets/bow';
-import { MemorialBowSection } from './widgets/bow';
+export { MemorialBowSection } from './Widgets/Bow';
+import { MemorialBowSection } from './Widgets/Bow';
 
 // --- Application ---
-export { MemorialApplicationList, MemorialApplicationViewer } from './widgets/application';
-import { MemorialApplicationList, MemorialApplicationViewer } from './widgets/application';
+export { MemorialApplicationList, MemorialApplicationViewer } from './Widgets/Application';
+import { MemorialApplicationList, MemorialApplicationViewer } from './Widgets/Application';
 
 // --- Misc ---
-export { MemorialTabBar, MemorialLoading, MemorialErrorMsg } from './widgets/misc';
-import { MemorialTabBar, MemorialLoading, MemorialErrorMsg } from './widgets/misc';
+export { MemorialTabBar, MemorialLoading, MemorialErrorMsg } from './Widgets/Misc';
+import { MemorialTabBar, MemorialLoading, MemorialErrorMsg } from './Widgets/Misc';
 
 // --- PDUI registry ---
 defaultRegistry.register('MemorialTitle', MemorialTitle as React.ComponentType<Record<string, unknown>>);
