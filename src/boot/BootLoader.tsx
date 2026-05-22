@@ -62,8 +62,16 @@ export function BootLoader() {
   const [shellApps,     setShellApps]     = useState<LocalAppManifest[]>([]);
 
   const kernel = useKernel();
-  const { open: openWindow, focus, restore, findByPackageId } = useWindowManager();
+  const { open: openWindow, focus, restore, findByPackageId, closeAllByPid } = useWindowManager();
   const bootedRef = useRef(false);
+
+  useEffect(() => {
+    return kernel.processManager.subscribe((evt) => {
+      if (evt.type === 'kill') {
+        closeAllByPid(evt.process.pid);
+      }
+    });
+  }, [kernel, closeAllByPid]);
 
   const scanModules = useCallback(async () => {
     const modules = import.meta.glob('../apps/**/index.tsx', { eager: true });
