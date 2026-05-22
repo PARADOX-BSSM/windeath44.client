@@ -1,0 +1,126 @@
+import { useEffect, useState } from 'react';
+import { useNotifications } from '@windeath44/core/notifications';
+import { useKernel } from '@windeath44/core/react';
+
+export interface MenuItem {
+  id: string
+  icon: string
+  label: string
+  hasSubmenu?: boolean
+  onClick?: () => void
+}
+
+export function Icon({ src, size = 24 }: { src: string; size?: number }) {
+  if (src.startsWith('/') || src.startsWith('http')) {
+    return <img src={src} alt="" width={size} height={size} draggable={false} />
+  }
+  return <span style={{ fontSize: size }}>{src}</span>
+}
+
+export function Clock() {
+  const [time, setTime] = useState(() => new Date())
+  useEffect(() => {
+    const id = setInterval(() => setTime(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  return (
+    <span className="taskbar-clock-text">
+      {time.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false })}
+    </span>
+  )
+}
+
+export function NotificationBalloon({
+  notification: n,
+  onDismiss,
+}: {
+  notification: { id: string; title: string; body?: string; icon?: string }
+  onDismiss: () => void
+}) {
+  return (
+    <div className="taskbar-balloon">
+      <div className="taskbar-balloon-tail" />
+      <div className="taskbar-balloon-icon">
+        <Icon src={n.icon ?? '🔔'} size={24} />
+      </div>
+      <div className="taskbar-balloon-body">
+        <div className="taskbar-balloon-title">{n.title}</div>
+        {n.body && <div className="taskbar-balloon-desc">{n.body}</div>}
+      </div>
+      <button className="taskbar-balloon-close" onClick={onDismiss}>✕</button>
+    </div>
+  )
+}
+
+export function TrayNotifications() {
+  const { notifications, dismiss } = useNotifications()
+  if (notifications.length === 0) return null
+
+  const n = notifications[0]
+
+  return (
+    <div className="taskbar-tray-notifications">
+      <div className="taskbar-tray-notification-wrapper">
+        <NotificationBalloon notification={n} onDismiss={() => dismiss(n.id)} />
+        <div className="taskbar-tray-notification-icon">
+          <Icon src={n.icon ?? '🔔'} size={16} />
+        </div>
+      </div>
+      {notifications.slice(1).map((notif) => (
+        <div key={notif.id} className="taskbar-tray-notification-icon">
+          <Icon src={notif.icon ?? '🔔'} size={16} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function StartMenu({
+  items,
+  onItemClick,
+  onClose,
+}: {
+  items: MenuItem[]
+  onItemClick: (item: MenuItem) => void
+  onClose: () => void
+}) {
+  const kernel = useKernel()
+
+  return (
+    <>
+      <div className="start-menu-overlay" onClick={onClose} />
+      <div className="start-menu">
+        <div className="start-menu-sidebar" />
+        <div className="start-menu-content">
+          <div className="start-menu-app-list">
+            {items.map((item) => (
+              <button
+                key={item.id}
+                className="start-menu-item"
+                onClick={() => { onItemClick(item); onClose() }}
+              >
+                <div className="start-menu-item-icon">
+                  <Icon src={item.icon} size={28} />
+                </div>
+                <span className="start-menu-item-label">{item.label}</span>
+                {item.hasSubmenu && <span className="start-menu-item-arrow">&#9658;</span>}
+              </button>
+            ))}
+          </div>
+          <div className="start-menu-divider" />
+          <button
+            className="start-menu-item"
+            onClick={() => { kernel.bus.publish('auth:logout', 0, {}); onClose() }}
+          >
+            <div className="start-menu-item-icon">&#128275;</div>
+            <span className="start-menu-item-label">로그아웃</span>
+          </button>
+          <button className="start-menu-item start-menu-item-disabled" disabled>
+            <div className="start-menu-item-icon">&#9211;</div>
+            <span className="start-menu-item-label">시스템 종료...</span>
+          </button>
+        </div>
+      </div>
+    </>
+  )
+}
