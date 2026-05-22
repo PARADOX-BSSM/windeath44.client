@@ -10,8 +10,7 @@ export { MemorialMenuHeader, MemorialMenuBody, MemorialMenuFooter } from './Widg
 import { MemorialMenuHeader, MemorialMenuBody, MemorialMenuFooter } from './Widgets/Menu';
 
 // --- Search ---
-export { MemorialSearchScreen } from './Widgets/Search';
-import { MemorialSearchScreen } from './Widgets/Search';
+import './Widgets/Search';
 
 // --- Viewer ---
 export { MemorialViewerHeader, MemorialProfileSection, MemorialArticleSection, MemorialCommentSection } from './Widgets/Viewer';
@@ -57,7 +56,6 @@ defaultRegistry.register('MemorialScrollView', MemorialScrollView as React.Compo
 defaultRegistry.register('MemorialMenuHeader', MemorialMenuHeader as React.ComponentType<Record<string, unknown>>);
 defaultRegistry.register('MemorialMenuBody', MemorialMenuBody as React.ComponentType<Record<string, unknown>>);
 defaultRegistry.register('MemorialMenuFooter', MemorialMenuFooter as React.ComponentType<Record<string, unknown>>);
-defaultRegistry.register('MemorialSearchScreen', MemorialSearchScreen as React.ComponentType<Record<string, unknown>>);
 defaultRegistry.register('MemorialViewerHeader', MemorialViewerHeader as React.ComponentType<Record<string, unknown>>);
 defaultRegistry.register('MemorialProfileSection', MemorialProfileSection as React.ComponentType<Record<string, unknown>>);
 defaultRegistry.register('MemorialArticleSection', MemorialArticleSection as React.ComponentType<Record<string, unknown>>);
