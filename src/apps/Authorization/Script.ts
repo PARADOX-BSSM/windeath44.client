@@ -161,19 +161,13 @@ export function useAuthScript(onAuthSuccess?: () => void, initialUser?: UserData
   return { handlers, data };
 }
 
-// --- Auth state utilities (used by AuthorizationService in index.tsx) ---
-
-const STORAGE_KEY = 'isLoggedIn';
-
 type KernelBus = { bus: { publish: (topic: string, pid: number, data: unknown) => void } };
 
 export function setLoggedInInternal(v: boolean, kernel: KernelBus, user?: UserData | null) {
-  localStorage.setItem(STORAGE_KEY, v ? 'true' : 'false');
   kernel.bus.publish('auth:state', 0, { isLoggedIn: v, user });
 }
 
 export function clearAuthState(kernel: KernelBus) {
   deleteCookie('access_token');
-  localStorage.removeItem(STORAGE_KEY);
   kernel.bus.publish('auth:state', 0, { isLoggedIn: false, user: null });
 }
