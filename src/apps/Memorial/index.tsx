@@ -1,12 +1,12 @@
-import { useState, useEffect, useMemo, useCallback, createElement } from 'react';
+import { useEffect, useCallback } from 'react';
 import { PduiRenderer } from '@windeath44/core/pdui';
 import { useMarkReady, useKernel } from '@windeath44/core/react';
 import { useWindowManager } from '@windeath44/core/window';
 import { ViewManagerProvider, useViewManager } from '@windeath44/core/router';
 import './Widgets';
-import { memorialViewConfig, type MemorialView, viewDocs } from './Views';
+import { menuViewConfig, memorialViewConfig, type MemorialView } from './Views';
 import { useMemorialScript } from './Script';
-import { MemorialApp } from './MemorialApp';
+import { MemorialSubWindow } from './SubWindow';
 
 export const appManifest = {
   id: 'app.memorial',
@@ -67,14 +67,14 @@ export function MemorialMenu({ pid }: { pid?: number }) {
       initialPosition: { x: 120 + Math.random() * 60, y: 80 + Math.random() * 40 },
       children: (
         <ViewManagerProvider config={config}>
-          <MemorialApp initialView={view} initialMemorialId={memorialId} initialCharacterId={characterId} />
+          <MemorialSubWindow initialView={view} initialMemorialId={memorialId} initialCharacterId={characterId} />
         </ViewManagerProvider>
       ),
     });
   }, [wm, pid]);
 
   return (
-    <ViewManagerProvider config={memorialViewConfig}>
+    <ViewManagerProvider config={menuViewConfig}>
       <MemorialMenuInner pid={pid} wm={wm} alert={alert} openMemorialWindow={openMemorialWindow} markReady={markReady} />
     </ViewManagerProvider>
   );
@@ -94,8 +94,7 @@ function MemorialMenuInner({ pid, wm, alert, openMemorialWindow, markReady }: {
     if (pid) markReady(pid);
   }, [pid, markReady]);
 
-  const doc = vm.currentViewDef.pduiDocument ?? viewDocs.menu;
-  return <PduiRenderer document={doc} handlers={handlers} data={data} />;
+  return <PduiRenderer document={vm.currentViewDef.pduiDocument!} handlers={handlers} data={data} />;
 }
 
 export { MemorialMenu as Memorial };

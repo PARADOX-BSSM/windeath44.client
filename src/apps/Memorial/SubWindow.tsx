@@ -7,14 +7,18 @@ import './Widgets';
 import { memorialViewConfig, type MemorialView } from './Views';
 import { useMemorialScript } from './Script';
 
-interface MemorialAppProps {
+interface MemorialSubWindowProps {
   pid?: number;
   initialView?: MemorialView;
   initialMemorialId?: number;
   initialCharacterId?: number;
 }
 
-export function MemorialApp({ pid, initialView, initialMemorialId, initialCharacterId }: MemorialAppProps) {
+/**
+ * Sub-window renderer — used as `children` when opening a memorial window.
+ * Must be wrapped in a <ViewManagerProvider config={memorialViewConfig}>.
+ */
+export function MemorialSubWindow({ pid, initialView: _initialView, initialMemorialId, initialCharacterId }: MemorialSubWindowProps) {
   const markReady = useMarkReady();
   const kernel = useKernel();
   const wm = useWindowManager();
@@ -35,12 +39,16 @@ export function MemorialApp({ pid, initialView, initialMemorialId, initialCharac
   return <PduiRenderer document={doc} handlers={handlers} data={data} />;
 }
 
-export function MemorialAppWithProvider({ pid, initialView, initialMemorialId, initialCharacterId }: MemorialAppProps) {
+/**
+ * Self-contained sub-window — includes its own ViewManagerProvider.
+ * Use this when rendering outside an existing provider context.
+ */
+export function MemorialSubWindowWithProvider({ pid, initialView, initialMemorialId, initialCharacterId }: MemorialSubWindowProps) {
   const config = initialView ? { ...memorialViewConfig, initialView } : memorialViewConfig;
-  
+
   return (
     <ViewManagerProvider config={config}>
-      <MemorialApp 
+      <MemorialSubWindow
         pid={pid}
         initialView={initialView}
         initialMemorialId={initialMemorialId}
@@ -49,5 +57,3 @@ export function MemorialAppWithProvider({ pid, initialView, initialMemorialId, i
     </ViewManagerProvider>
   );
 }
-
-export { MemorialAppWithProvider as MemorialSubWindow };
