@@ -10,8 +10,7 @@ windeath44의 핵심 앱. 추모관 서비스의 메인 기능을 제공하는 P
 
 | File | Description |
 |------|-------------|
-| `index.tsx` | appManifest (`id: 'app.memorial'`) + `MemorialMenu` — 데스크톱에서 실행되는 메뉴 창 |
-| `SubWindow.tsx` | `MemorialSubWindow` — 서브 창 렌더러. index.tsx의 `openMemorialWindow`가 `wm.open()`의 `children`으로 주입 |
+| `index.tsx` | appManifest (`id: 'app.memorial'`) + `MemorialMenu` (메뉴 창) + `MemorialContent` (서브 창) |
 | `Views.ts` | `MemorialView` 타입 + 두 개의 뷰 config: `menuViewConfig`(메뉴 창), `memorialViewConfig`(서브 창) |
 | `Script.ts` | `useMemorialScript` 훅 — 전체 상태, API 호출, 핸들러 (두 창이 공유) |
 | `api.ts` | HTTP 데이터 접근 함수 (React 없음, 순수 async 함수) |
@@ -29,20 +28,19 @@ windeath44의 핵심 앱. 추모관 서비스의 메인 기능을 제공하는 P
 
 Memorial 앱은 두 개의 독립적인 창 컨텍스트로 동작한다:
 
-| 컨텍스트 | 파일 | ViewConfig | Pages |
-|---------|------|-----------|-------|
-| 메뉴 창 (데스크톱 런처) | `index.tsx` | `menuViewConfig` | `Pages/menu.pdui.json` |
-| 서브 창 (콘텐츠 뷰어) | `SubWindow.tsx` | `memorialViewConfig` | `Pages/sub/*.pdui.json` |
+| 컨텍스트 | 컴포넌트 | ViewConfig | Pages |
+|---------|---------|-----------|-------|
+| 메뉴 창 (데스크톱 런처) | `MemorialMenu` in `index.tsx` | `menuViewConfig` | `Pages/menu.pdui.json` |
+| 서브 창 (콘텐츠 뷰어) | `MemorialContent` in `index.tsx` | `memorialViewConfig` | `Pages/sub/*.pdui.json` |
 
-서브 창은 `index.tsx`의 `openMemorialWindow(view, memorialId?, characterId?)`로 열린다.
+서브 창은 `openMemorialWindow(view, memorialId?, characterId?)`로 열리며, `parentWindowId`를 통해 부모 창과 연결된다. 프로세스 종료 시 `closeAllByPid()`로 소유한 모든 창이 자동 닫힌다.
 
 ## 레이어 분리
 
 ```
 api.ts        ← 데이터 접근 계층 (HTTP, 순수 함수)
 Script.ts     ← 상태 관리 계층 (React 훅, api.ts 조합)
-index.tsx     ← 런처 창 (메뉴만 렌더링, 서브 창 열기)
-SubWindow.tsx ← 콘텐츠 창 (Script.ts 결과 렌더링)
+index.tsx     ← 런처 창 (MemorialMenu) + 서브 창 (MemorialContent)
 ```
 
 ## Views (17개)
@@ -92,6 +90,6 @@ SubWindow.tsx ← 콘텐츠 창 (Script.ts 결과 렌더링)
 ### External
 - `@windeath44/core/pdui` — PduiRenderer, PduiParser
 - `@windeath44/core/router` — ViewManagerProvider, useViewManager
-- `@windeath44/core/window` — useWindowManager
+- `@windeath44/core/window` — useWindowManager, useWindowId
 
 <!-- MANUAL: -->

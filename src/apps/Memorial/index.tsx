@@ -1,12 +1,11 @@
 import { useEffect, useCallback } from 'react';
 import { PduiRenderer } from '@windeath44/core/pdui';
 import { useMarkReady, useKernel } from '@windeath44/core/react';
-import { useWindowManager } from '@windeath44/core/window';
+import { useWindowManager, useWindowId } from '@windeath44/core/window';
 import { ViewManagerProvider, useViewManager } from '@windeath44/core/router';
 import './Widgets';
 import { menuViewConfig, memorialViewConfig, type MemorialView } from './Views';
 import { useMemorialScript } from './Script';
-import { MemorialSubWindow } from './SubWindow';
 
 export const appManifest = {
   id: 'app.memorial',
@@ -31,6 +30,7 @@ export function MemorialMenu({ pid }: { pid?: number }) {
   const markReady = useMarkReady();
   const wm = useWindowManager();
   const kernel = useKernel();
+  const windowId = useWindowId();
 
   const alert = useCallback((text: string) => {
     kernel.bus.publish('alert:show', 0, { text, icon: '/assets/apps/black_stone.svg' });
@@ -60,6 +60,7 @@ export function MemorialMenu({ pid }: { pid?: number }) {
     wm.open({
       pid: pid ?? 0,
       packageId: 'app.memorial',
+      parentWindowId: windowId ?? undefined,
       title: titles[view],
       icon: '/assets/apps/memorial.svg',
       initialSize: { width: 800, height: 562 },
@@ -67,17 +68,34 @@ export function MemorialMenu({ pid }: { pid?: number }) {
       initialPosition: { x: 120 + Math.random() * 60, y: 80 + Math.random() * 40 },
       children: (
         <ViewManagerProvider config={config}>
-          <MemorialSubWindow initialView={view} initialMemorialId={memorialId} initialCharacterId={characterId} />
+          <MemorialContent initialMemorialId={memorialId} initialCharacterId={characterId} />
         </ViewManagerProvider>
       ),
     });
-  }, [wm, pid]);
+  }, [wm, pid, windowId]);
 
   return (
     <ViewManagerProvider config={menuViewConfig}>
       <MemorialMenuInner pid={pid} wm={wm} alert={alert} openMemorialWindow={openMemorialWindow} markReady={markReady} />
     </ViewManagerProvider>
   );
+}
+
+function MemorialContent({ initialMemorialId, initialCharacterId }: {
+  initialMemorialId?: number;
+  initialCharacterId?: number;
+}) {
+  const wm = useWindowManager();
+  const kernel = useKernel();
+  const vm = useViewManager<MemorialView>();
+
+  const alert = useCallback((text: string) => {
+    kernel.bus.publish('alert:show', 0, { text, icon: '/assets/apps/black_stone.svg' });
+  }, [kernel]);
+
+  const { handlers, data } = useMemorialScript(wm, () => {}, alert, initialMemorialId ?? 0, initialCharacterId ?? 0);
+
+  return <PduiRenderer document={vm.currentViewDef.pduiDocument!} handlers={handlers} data={data} />;
 }
 
 function MemorialMenuInner({ pid, wm, alert, openMemorialWindow, markReady }: {
