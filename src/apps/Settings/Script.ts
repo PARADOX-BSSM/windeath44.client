@@ -81,9 +81,11 @@ export function useSettingsScript() {
   }), [updateSetting, toggleSetting, checkLoginStatus]);
 
   const data = useMemo(() => ({
-    settings,
-    isLoading,
-    isLoggedIn: checkLoginStatus(),
+    _screenRatio: settings.screenRatio,
+    _seoriScale: settings.seoriScale,
+    _showBootNotification: settings.showBootNotification,
+    _isLoading: isLoading,
+    _isLoggedIn: checkLoginStatus(),
   }), [settings, isLoading, checkLoginStatus]);
 
   return { handlers, data };

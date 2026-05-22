@@ -59,8 +59,7 @@
                       "options": [
                         { "value": "4:3", "label": "4:3" },
                         { "value": "16:9", "label": "16:9" }
-                      ],
-                      "value": "data.settings.screenRatio"
+                      ]
                     },
                     "events": {
                       "onChange": "handlers.onScreenRatioChange"
@@ -97,7 +96,6 @@
                     "type": "NumberInput",
                     "props": {
                       "label": "크기 (새로고침 후 적용)",
-                      "value": "data.settings.seoriScale",
                       "min": 0.05,
                       "max": 0.15,
                       "step": 0.01,
