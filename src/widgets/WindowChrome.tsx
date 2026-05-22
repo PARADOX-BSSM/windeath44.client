@@ -101,7 +101,8 @@ export function WindowChrome({
           {icon && <div style={{ width: t.size.chromeIcon, height: t.size.chromeIconSmall }}>{icon}</div>}
           <span
             style={{
-              fontFamily: "'DOSIyagiBoldface', sans-serif",
+              fontFamily: "'DosStory', sans-serif",
+              fontWeight: 700,
               fontSize: t.size.chromeTitleFont,
               color: t.color.titleText,
               whiteSpace: 'nowrap',
