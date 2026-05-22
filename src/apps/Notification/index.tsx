@@ -3,12 +3,9 @@ import { PduiRenderer } from '@windeath44/core/pdui';
 import { useMarkReady, useKernel } from '@windeath44/core/react';
 import { useWindowManager } from '@windeath44/core/window';
 import { ViewManagerProvider, useViewManager } from '@windeath44/core/router';
-import { registerCustomWidgets } from '../../widgets';
 import './Widgets';
 import { notificationViewConfig, type NotificationView } from './Views';
 import { useNotificationScript } from './Script';
-
-registerCustomWidgets();
 
 export const appManifest = {
   id: 'app.notification',

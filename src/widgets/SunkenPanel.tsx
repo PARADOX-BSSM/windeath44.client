@@ -14,11 +14,13 @@ export function SunkenPanel({ style, children }: SunkenPanelProps) {
       style={{
         flex: 1,
         minHeight: 0,
-        backgroundColor: '#000',
-        borderWidth: `0 ${t.spacing.borderWidth} ${t.spacing.borderWidth} 0`,
-        borderStyle: 'solid',
-        borderColor: '#fff',
-        padding: `${t.spacing.borderWidth} ${t.spacing.borderWidth} ${t.spacing.borderWidth} 0`,
+        width: '100%',
+        backgroundColor: t.color.white,
+        boxShadow: t.shadow.inset,
+        boxSizing: 'border-box',
+        padding: 3,
+        overflowY: 'auto',
+        overflowX: 'hidden',
         ...style,
       }}
     >

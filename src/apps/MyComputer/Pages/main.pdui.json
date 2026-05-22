@@ -36,8 +36,8 @@
         "type": "Container",
         "props": {
           "layout": "vertical",
-          "gap": 4,
-          "padding": "8px 16px",
+          "gap": 8,
+          "padding": "8px 32px",
           "style": {
             "flex": "1 0 0",
             "minWidth": 0,
@@ -55,22 +55,9 @@
             "children": [
               { "type": "SectionTitle", "props": { "text": "최근 방문한 추모관" } },
               {
-                "type": "Container",
-                "props": {
-                  "style": {
-                    "flex": "1 0 0",
-                    "minHeight": 0,
-                    "background": "#000",
-                    "borderWidth": "0 1px 1px 0",
-                    "borderStyle": "solid",
-                    "borderColor": "#fff",
-                    "padding": "1px 1px 1px 0",
-                    "overflow": "hidden"
-                  }
-                },
-                "children": [
-                  { "type": "RecentMemorials" }
-                ]
+                "type": "SunkenPanel",
+                "props": { "style": { "display": "flex", "flexWrap": "wrap", "gap": 24, "padding": 16, "alignContent": "flex-start" } },
+                "children": [{ "type": "RecentMemorials" }]
               }
             ]
           },
@@ -80,22 +67,9 @@
             "children": [
               { "type": "SectionTitle", "props": { "text": "상주 추모관 목록" } },
               {
-                "type": "Container",
-                "props": {
-                  "style": {
-                    "flex": "1 0 0",
-                    "minHeight": 0,
-                    "background": "#000",
-                    "borderWidth": "0 1px 1px 0",
-                    "borderStyle": "solid",
-                    "borderColor": "#fff",
-                    "padding": "1px 1px 1px 0",
-                    "overflow": "hidden"
-                  }
-                },
-                "children": [
-                  { "type": "ChiefMemorials" }
-                ]
+                "type": "SunkenPanel",
+                "props": { "style": { "display": "flex", "flexDirection": "column" } },
+                "children": [{ "type": "ChiefMemorials" }]
               }
             ]
           }

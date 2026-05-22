@@ -147,53 +147,20 @@ function ProfileCard() {
   );
 }
 
-const inputsWrapper: React.CSSProperties = {
-  margin: '1px 0 0 1px',
-  width: '100%',
-  maxWidth: '100%',
-  height: '100%',
-  padding: 8,
-  outline: 'none',
-  borderColor: '#dcafdd',
-  borderStyle: 'solid',
-  borderWidth: '1.8px',
-  boxSizing: 'border-box',
-  backgroundColor: '#ffffff',
-  overflowY: 'auto',
-  overflowX: 'hidden',
-  flexWrap: 'wrap',
-};
-
-const inputsListWrapper: React.CSSProperties = {
-  margin: '1px 0 0 1px',
-  width: '100%',
-  maxWidth: '100%',
-  height: '100%',
-  outline: 'none',
-  borderColor: '#dcafdd',
-  borderStyle: 'solid',
-  borderWidth: '1.8px',
-  boxSizing: 'border-box',
-  backgroundColor: '#ffffff',
-  overflowY: 'auto',
-  overflowX: 'hidden',
-  flexWrap: 'wrap',
-};
-
 function RecentMemorials() {
   const data = usePduiData();
   const items = data._recentMemorials as MemorialItem[] | undefined;
   const hasNext = data._hasNextTracing as boolean;
   const loadMore = data._loadMoreTracing as (() => void) | undefined;
 
-  if (!data._isLoggedIn) return <div style={{ ...inputsWrapper }}>{msg('로그인 후 이용할 수 있습니다.')}</div>;
-  if (data._loading) return <div style={{ ...inputsWrapper }}>{msg('로딩 중...')}</div>;
-  if (!items || items.length === 0) return <div style={{ ...inputsWrapper }}>{msg('방문한 추모관이 없습니다.')}</div>;
+  if (!data._isLoggedIn) return <>{msg('로그인 후 이용할 수 있습니다.')}</>;
+  if (data._loading) return <>{msg('로딩 중...')}</>;
+  if (!items || items.length === 0) return <>{msg('방문한 추모관이 없습니다.')}</>;
 
   return (
-    <div style={{ ...inputsWrapper, display: 'flex', gap: 24 }}>
+    <>
       {items.map((item, i) => (
-        <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, cursor: 'default' }}>
+        <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3, cursor: 'default', flexShrink: 0 }}>
           <img src="/assets/apps/memorial.svg" alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} draggable={false} />
           <span style={{ fontFamily: t.font.family, fontSize: 12, color: '#2e2e2e', textAlign: 'center', maxWidth: 54, lineHeight: 1.3 }}>
             {item.name}
@@ -205,7 +172,7 @@ function RecentMemorials() {
           <Button label="더보기" onClick={loadMore} style={{ width: '100%' }} />
         </div>
       )}
-    </div>
+    </>
   );
 }
 
@@ -213,48 +180,59 @@ function ChiefMemorials() {
   const data = usePduiData();
   const items = data._chiefMemorials as ChiefMemorialItem[] | undefined;
 
-  if (!data._isLoggedIn) return <div style={{ ...inputsListWrapper }}>{msg('로그인 후 이용할 수 있습니다.')}</div>;
-  if (data._loading) return <div style={{ ...inputsListWrapper }}>{msg('로딩 중...')}</div>;
-  if (!items || items.length === 0) return <div style={{ ...inputsListWrapper }}>{msg('상주 추모관이 없습니다.')}</div>;
+  if (!data._isLoggedIn) return <>{msg('로그인 후 이용할 수 있습니다.')}</>;
+  if (data._loading) return <>{msg('로딩 중...')}</>;
+  if (!items || items.length === 0) return <>{msg('상주 추모관이 없습니다.')}</>;
+
+  const truncateStyle: React.CSSProperties = {
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    minWidth: 0,
+  };
 
   return (
-    <div style={{ ...inputsListWrapper, display: 'flex', flexDirection: 'column' }}>
+    <>
       {items.map((item) => (
         <div
           key={item.memorialId}
           style={{
             display: 'flex',
+            flexWrap: 'wrap',
             padding: '12px 16px',
             justifyContent: 'space-between',
             alignItems: 'center',
             background: '#fff',
             borderBottom: '1px solid #000',
             gap: 8,
+            boxSizing: 'border-box',
+            minWidth: 0,
+            overflow: 'hidden',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: '1 1 200px', minWidth: 0 }}>
             <img
               src={item.characterImage || '/assets/apps/memorial.svg'}
               alt=""
               style={{ width: 40, height: 40, objectFit: 'cover', borderRadius: 4, flexShrink: 0 }}
               draggable={false}
             />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-              <span style={{ fontFamily: t.font.family, fontSize: 14, color: '#2e2e2e', fontWeight: 600 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
+              <span style={{ ...truncateStyle, fontFamily: t.font.family, fontSize: 14, color: '#2e2e2e', fontWeight: 600 }}>
                 {item.characterName || item.name}의 추모관
               </span>
-              <span style={{ fontFamily: t.font.family, fontSize: 11, color: '#666' }}>
+              <span style={{ ...truncateStyle, fontFamily: t.font.family, fontSize: 11, color: '#666' }}>
                 추모관 ID: {item.memorialId}
               </span>
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+          <div style={{ display: 'flex', gap: 6, flexShrink: 0, flexWrap: 'wrap' }}>
             <Button label="방문" style={{ width: 60, fontSize: 12 } as React.CSSProperties} />
             <Button label="수정 요청 관리" style={{ width: 120, fontSize: 12 } as React.CSSProperties} />
           </div>
         </div>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -347,3 +325,5 @@ export function registerMyComputerWidgets() {
   defaultRegistry.register('AuthButton', AuthButton as React.ComponentType<Record<string, unknown>>);
   defaultRegistry.register('ImageCropper', ImageCropper as React.ComponentType<Record<string, unknown>>);
 }
+
+registerMyComputerWidgets();

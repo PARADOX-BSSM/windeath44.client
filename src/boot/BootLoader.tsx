@@ -6,9 +6,12 @@ import { NotificationProvider } from '@windeath44/core/notifications';
 import { ContextMenuProvider } from '@windeath44/core/context-menu';
 import { shellFeature } from '@windeath44/core/shell';
 import { DragDropProvider } from '@windeath44/core/drag-drop';
+import { registerCustomWidgets } from '../widgets';
 import { startupRegistry } from '../services/startup/StartupRegistry';
 import type { DesktopIcon } from '../apps/DesktopIconsManager/Script';
 import type { MenuItem } from '../apps/Taskbar';
+
+registerCustomWidgets();
 
 type RenderMode = 'shell' | 'window' | 'hidden';
 
