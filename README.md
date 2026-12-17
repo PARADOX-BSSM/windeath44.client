@@ -27,7 +27,7 @@ Windows XP를 닮은 핑크빛 레트로 데스크톱이 브라우저 안에서 
 
 ## 실행
 
-Node.js 18 이상(Vite 5 기준)과 pnpm 10이 필요합니다.
+Node.js 20.19 이상(테스트에 쓰는 jsdom 기준)과 pnpm 10이 필요합니다.
 
 이 저장소는 보통 [windeath44.client.workspace](https://github.com/PARADOX-BSSM/windeath44.client.workspace)의 `packages/frontend` 서브모듈로 씁니다. 작업 공간 루트에서:
 
