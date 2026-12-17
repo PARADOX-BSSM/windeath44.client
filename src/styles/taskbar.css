@@ -196,31 +196,53 @@
   color: #2e2e2e;
 }
 
+/* 알림 토스트 — 설이의 말풍선과 같은 모양 */
 .taskbar-balloon {
   position: absolute;
   bottom: 50px;
   right: -70px;
   width: 280px;
   background: #ffd3fb;
-  border: 2px solid #e774dd;
-  padding: 12px 16px;
+  border: 1.5px solid #2e2e2e;
+  border-radius: 8px;
+  padding: 12px;
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: flex-start;
   z-index: 9999;
+  color: #2e2e2e;
   word-break: keep-all;
 }
 
+/* 꼬리 끝이 트레이 아이콘 가운데를 가리킨다. 바깥 삼각형이 테두리, 안쪽 삼각형이 바탕색 */
 .taskbar-balloon-tail {
   position: absolute;
-  bottom: -12px;
-  right: 72px;
-  width: 20px;
-  height: 12px;
-  background: #ffd3fb;
-  border: 2px solid #e774dd;
-  border-top: none;
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  bottom: 0;
+  right: 86px;
+  width: 0;
+  height: 0;
+}
+
+.taskbar-balloon-tail::before,
+.taskbar-balloon-tail::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+}
+
+.taskbar-balloon-tail::before {
+  bottom: -11px;
+  border-left: 11px solid transparent;
+  border-top: 10px solid #2e2e2e;
+}
+
+.taskbar-balloon-tail::after {
+  bottom: -8px;
+  border-left: 8px solid transparent;
+  border-top: 8px solid #ffd3fb;
 }
 
 .taskbar-balloon-icon {
@@ -232,7 +254,7 @@
   flex-shrink: 0;
   font-size: 24px;
   background: #dcafdd;
-  border: 2px solid #e774dd;
+  border: 1px solid #2e2e2e;
 }
 
 .taskbar-balloon-icon img { width: 75%; height: 75%; object-fit: contain; }
@@ -242,19 +264,22 @@
   font-family: 'Galmuri11', sans-serif;
   font-weight: 600;
   font-size: 14px;
+  line-height: 20px;
   color: #2e2e2e;
 }
 
 .taskbar-balloon-desc {
   font-family: 'Galmuri11', sans-serif;
   font-size: 12px;
-  color: #9a5a95;
+  line-height: 18px;
+  color: #2e2e2e;
   margin-top: 4px;
 }
 
 .taskbar-balloon-close {
+  font-family: 'Galmuri11', sans-serif;
   font-size: 14px;
-  color: #e774dd;
+  color: #2e2e2e;
   flex-shrink: 0;
   cursor: pointer;
   border: none;
@@ -262,6 +287,8 @@
   padding: 0;
   line-height: 1;
 }
+
+.taskbar-balloon-close:hover { color: #e774dd; }
 
 .taskbar-tray-notifications { display: flex; gap: 2px; align-items: center; }
 .taskbar-tray-notification-wrapper { position: relative; display: flex; align-items: center; }
