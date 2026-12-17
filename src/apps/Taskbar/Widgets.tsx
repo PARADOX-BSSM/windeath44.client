@@ -161,11 +161,11 @@ export function StartMenu({
           </div>
           <div className="start-menu-divider" />
           <button className="start-menu-item" onClick={run(onAuth)}>
-            <div className="start-menu-item-icon"><Icon src="/assets/apps/user.svg" size={28} /></div>
+            <div className="start-menu-item-icon"><Icon src={isLoggedIn ? '/assets/system/logout.svg' : '/assets/system/login.svg'} size={28} /></div>
             <span className="start-menu-item-label">{isLoggedIn ? '로그아웃' : '로그인'}</span>
           </button>
           <button className="start-menu-item" onClick={run(onShutdown)}>
-            <div className="start-menu-item-icon"><Icon src="/assets/system/exit.svg" size={20} /></div>
+            <div className="start-menu-item-icon"><Icon src="/assets/system/shutdown.svg" size={28} /></div>
             <span className="start-menu-item-label">시스템 종료...</span>
           </button>
         </div>
