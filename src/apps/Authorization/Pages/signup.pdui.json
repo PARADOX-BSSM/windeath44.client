@@ -1,33 +1,111 @@
 {
   "version": 1,
-  "meta": { "title": "Auth" },
+  "meta": {
+    "title": "Auth"
+  },
   "root": {
     "type": "Container",
-    "props": { "layout": "vertical", "gap": 0, "style": { "height": "100%" } },
+    "props": {
+      "layout": "vertical",
+      "gap": 0,
+      "style": {
+        "height": "100%"
+      }
+    },
     "children": [
-      { "type": "AuthLogo" },
-      { "type": "AuthPinkBar" },
+      {
+        "type": "AuthLogo",
+        "props": {
+          "height": 100
+        }
+      },
+      {
+        "type": "AuthPinkBar"
+      },
       {
         "type": "Container",
-        "props": { "layout": "vertical", "gap": 0, "style": { "background": "#ffd3fb", "flex": 1, "position": "relative" } },
+        "props": {
+          "layout": "vertical",
+          "gap": 0,
+          "style": {
+            "background": "#ffd3fb",
+            "flex": 1,
+            "minHeight": 0,
+            "overflowY": "auto"
+          }
+        },
         "children": [
           {
             "type": "AuthFormArea",
             "children": [
-              { "type": "AuthInputField", "props": { "fieldKey": "name", "label": "사용자 이름" } },
-              { "type": "AuthInputField", "props": { "fieldKey": "userId", "label": "아이디", "placeholder": "6~16자" } },
-              { "type": "AuthEmailRow" },
-              { "type": "AuthCodeRow" },
-              { "type": "AuthInputField", "props": { "fieldKey": "pw", "label": "비밀번호", "fieldType": "password", "placeholder": "8~20자" } },
-              { "type": "AuthInputField", "props": { "fieldKey": "checkingPw", "label": "비밀번호 재입력", "fieldType": "password" } },
-              { "type": "AuthErrorMsg" }
+              {
+                "type": "AuthInputField",
+                "props": {
+                  "fieldKey": "name",
+                  "label": "이름",
+                  "maxLength": 20
+                }
+              },
+              {
+                "type": "AuthInputField",
+                "props": {
+                  "fieldKey": "userId",
+                  "label": "아이디",
+                  "placeholder": "영문·숫자 6~16자",
+                  "maxLength": 16
+                }
+              },
+              {
+                "type": "AuthEmailRow"
+              },
+              {
+                "type": "AuthCodeRow"
+              },
+              {
+                "type": "AuthInputField",
+                "props": {
+                  "fieldKey": "pw",
+                  "label": "비밀번호",
+                  "fieldType": "password",
+                  "placeholder": "8~20자",
+                  "maxLength": 20
+                }
+              },
+              {
+                "type": "AuthInputField",
+                "props": {
+                  "fieldKey": "checkingPw",
+                  "label": "재입력",
+                  "fieldType": "password",
+                  "maxLength": 20
+                }
+              },
+              {
+                "type": "AuthMessage"
+              }
             ]
           },
           {
             "type": "AuthButtonBar",
             "children": [
-              { "type": "Button", "props": { "label": "확인" }, "events": { "onClick": "handlers.signUp" } },
-              { "type": "Button", "props": { "label": "취소" }, "events": { "onClick": "handlers.goBack" } }
+              {
+                "type": "Button",
+                "props": {
+                  "label": "취소"
+                },
+                "events": {
+                  "onClick": "handlers.goLogin"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "가입하기"
+                },
+                "events": {
+                  "onClick": "handlers.signUp"
+                }
+              }
             ]
           }
         ]

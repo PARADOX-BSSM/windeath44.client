@@ -1,226 +1,219 @@
+import type React from 'react';
 import { defaultRegistry, usePduiData } from '@windeath44/core/pdui';
+import { DEFAULT_PROFILE } from '../../data/profile';
 import { tokens } from '../../widgets/tokens';
 import { Button } from '../../widgets/Button';
-import type React from 'react';
-
-const registerWidgets = () => {
-  defaultRegistry.register('AuthLogo', Logo as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthPinkBar', PinkBar as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthFormArea', FormArea as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthButtonBar', ButtonBar as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthInputField', InputField as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthErrorMsg', ErrorMsg as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthSectionTitle', SectionTitle as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthEmailRow', EmailRow as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthCodeRow', CodeRow as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthFindIdResult', FindIdResult as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthPasswordStep', PasswordStep as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthPasswordButtonBar', PasswordButtonBar as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthProfileArea', ProfileArea as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthProfileCard', ProfileCard as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('AuthProfileActions', ProfileActions as React.ComponentType<Record<string, unknown>>);
-};
-registerWidgets();
+import type { AuthModel } from './Script';
 
 const t = tokens;
 
+const useAuth = () => usePduiData().auth as AuthModel;
+
 const inputStyle: React.CSSProperties = {
-  width: '80%', padding: '4px 8px', border: `2px solid ${t.color.titleBar}`,
-  fontFamily: t.font.family, fontSize: 16, outline: 'none', background: '#fff', height: 32,
+  height: 32, padding: '4px 8px', border: `2px solid ${t.color.titleBar}`, background: '#fff',
+  fontFamily: t.font.family, fontSize: 16, color: t.color.black,
 };
 
-function Logo() {
+const smallButton: React.CSSProperties = { height: 32, fontSize: 14, padding: '4px 12px', flexShrink: 0 };
+
+const formatTime = (seconds: number) =>
+  `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+
+function Logo({ height = 180 }: { height?: number }) {
   return (
-    <div style={{ width: '100%', height: 180, background: '#fff', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-      <img src="/assets/system/logo.svg" alt="logo" style={{ width: '100%', height: 180 }} />
+    <div className="auth-logo" style={{ width: '100%', height, flexShrink: 0, background: '#fff' }}>
+      <img src="/assets/system/logo.svg" alt="최애의 사인" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
     </div>
   );
 }
 
 function PinkBar() {
-  return <div style={{ width: '100%', height: 10, background: '#ffbbf5' }} />;
+  return <div style={{ width: '100%', height: 10, flexShrink: 0, background: t.color.secondary }} />;
 }
 
 function FormArea({ children }: { children?: React.ReactNode }) {
-  return <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '16px 20px' }}>{children}</div>;
+  const { submit } = useAuth();
+  return (
+    <form
+      onSubmit={(e) => { e.preventDefault(); submit(); }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '14px 20px' }}
+    >
+      {children}
+      {/* 입력 칸이 둘 이상이면 submit 버튼이 있어야 Enter가 동작한다 */}
+      <button type="submit" hidden aria-hidden tabIndex={-1} />
+    </form>
+  );
 }
 
 function ButtonBar({ children }: { children?: React.ReactNode }) {
-  return <div style={{ position: 'absolute', bottom: 0, right: 0, display: 'flex', gap: 10, padding: '12px 16px' }}>{children}</div>;
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10, marginTop: 'auto', padding: '8px 16px 12px' }}>
+      {children}
+    </div>
+  );
 }
 
-function InputField({ fieldKey, label, fieldType = 'text', placeholder }: {
-  fieldKey: string; label: string; fieldType?: string; placeholder?: string;
+const AUTOCOMPLETE: Record<string, string> = {
+  userId: 'username', password: 'current-password', pw: 'new-password', checkingPw: 'new-password',
+  email: 'email', code: 'one-time-code',
+};
+
+function InputField({ fieldKey, label, fieldType = 'text', placeholder, maxLength }: {
+  fieldKey: string; label: string; fieldType?: string; placeholder?: string; maxLength?: number;
 }) {
-  const data = usePduiData();
-  const val = String(data[fieldKey] ?? '');
-  const setter = data._setField as ((key: string, val: string) => void) | undefined;
+  const { fields, setField } = useAuth();
   return (
-    <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: t.font.family, fontSize: 20 }}>
+    <label className="auth-row">
       {label}:
-      <input type={fieldType} value={val} onChange={(e) => setter?.(fieldKey, e.target.value)} placeholder={placeholder} style={inputStyle} />
+      <input
+        name={fieldKey}
+        type={fieldType}
+        value={fields[fieldKey] ?? ''}
+        onChange={(e) => setField(fieldKey, e.target.value)}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        autoComplete={AUTOCOMPLETE[fieldKey] ?? 'off'}
+        style={inputStyle}
+      />
     </label>
   );
 }
 
-function ErrorMsg() {
-  const data = usePduiData();
-  const msg = String(data._error ?? '');
-  if (!msg) return null;
-  return <div style={{ color: '#e74c3c', fontFamily: t.font.family, fontSize: 12 }}>{msg}</div>;
+function Message() {
+  const { error, notice, busy } = useAuth();
+  const text = busy ? '처리 중입니다...' : error || notice;
+  return (
+    <div role="status" style={{ minHeight: 18, fontFamily: t.font.family, fontSize: 14, color: error && !busy ? '#c0263f' : '#8a4d86' }}>
+      {text}
+    </div>
+  );
 }
 
 function SectionTitle({ text }: { text: string }) {
-  return <div style={{ fontFamily: t.font.family, fontSize: 16, marginBottom: 6 }}>{text}</div>;
+  return <div style={{ fontFamily: t.font.family, fontSize: 18 }}>{text}</div>;
 }
 
 function EmailRow() {
-  const data = usePduiData();
-  const email = String(data.email ?? '');
-  const verified = data._verified === true;
-  const codeSent = data._codeSent === true;
-  const setter = data._setField as ((key: string, val: string) => void) | undefined;
-  const sendCode = data._sendCode as (() => void) | undefined;
+  const { fields, setField, verified, codeSent, sendCode, busy } = useAuth();
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <span style={{ fontFamily: t.font.family, fontSize: 20 }}>이메일:</span>
-      <div style={{ display: 'flex', gap: 6, width: '80%', alignItems: 'center' }}>
-        <input value={email} onChange={(e) => setter?.('email', e.target.value)} disabled={verified} placeholder="example@email.com" style={{ ...inputStyle, flex: 1 }} />
-        <button onClick={sendCode} disabled={verified} style={{ padding: '4px 10px', fontFamily: t.font.family, fontSize: 13, background: t.color.lightPrimary, border: 'none', cursor: 'pointer', boxShadow: 'inset -1px -1px 0 0 #dcafdd, inset 1px 1px 0 0 white', height: 32 }}>{verified ? '인증완료' : codeSent ? '재전송' : '코드전송'}</button>
+    <div className="auth-row">
+      <label htmlFor="auth-email">이메일:</label>
+      <div style={{ display: 'flex', gap: 6 }}>
+        <input
+          id="auth-email" name="email" type="email" autoComplete="email" placeholder="example@email.com"
+          value={fields.email ?? ''} disabled={verified}
+          onChange={(e) => setField('email', e.target.value)}
+          style={{ ...inputStyle, flex: 1, width: 0 }}
+        />
+        <Button label={codeSent ? '재전송' : '코드전송'} onClick={sendCode} disabled={verified || busy} style={smallButton} />
       </div>
     </div>
   );
 }
 
 function CodeRow() {
-  const data = usePduiData();
-  const check = String(data.check ?? '');
-  const verified = data._verified === true;
-  const timeLeft = Number(data._timeLeft ?? 0);
-  const setter = data._setField as ((key: string, val: string) => void) | undefined;
-  const verifyCode = data._verifyCode as (() => void) | undefined;
-  const fmt = (s: number) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const { fields, setField, verified, codeSent, timeLeft, verifyCode, busy } = useAuth();
   return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <span style={{ fontFamily: t.font.family, fontSize: 20 }}>인증코드:</span>
-      <div style={{ display: 'flex', gap: 6, width: '80%', alignItems: 'center' }}>
-        <input value={check} onChange={(e) => setter?.('check', e.target.value)} disabled={verified} maxLength={5} style={{ ...inputStyle, flex: 1 }} />
-        <span style={{ fontSize: 10 }}>{fmt(timeLeft)}</span>
-        <button onClick={verifyCode} disabled={verified} style={{ padding: '4px 10px', fontFamily: t.font.family, fontSize: 13, background: t.color.lightPrimary, border: 'none', cursor: 'pointer', boxShadow: 'inset -1px -1px 0 0 #dcafdd, inset 1px 1px 0 0 white', height: 32 }}>확인</button>
+    <div className="auth-row">
+      <label htmlFor="auth-code">인증코드:</label>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+        <input
+          id="auth-code" name="check" autoComplete="one-time-code" maxLength={5}
+          placeholder={codeSent ? '5자리' : '코드를 먼저 전송해주세요'}
+          value={fields.check ?? ''} disabled={verified || !codeSent}
+          onChange={(e) => setField('check', e.target.value)}
+          style={{ ...inputStyle, flex: 1, width: 0 }}
+        />
+        {codeSent && !verified && (
+          <span style={{ fontSize: 13, color: timeLeft === 0 ? '#c0263f' : undefined }}>{timeLeft ? formatTime(timeLeft) : '만료'}</span>
+        )}
+        <Button label={verified ? '인증완료' : '확인'} onClick={verifyCode} disabled={verified || !codeSent || busy} style={smallButton} />
       </div>
     </div>
   );
 }
 
-function FindIdResult() {
-  const data = usePduiData();
-  if (data._sent !== true) return null;
-  return <div style={{ fontFamily: t.font.family, fontSize: 13 }}>입력하신 이메일로 아이디를 발송했습니다</div>;
-}
-
-function PasswordStep() {
-  const data = usePduiData();
-  const step = String(data._pwStep ?? 'email');
-  const done = data._pwDone === true;
-  const setter = data._setField as ((key: string, val: string) => void) | undefined;
-
-  if (done) return <div style={{ fontFamily: t.font.family, fontSize: 16 }}>비밀번호가 재설정되었습니다</div>;
-  if (step === 'email') return (<><SectionTitle text="비밀번호 찾기" /><InputField fieldKey="email" label="이메일" placeholder="example@email.com" /></>);
-  if (step === 'code') return (<><SectionTitle text="인증코드 입력" /><InputField fieldKey="code" label="인증코드" /></>);
+function PasswordSteps() {
+  const { passwordStep } = useAuth();
+  if (passwordStep === 'done') return <SectionTitle text="비밀번호가 재설정되었습니다. 새 비밀번호로 로그인해주세요." />;
+  if (passwordStep === 'code') {
+    return (
+      <>
+        <SectionTitle text="이메일로 받은 인증코드를 입력해주세요." />
+        <InputField fieldKey="code" label="인증코드" placeholder="5자리" maxLength={5} />
+      </>
+    );
+  }
+  if (passwordStep === 'reset') {
+    return (
+      <>
+        <SectionTitle text="새 비밀번호를 입력해주세요." />
+        <InputField fieldKey="pw" label="비밀번호" fieldType="password" placeholder="8~20자" maxLength={20} />
+        <InputField fieldKey="checkingPw" label="재입력" fieldType="password" maxLength={20} />
+      </>
+    );
+  }
   return (
     <>
-      <SectionTitle text="새 비밀번호 설정" />
-      <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: t.font.family, fontSize: 20 }}>
-        비밀번호:
-        <input type="password" value={String(data.pw ?? '')} onChange={(e) => setter?.('pw', e.target.value)} placeholder="8자 이상" style={inputStyle} />
-      </label>
-      <label style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: t.font.family, fontSize: 20 }}>
-        비밀번호 확인:
-        <input type="password" value={String(data.checkingPw ?? '')} onChange={(e) => setter?.('checkingPw', e.target.value)} style={inputStyle} />
-      </label>
+      <SectionTitle text="가입할 때 사용한 아이디와 이메일을 입력해주세요." />
+      <InputField fieldKey="userId" label="아이디" maxLength={16} />
+      <InputField fieldKey="email" label="이메일" fieldType="email" placeholder="example@email.com" />
     </>
   );
 }
 
-function PasswordButtonBar() {
-  const data = usePduiData();
-  const step = String(data._pwStep ?? 'email');
-  const done = data._pwDone === true;
-  const loading = data._loading === true;
-
+function PasswordButtons() {
+  const { passwordStep, submit, goLogin, busy } = useAuth();
+  if (passwordStep === 'done') return <ButtonBar><Button label="로그인하러 가기" onClick={goLogin} /></ButtonBar>;
+  const label = { email: '코드 받기', code: '확인', reset: '재설정' }[passwordStep];
   return (
-    <div style={{ position: 'absolute', bottom: 0, right: 0, display: 'flex', gap: 10, padding: '12px 16px' }}>
-      {step === 'email' && !done && <Button label="다음" onClick={data._sendResetEmail as () => void} disabled={loading} />}
-      {step === 'code' && !done && <Button label="확인" onClick={data._verifyPwCode as () => void} disabled={loading} />}
-      {step === 'reset' && !done && <Button label="재설정" onClick={data._resetPassword as () => void} disabled={loading} />}
-      <Button label="뒤로" onClick={data._goBack as () => void} />
-    </div>
+    <ButtonBar>
+      <Button label="뒤로" onClick={goLogin} />
+      <Button label={label} onClick={submit} disabled={busy} />
+    </ButtonBar>
   );
 }
 
-function ProfileArea({ children }: { children?: React.ReactNode }) {
+function SavedProfile() {
+  const { savedUser, enterAsSavedUser, goLogin } = useAuth();
   return (
-    <div style={{
-      flex: 1, display: 'flex', flexDirection: 'column',
-      alignItems: 'center', justifyContent: 'center', gap: 20,
-      padding: '24px 20px',
-    }}>
-      {children}
-    </div>
-  );
-}
-
-function ProfileCard() {
-  const data = usePduiData();
-  const name = String(data._userName ?? '');
-  const profile = String(data._userProfile ?? '');
-  const selectProfile = data.selectProfile as (() => void) | undefined;
-
-  return (
-    <div
-      onClick={selectProfile}
-      style={{
-        display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10,
-        padding: '20px 32px', cursor: 'pointer',
-        background: t.color.lightPrimary,
-        boxShadow: t.shadow.buttonUp,
-        transition: 'box-shadow 0.1s',
-      }}
-      onMouseDown={(e) => {
-        e.currentTarget.style.boxShadow = t.shadow.buttonDown;
-      }}
-      onMouseUp={(e) => {
-        e.currentTarget.style.boxShadow = t.shadow.buttonUp;
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.boxShadow = t.shadow.buttonUp;
-      }}
-    >
-      <div style={{
-        width: 96, height: 96,
-        border: `3px solid ${t.color.titleBar}`, overflow: 'hidden',
-        background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center',
-      }}>
-        {profile ? (
-          <img src={profile} alt={name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-        ) : (
-          <img src="/assets/apps/user.svg" alt="user" style={{ width: 56, height: 56, opacity: 0.5 }} />
-        )}
+    <>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button
+          onClick={enterAsSavedUser}
+          style={{
+            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: '16px 32px',
+            background: t.color.lightPrimary, boxShadow: t.shadow.buttonUp, fontFamily: t.font.family,
+          }}
+        >
+          <img
+            src={savedUser?.profile || DEFAULT_PROFILE} alt=""
+            style={{ width: 96, height: 96, objectFit: 'cover', background: '#fff', border: `3px solid ${t.color.titleBar}` }}
+          />
+          <span style={{ fontSize: 18 }}>{savedUser?.name}</span>
+          <span style={{ fontSize: 13, color: '#8a4d86' }}>눌러서 계속하기</span>
+        </button>
       </div>
-      <span style={{ fontFamily: t.font.family, fontSize: 18, fontWeight: 600, color: '#333' }}>
-        {name || '사용자'}
-      </span>
-    </div>
+      <ButtonBar><Button label="다른 계정으로 로그인" onClick={goLogin} /></ButtonBar>
+    </>
   );
 }
 
-function ProfileActions() {
-  const data = usePduiData();
-  const goLogin = data.goLogin as (() => void) | undefined;
+const widgets = {
+  AuthLogo: Logo,
+  AuthPinkBar: PinkBar,
+  AuthFormArea: FormArea,
+  AuthButtonBar: ButtonBar,
+  AuthInputField: InputField,
+  AuthMessage: Message,
+  AuthSectionTitle: SectionTitle,
+  AuthEmailRow: EmailRow,
+  AuthCodeRow: CodeRow,
+  AuthPasswordSteps: PasswordSteps,
+  AuthPasswordButtons: PasswordButtons,
+  AuthSavedProfile: SavedProfile,
+};
 
-  return (
-    <div style={{ position: 'absolute', bottom: 0, right: 0, display: 'flex', gap: 10, padding: '12px 16px' }}>
-      <Button label="다른 계정으로 로그인" onClick={goLogin} />
-    </div>
-  );
-}
+Object.entries(widgets).forEach(([name, widget]) => {
+  defaultRegistry.register(name, widget as unknown as React.ComponentType<Record<string, unknown>>);
+});

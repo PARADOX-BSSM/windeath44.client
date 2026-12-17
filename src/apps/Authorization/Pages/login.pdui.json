@@ -1,32 +1,113 @@
 {
   "version": 1,
-  "meta": { "title": "Auth" },
+  "meta": {
+    "title": "Auth"
+  },
   "root": {
     "type": "Container",
-    "props": { "layout": "vertical", "gap": 0, "style": { "height": "100%" } },
+    "props": {
+      "layout": "vertical",
+      "gap": 0,
+      "style": {
+        "height": "100%"
+      }
+    },
     "children": [
-      { "type": "AuthLogo" },
-      { "type": "AuthPinkBar" },
+      {
+        "type": "AuthLogo",
+        "props": {
+          "height": 180
+        }
+      },
+      {
+        "type": "AuthPinkBar"
+      },
       {
         "type": "Container",
-        "props": { "layout": "vertical", "gap": 0, "style": { "background": "#ffd3fb", "flex": 1, "position": "relative" } },
+        "props": {
+          "layout": "vertical",
+          "gap": 0,
+          "style": {
+            "background": "#ffd3fb",
+            "flex": 1,
+            "minHeight": 0,
+            "overflowY": "auto"
+          }
+        },
         "children": [
           {
             "type": "AuthFormArea",
             "children": [
-              { "type": "AuthInputField", "props": { "fieldKey": "userId", "label": "아이디" } },
-              { "type": "AuthInputField", "props": { "fieldKey": "password", "label": "비밀번호", "fieldType": "password" } },
-              { "type": "AuthErrorMsg" }
+              {
+                "type": "AuthInputField",
+                "props": {
+                  "fieldKey": "userId",
+                  "label": "아이디",
+                  "maxLength": 16
+                }
+              },
+              {
+                "type": "AuthInputField",
+                "props": {
+                  "fieldKey": "password",
+                  "label": "비밀번호",
+                  "fieldType": "password",
+                  "maxLength": 20
+                }
+              },
+              {
+                "type": "AuthMessage"
+              }
             ]
           },
           {
             "type": "AuthButtonBar",
             "children": [
-              { "type": "Button", "props": { "label": "손님으로 입장" }, "events": { "onClick": "handlers.guest" } },
-              { "type": "Button", "props": { "label": "회원가입" }, "events": { "onClick": "handlers.goSignup" } },
-              { "type": "Button", "props": { "label": "아이디 찾기" }, "events": { "onClick": "handlers.goFindId" } },
-              { "type": "Button", "props": { "label": "비밀번호 찾기" }, "events": { "onClick": "handlers.goFindPassword" } },
-              { "type": "Button", "props": { "label": "로그인" }, "events": { "onClick": "handlers.login" } }
+              {
+                "type": "Button",
+                "props": {
+                  "label": "손님으로 입장"
+                },
+                "events": {
+                  "onClick": "handlers.guest"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "회원가입"
+                },
+                "events": {
+                  "onClick": "handlers.goSignup"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "아이디 찾기"
+                },
+                "events": {
+                  "onClick": "handlers.goFindId"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "비밀번호 찾기"
+                },
+                "events": {
+                  "onClick": "handlers.goFindPassword"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "로그인"
+                },
+                "events": {
+                  "onClick": "handlers.login"
+                }
+              }
             ]
           }
         ]

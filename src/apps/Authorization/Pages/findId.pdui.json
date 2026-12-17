@@ -1,30 +1,84 @@
 {
   "version": 1,
-  "meta": { "title": "Auth" },
+  "meta": {
+    "title": "Auth"
+  },
   "root": {
     "type": "Container",
-    "props": { "layout": "vertical", "gap": 0, "style": { "height": "100%" } },
+    "props": {
+      "layout": "vertical",
+      "gap": 0,
+      "style": {
+        "height": "100%"
+      }
+    },
     "children": [
-      { "type": "AuthLogo" },
-      { "type": "AuthPinkBar" },
+      {
+        "type": "AuthLogo",
+        "props": {
+          "height": 180
+        }
+      },
+      {
+        "type": "AuthPinkBar"
+      },
       {
         "type": "Container",
-        "props": { "layout": "vertical", "gap": 0, "style": { "background": "#ffd3fb", "flex": 1, "position": "relative" } },
+        "props": {
+          "layout": "vertical",
+          "gap": 0,
+          "style": {
+            "background": "#ffd3fb",
+            "flex": 1,
+            "minHeight": 0,
+            "overflowY": "auto"
+          }
+        },
         "children": [
           {
             "type": "AuthFormArea",
             "children": [
-              { "type": "AuthSectionTitle", "props": { "text": "아이디 찾기" } },
-              { "type": "AuthInputField", "props": { "fieldKey": "email", "label": "이메일", "placeholder": "example@email.com" } },
-              { "type": "AuthFindIdResult" },
-              { "type": "AuthErrorMsg" }
+              {
+                "type": "AuthSectionTitle",
+                "props": {
+                  "text": "가입할 때 사용한 이메일을 입력해주세요."
+                }
+              },
+              {
+                "type": "AuthInputField",
+                "props": {
+                  "fieldKey": "email",
+                  "label": "이메일",
+                  "fieldType": "email",
+                  "placeholder": "example@email.com"
+                }
+              },
+              {
+                "type": "AuthMessage"
+              }
             ]
           },
           {
             "type": "AuthButtonBar",
             "children": [
-              { "type": "Button", "props": { "label": "발송" }, "events": { "onClick": "handlers.findId" } },
-              { "type": "Button", "props": { "label": "뒤로" }, "events": { "onClick": "handlers.goBack" } }
+              {
+                "type": "Button",
+                "props": {
+                  "label": "뒤로"
+                },
+                "events": {
+                  "onClick": "handlers.goLogin"
+                }
+              },
+              {
+                "type": "Button",
+                "props": {
+                  "label": "아이디 받기"
+                },
+                "events": {
+                  "onClick": "handlers.findId"
+                }
+              }
             ]
           }
         ]

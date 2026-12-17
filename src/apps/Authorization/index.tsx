@@ -1,18 +1,24 @@
-import { useEffect, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { PduiRenderer } from '@windeath44/core/pdui';
-import { useMarkReady } from '@windeath44/core/react';
+import { useKernel, useMarkReady } from '@windeath44/core/react';
+import { useNotifications } from '@windeath44/core/notifications';
 import { useWindowManager } from '@windeath44/core/window';
-import { useKernel } from '@windeath44/core/react';
 import { ViewManagerProvider, useViewManager } from '@windeath44/core/router';
-import { deleteCookie, getCookie } from '../../services/api/cookie';
-import { fetchUser } from '../../services/api/user';
-import type { UserData } from '../../services/api/user';
+import { logout } from '../../services/api/auth';
+import { getCookie } from '../../services/api/cookie';
+import { fetchUser, type UserData } from '../../services/api/user';
+import type { SessionState } from '../../services/auth/session';
+import { isMobileScreen } from '../../services/device/mobile';
+import { centerWindow } from '../../services/window/placement';
 import './Widgets';
 import { authViewConfig, type AuthView } from './Views';
-import { useAuthScript, setLoggedInInternal, clearAuthState } from './Script';
+import { useAuthScript } from './Script';
+
+const PACKAGE_ID = 'service.authorization';
+const ICON = '/assets/apps/user.svg';
 
 export const appManifest = {
-  id: 'service.authorization',
+  id: PACKAGE_ID,
   name: 'Authorization',
   displayName: '인증',
   version: '0.1.0',
@@ -21,107 +27,127 @@ export const appManifest = {
   singleton: true,
   autoStart: true,
   priority: 'critical' as const,
-  icon: '/assets/apps/user.svg',
+  icon: ICON,
   showOnDesktop: false,
   showInMenu: false,
-  windowSize: { width: 800, height: 508 },
-  windowPosition: { x: 240, y: 120 },
   get component() { return AuthorizationService; },
 };
 
 export { AuthorizationService as Authorization };
 
-function AuthWindow({ onAuthSuccess, initialUser }: { onAuthSuccess: () => void; initialUser?: UserData | null }) {
-  const vm = useViewManager<AuthView>();
-  const kernel = useKernel();
-  const handleAuthSuccess = useCallback(() => {
-    console.log('[Authorization] setLoggedInInternal(true) called');
-    setLoggedInInternal(true, kernel, initialUser);
-    onAuthSuccess();
-  }, [kernel, onAuthSuccess, initialUser]);
-  const { handlers, data } = useAuthScript(handleAuthSuccess, initialUser);
-  const doc = vm.currentViewDef.pduiDocument;
-  if (!doc) return null;
-  return <PduiRenderer document={doc} handlers={handlers} data={data} />;
+interface AuthWindowProps {
+  savedUser: UserData | null;
+  onEnter: (user: UserData | null) => void;
 }
 
-export function AuthorizationService({ pid }: { pid?: number }) {
-  const markReady = useMarkReady();
-  const kernel = useKernel();
-  const wm = useWindowManager();
-  const { open: openWindow, close, focus, restore, findByPackageId } = wm;
+function AuthWindow({ savedUser, onEnter }: AuthWindowProps) {
+  const vm = useViewManager<AuthView>();
+  const { handlers, data } = useAuthScript(savedUser, onEnter);
+  const doc = vm.currentViewDef.pduiDocument;
+  return doc ? <PduiRenderer document={doc} handlers={handlers} data={data} /> : null;
+}
 
-  const openAuthWindow = useCallback((user?: UserData | null) => {
-    const existing = findByPackageId('service.authorization');
+const hasSavedLogin = () => !!(getCookie('access_token') || getCookie('refreshToken'));
+
+export function AuthorizationService({ pid }: { pid?: number }) {
+  const kernel = useKernel();
+  const markReady = useMarkReady();
+  const notifications = useNotifications();
+  const wm = useWindowManager();
+  const latest = useRef({ wm, notifications });
+  latest.current = { wm, notifications };
+  const session = useRef<SessionState>({ isLoggedIn: false, user: null, locked: true });
+
+  const setSession = useCallback((next: SessionState) => {
+    session.current = next;
+    kernel.bus.publish('auth:state', 0, next);
+  }, [kernel]);
+
+  const openAuthWindow = useCallback((savedUser: UserData | null, closable: boolean, view: AuthView = 'login') => {
+    const { open, close, focus, restore, findByPackageId } = latest.current.wm;
+    const existing = findByPackageId(PACKAGE_ID);
     if (existing) {
       if (existing.status === 'minimized') restore(existing.id);
       else focus(existing.id);
       return;
     }
-    const initialView = user ? 'profileSelect' : 'login';
-    const config = { ...authViewConfig, initialView, initialData: user };
-    openWindow({
+    const windowId = open({
       pid: pid ?? 0,
-      packageId: 'service.authorization',
-      title: '인증',
-      icon: '/assets/apps/user.svg',
-      initialSize: { width: 800, height: 508 },
-      initialPosition: { x: 240, y: 120 },
+      packageId: PACKAGE_ID,
+      title: '로그인',
+      icon: ICON,
+      ...centerWindow({ width: 800, height: 508 }),
       resizable: false,
-      closable: false,
+      closable,
       children: (
-        <ViewManagerProvider config={config}>
-          <AuthWindow initialUser={user ?? null} onAuthSuccess={() => {
-            const win = findByPackageId('service.authorization');
-            if (win) close(win.id);
-            if (pid) markReady(pid);
-          }} />
+        <ViewManagerProvider config={{ ...authViewConfig, initialView: savedUser ? 'profileSelect' : view }}>
+          <AuthWindow
+            savedUser={savedUser}
+            onEnter={(user) => {
+              close(windowId);
+              if (pid) markReady(pid);
+              setSession({ isLoggedIn: user !== null, user, locked: false });
+              latest.current.notifications.show({
+                title: user ? `${user.name}님, 환영합니다` : '손님으로 입장했습니다',
+                body: user ? '편안한 시간 보내세요.' : '추모글과 절은 로그인 후 남길 수 있습니다.',
+                icon: ICON,
+                type: 'info',
+                duration: 5000,
+              });
+            }}
+          />
         </ViewManagerProvider>
       ),
     });
-  }, [pid, openWindow, close, focus, restore, findByPackageId, markReady]);
+  }, [pid, markReady, setSession]);
 
-  const openedRef = useRef(false);
+  /** 모바일에는 잠금 화면이 없다. 첫 화면을 바로 열고 로그인은 원할 때 한다. */
+  const enterMobile = useCallback((user: UserData | null) => {
+    if (pid) markReady(pid);
+    setSession({ isLoggedIn: user !== null, user, locked: false });
+  }, [pid, markReady, setSession]);
+
+  const bootedRef = useRef(false);
   useEffect(() => {
-    if (openedRef.current) return;
-    openedRef.current = true;
-
-    const token = getCookie('access_token');
-    if (token) {
-      fetchUser()
-        .then((user) => {
-          openAuthWindow(user);
-        })
-        .catch(() => {
-          deleteCookie('access_token');
-          openAuthWindow();
-        });
-    } else {
-      openAuthWindow();
-    }
-  }, []);
-
-  useEffect(() => {
-    const logoutSub = kernel.bus.subscribe('auth:logout', () => {
-      clearAuthState(kernel);
-      const allWindows = wm.windows.map(w => w.id);
-      for (const winId of allWindows) {
-        wm.close(winId);
-      }
-      openedRef.current = false;
-      openAuthWindow();
+    if (bootedRef.current) return;
+    bootedRef.current = true;
+    const savedUser = hasSavedLogin() ? fetchUser().catch(() => null) : Promise.resolve(null);
+    void savedUser.then((user) => {
+      if (isMobileScreen()) enterMobile(user);
+      else openAuthWindow(user, false);
     });
-    return () => { kernel.bus.unsubscribe(logoutSub); };
-  }, [pid, kernel, openAuthWindow, wm]);
+  }, [openAuthWindow, enterMobile]);
 
   useEffect(() => {
-    const requestSub = kernel.bus.subscribe('auth:request-state', () => {
-      const token = getCookie('access_token');
-      console.log('[Authorization] auth:request-state received, cookie:', !!token);
-      kernel.bus.publish('auth:state', 0, { isLoggedIn: !!token });
-    });
-    return () => { kernel.bus.unsubscribe(requestSub); };
-  }, [kernel]);
+    const { bus } = kernel;
+    const tokens = [
+      bus.subscribe('auth:request-state', () => { bus.publish('auth:state', 0, session.current); }),
+
+      // 손님으로 둘러보다가 로그인 창을 여는 경우. 바탕화면은 그대로 두고, 창을 닫을 수 있다.
+      bus.subscribe('auth:show', (event) => {
+        const { view } = event.payload as { view?: AuthView };
+        openAuthWindow(null, true, view);
+      }),
+
+      bus.subscribe('auth:logout', async () => {
+        // 세션이 이미 만료됐어도 로그인 화면으로는 돌아가야 한다.
+        await logout().catch(() => undefined);
+        if (isMobileScreen()) {
+          enterMobile(null);
+          return;
+        }
+        setSession({ isLoggedIn: false, user: null, locked: true });
+        openAuthWindow(null, false);
+      }),
+
+      // 이름·프로필이 바뀌면 다른 앱이 최신 정보를 받도록 다시 알린다.
+      bus.subscribe('auth:refresh', async () => {
+        const user = await fetchUser().catch(() => null);
+        if (user) setSession({ ...session.current, isLoggedIn: true, user });
+      }),
+    ];
+    return () => { tokens.forEach((token) => bus.unsubscribe(token)); };
+  }, [kernel, openAuthWindow, enterMobile, setSession]);
 
   return null;
 }
