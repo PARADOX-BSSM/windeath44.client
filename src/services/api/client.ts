@@ -1,15 +1,14 @@
 import axios from 'axios';
 import { getCookie, deleteCookie, setCookie } from './cookie';
-import { apiUrls, apiConfig } from './config';
-
-const protocol = import.meta.env.VITE_API_PROTOCOL || 'https://';
-const server = import.meta.env.VITE_SERVER || 'localhost:8080';
-const baseURL = `${protocol}${server}`;
+import { apiBaseUrl, apiUrls, apiConfig } from './config';
+import { attachDebugLogger } from './debug';
+import { transport } from './transport';
 
 const api = axios.create({
-  baseURL,
+  baseURL: apiBaseUrl,
   withCredentials: apiConfig.withCredentials,
   timeout: apiConfig.timeout,
+  ...transport,
 });
 
 api.interceptors.request.use((config) => {
@@ -20,51 +19,42 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-api.interceptors.response.use(
-  (response) => {
-    if (apiConfig.debug) {
-      console.log('[API Response]', {
-        url: response.config.url,
-        status: response.status,
-        data: response.data,
-      });
-    }
-    return response;
-  },
-  async (error) => {
-    if (apiConfig.debug) {
-      console.error('[API Error]', {
-        url: error.config?.url,
-        status: error.response?.status,
-        message: error.message,
-        response: error.response?.data,
-      });
-    }
+attachDebugLogger(api);
 
-    const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-      deleteCookie('access_token');
-      try {
-        const response = await axios.post(`${apiUrls.auth}/reissue`, {}, { 
-          withCredentials: apiConfig.withCredentials,
-          timeout: apiConfig.timeout,
-        });
-        const newToken = response.headers['authorization'];
-        if (newToken) {
-          setCookie('access_token', newToken, 1);
-          originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
-          return api(originalRequest);
-        }
-      } catch (refreshError) {
-        if (apiConfig.debug) {
-          console.error('[Token Refresh Error]', refreshError);
-        }
-        deleteCookie('access_token');
-      }
-    }
+/** 동시에 401을 받은 요청들이 refresh token을 여러 번 소모하지 않도록 재발급은 한 번만 보낸다. */
+let reissuing: Promise<string | null> | null = null;
+
+async function requestReissue(): Promise<string | null> {
+  try {
+    const response = await axios.post(`${apiUrls.auth}/reissue`, {}, {
+      withCredentials: apiConfig.withCredentials,
+      timeout: apiConfig.timeout,
+      ...transport,
+    });
+    const token: unknown = response.headers['authorization'];
+    if (typeof token !== 'string' || !token) return null;
+    setCookie('access_token', token, 1);
+    return token;
+  } catch {
+    return null;
+  }
+}
+
+api.interceptors.response.use(undefined, async (error) => {
+  const originalRequest = error.config;
+  if (error.response?.status !== 401 || !originalRequest || originalRequest._retry) {
     return Promise.reject(error);
-  },
-);
+  }
+
+  originalRequest._retry = true;
+  reissuing ??= requestReissue().finally(() => { reissuing = null; });
+  const token = await reissuing;
+  if (!token) {
+    deleteCookie('access_token');
+    return Promise.reject(error);
+  }
+  originalRequest.headers['Authorization'] = `Bearer ${token}`;
+  return api(originalRequest);
+});
 
 export default api;

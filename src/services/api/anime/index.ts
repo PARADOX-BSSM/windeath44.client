@@ -4,7 +4,6 @@ export interface CharacterData {
   characterId: number;
   animeId: number;
   name: string;
-  lifeTime: number;
   deathReason: string;
   causeOfDeathDetails?: string;
   imageUrl: string;
@@ -27,16 +26,17 @@ export const fetchCharacter = async (characterId: number): Promise<CharacterData
   return response.data.data;
 };
 
-export const fetchCharactersByCharacterIds = async (characterIds: number[]): Promise<CharacterData[]> => {
-  const response = await api.get('/animes/characters/ids', {
+export interface CharacterWithAnime {
+  character: CharacterData;
+  anime: AnimeData;
+}
+
+export const fetchCharactersWithAnime = async (characterIds: number[]): Promise<CharacterWithAnime[]> => {
+  if (characterIds.length === 0) return [];
+  const response = await api.get('/animes/characters/search/characterIds/with-anime', {
     params: { characterIds },
     paramsSerializer: { indexes: null },
   });
-  return response.data.data;
-};
-
-export const fetchCharactersByAnimeId = async (animeId: number): Promise<CharacterData[]> => {
-  const response = await api.get(`/animes/${animeId}/characters`);
   return response.data.data;
 };
 
@@ -45,12 +45,34 @@ export const fetchAnime = async (animeId: number): Promise<AnimeData> => {
   return response.data.data;
 };
 
-export const fetchAnimes = async (params?: { page?: number; size?: number; search?: string }) => {
+export const fetchAnimes = async (params: {
+  size: number; cursorId?: number; animeName?: string;
+}): Promise<{ hasNext: boolean; data: AnimeData[] }> => {
   const response = await api.get('/animes', { params });
-  return response.data;
+  return response.data.data;
 };
 
-export const updateCharacter = async (characterId: number, data: Partial<CharacterData>) => {
-  const response = await api.patch(`/animes/characters/${characterId}`, data);
-  return response.data;
+export interface CharacterInput {
+  animeId: number;
+  name: string;
+  age: number;
+  saying: string;
+  deathReason: string;
+  causeOfDeathDetails: string;
+  deathOfDay: string;
+  imageUrl: string;
+}
+
+export const createCharacter = async (input: CharacterInput): Promise<number> => {
+  const response = await api.post('/animes/characters', input);
+  return response.data.data.characterId;
+};
+
+export const uploadCharacterImage = async (image: File): Promise<string> => {
+  const formData = new FormData();
+  formData.append('image', image);
+  const response = await api.post('/animes/characters/image', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data.data.fileUrl;
 };

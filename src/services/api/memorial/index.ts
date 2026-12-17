@@ -14,17 +14,15 @@ export interface MemorialData {
   updatedAt: string;
 }
 
+export type MemorialPullRequestState = 'PENDING' | 'APPROVED' | 'REJECTED' | 'STORED' | 'RESOLVED';
+
 export interface MemorialPullRequestData {
   memorialPullRequestId: number;
   userId: string;
   memorialCommit: {
     memorialCommitId: number;
     userId: string;
-    memorial: {
-      memorialId: number;
-      characterId: number;
-      bowCount: number;
-    };
+    memorialId: number;
     content: string;
     createdAt: string;
   };
@@ -33,8 +31,20 @@ export interface MemorialPullRequestData {
     characterId: number;
     bowCount: number;
   };
-  state: string;
+  state: MemorialPullRequestState;
   updatedAt: string;
+}
+
+export interface BowStatus {
+  canBow: boolean;
+  availableAt: string;
+}
+
+export interface UserBow {
+  bowCount: number;
+  /** 서버 응답 필드명의 철자를 그대로 따른다. */
+  curruntBowRanking: number | null;
+  lastBowedAt: string | null;
 }
 
 export const fetchMemorial = async (id: number): Promise<MemorialData | null> => {
@@ -57,6 +67,12 @@ export const fetchMemorials = async (params: {
   }
   const response = await api.get(`${apiUrls.memorial}`, { params });
   return response.data;
+};
+
+/** 오늘 추모글이 가장 많이 올라온 추모관. 없으면 404 */
+export const fetchTodayMemorial = async (): Promise<{ memorialId: number; characterId: number }> => {
+  const response = await api.get(`${apiUrls.memorial}/today-best`);
+  return response.data.data;
 };
 
 export const fetchMemorialsByIds = async (memorialIds: number[]) => {
@@ -158,13 +174,12 @@ export const getBowByUserId = async ({ userId, memorialId }: { userId: string; m
 };
 
 export const countBowsByMemorialId = async (memorialId: number) => {
-  const response = await api.get(`${apiUrls.memorial}/bow/count/${memorialId}`, {
-    withCredentials: true,
-  });
+  const response = await api.get(`${apiUrls.memorial}/bow/${memorialId}`);
   return response.data;
 };
 
-export const fetchMemorialTracing = async (params: { size?: number; cursor?: number } = {}) => {
+/** cursor는 응답의 viewedAt("yyyy-MM-dd/HH:mm")을 그대로 넘긴다. */
+export const fetchMemorialTracing = async (params: { size?: number; cursor?: string } = {}) => {
   const response = await api.get(`${apiUrls.memorial}/tracing`, { params });
   return response.data;
 };

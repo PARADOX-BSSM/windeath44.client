@@ -1,38 +1,15 @@
 import axios from 'axios';
-import { apiConfig } from './config';
-
-const protocol = import.meta.env.VITE_API_PROTOCOL || 'https://';
-const server = import.meta.env.VITE_SERVER || 'localhost:8080';
-const baseURL = `${protocol}${server}`;
+import { apiBaseUrl, apiConfig } from './config';
+import { attachDebugLogger } from './debug';
+import { transport } from './transport';
 
 const publicApi = axios.create({
-  baseURL,
+  baseURL: apiBaseUrl,
   withCredentials: false,
   timeout: apiConfig.timeout,
+  ...transport,
 });
 
-publicApi.interceptors.response.use(
-  (response) => {
-    if (apiConfig.debug) {
-      console.log('[API Response]', {
-        url: response.config.url,
-        status: response.status,
-        data: response.data,
-      });
-    }
-    return response;
-  },
-  (error) => {
-    if (apiConfig.debug) {
-      console.error('[API Error]', {
-        url: error.config?.url,
-        status: error.response?.status,
-        message: error.message,
-        response: error.response?.data,
-      });
-    }
-    return Promise.reject(error);
-  },
-);
+attachDebugLogger(publicApi);
 
 export default publicApi;

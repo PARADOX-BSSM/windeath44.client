@@ -3,7 +3,6 @@ import { apiUrls } from '../config';
 
 export interface MemorialCommentData {
   commentId: number;
-  memorialId: number;
   userId: string;
   content: string;
   likes: number;
@@ -38,7 +37,6 @@ export const writeComment = async ({
   parentCommentId?: number;
 }) => {
   const response = await api.post(`${apiUrls.memorial}/comment/${memorialId}`, {
-    memorialId,
     content,
     parentCommentId,
   });

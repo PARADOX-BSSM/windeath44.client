@@ -4,6 +4,7 @@ export interface UserData {
   userId: string;
   name: string;
   profile: string;
+  role?: 'USER' | 'ADMIN';
 }
 
 export const fetchUser = async (): Promise<UserData> => {

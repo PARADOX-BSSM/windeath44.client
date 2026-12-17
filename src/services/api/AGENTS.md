@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-05-22 | Updated: 2026-05-22 -->
+<!-- Generated: 2026-05-22 | Updated: 2026-12-17 -->
 
 # services/api
 
@@ -12,7 +12,10 @@ HTTP API 클라이언트와 도메인별 API 함수. axios 기반이며 인증(�
 |------|-------------|
 | `client.ts` | 인증 axios 인스턴스 — 자동 Authorization 헤더, 401 시 토큰 재발급 |
 | `publicClient.ts` | 비인증 axios 인스턴스 — 공개 엔드포인트용 |
-| `config.ts` | API URL, timeout, debug 플래그 설정 |
+| `config.ts` | API URL, timeout, debug 플래그, 로컬·원격 모드(`isLocalMode`) |
+| `transport.ts` | 로컬 모드에서 로컬 백엔드 adapter를 연결 |
+| `auth.ts` | 로그인·가입·계정 찾기 |
+| `errors.ts` | `getApiStatus`, `describeApiError(error, 기본 문구)` — 서버 메시지를 안내 문구로 변환 |
 | `cookie.ts` | `getCookie` / `setCookie` / `deleteCookie` 유틸리티 |
 
 ## Subdirectories
@@ -31,7 +34,7 @@ HTTP API 클라이언트와 도메인별 API 함수. axios 기반이며 인증(�
 - 인증 불필요 → `import publicApi from './publicClient'`
 - 새 도메인 API: 해당 도메인 디렉토리에 함수 추가, 없으면 새 디렉토리 생성 후 `index.ts` 작성.
 - 직접 `fetch()` 또는 `axios.create()` 사용 금지 — 항상 이 두 클라이언트 사용.
-- 환경변수: `VITE_API_PROTOCOL`, `VITE_SERVER` — `.env` 파일에서 설정.
+- 환경변수: `VITE_API_MODE`(`local` 기본값 / `remote`), `VITE_API_PROTOCOL`, `VITE_SERVER` — `.env` 파일에서 설정.
 
 ### Common Patterns
 ```typescript

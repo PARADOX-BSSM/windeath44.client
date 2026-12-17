@@ -6,9 +6,16 @@ export interface MemorialApplicationData {
   characterId: number;
   content: string;
   createdAt: string;
-  state: string;
+  state: 'PENDING' | 'APPROVED' | 'REJECTED';
   likes: number;
+  didUserLiked: boolean;
+  rejectedReason?: string;
   memorialApplicationId: number;
+}
+
+export interface MemorialApplicationPage {
+  hasNext: boolean;
+  data: MemorialApplicationData[];
 }
 
 export const applyMemorial = async ({
@@ -18,7 +25,7 @@ export const applyMemorial = async ({
   characterId: number;
   content: string;
 }): Promise<boolean> => {
-  const response = await api.post(
+  await api.post(
     `${apiUrls.memorialApplication}/apply`,
     { characterId, content },
     { headers: { 'Content-Type': 'application/json' } },
@@ -41,7 +48,7 @@ export const fetchMemorialApplications = async ({
   cursorId?: number;
   size?: number;
   memorizingCode?: number;
-} = {}) => {
+} = {}): Promise<{ data: MemorialApplicationPage }> => {
   const params: Record<string, unknown> = { size };
   if (cursorId !== undefined) params.cursorId = cursorId;
   if (memorizingCode !== undefined) params.memorizingCode = memorizingCode;
@@ -55,7 +62,7 @@ export const fetchMemorialApplications = async ({
 export const fetchMyMemorialApplications = async ({
   cursorId,
   size = 10,
-}: { cursorId?: number; size?: number } = {}) => {
+}: { cursorId?: number; size?: number } = {}): Promise<{ data: MemorialApplicationPage }> => {
   const params: Record<string, unknown> = { size };
   if (cursorId !== undefined) params.cursorId = cursorId;
   const response = await api.get(`${apiUrls.memorialApplication}/my`, {
