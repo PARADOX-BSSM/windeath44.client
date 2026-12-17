@@ -101,6 +101,7 @@ function WindowRenderer() {
   const { windows } = useWindowManager();
   const kernel = useKernel();
   const desktops = useVirtualDesktops();
+  const isMobile = useIsMobile();
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -115,7 +116,8 @@ function WindowRenderer() {
         const proc = kernel.processManager.get(win.pid);
         const isLoading = proc?.status === 'loading' && proc?.kind !== 'service';
         // 다른 데스크탑의 창도 마운트해 두어 쓰던 내용이 사라지지 않게 한다.
-        const shown = desktopOf(win.id, desktops) === desktops.current;
+        // 휴대폰 화면에는 가상 데스크탑이 없으므로 모든 창을 보인다.
+        const shown = isMobile || desktopOf(win.id, desktops) === desktops.current;
         return (
           <div key={win.id} className={MOBILE_DIALOGS[win.packageId ?? ''] ?? 'window-page'} style={{ display: shown ? 'contents' : 'none' }}>
             <Window window={win} loading={isLoading} />
