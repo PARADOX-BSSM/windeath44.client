@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers 배포 설정. 대시보드의 Worker 이름과 name이 같아야 한다.
+  "name": "windeath44-client",
+  "compatibility_date": "2026-12-01",
+  // 빌드한 dist를 그대로 올린다. 없는 주소로 들어오면 index.html을 돌려준다.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

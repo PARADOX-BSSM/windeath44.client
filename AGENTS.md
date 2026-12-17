@@ -13,6 +13,7 @@ windeath44 프로덕션 웹 애플리케이션. `@windeath44/core` OS 레이어 
 | File | Description |
 |------|-------------|
 | `vite.config.ts` | Vite 빌드 설정 — React 플러그인, 경로 alias |
+| `wrangler.jsonc` | Cloudflare Workers 배포 설정 — `dist`를 정적 자산으로 올림. `name`은 대시보드의 Worker 이름과 같아야 한다 |
 | `index.html` | 클라이언트 진입 HTML |
 | `server.ts` | SSR 서버 (tsx로 실행) |
 | `tsconfig.json` | TypeScript 설정 (strict mode) |
