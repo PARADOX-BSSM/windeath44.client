@@ -1,26 +1,25 @@
 import { useEffect } from 'react';
 import { PduiRenderer } from '@windeath44/core/pdui';
 import { useMarkReady } from '@windeath44/core/react';
-import { registerSettingsWidgets } from './Widgets';
+import './Widgets';
 import { useSettingsScript } from './Script';
 import { settingsViewConfig } from './Views';
-
-registerSettingsWidgets();
 
 const doc = settingsViewConfig.views[0].pduiDocument!;
 
 export const appManifest = {
   id: 'app.settings',
-  name: 'settings',
+  name: 'Settings',
   displayName: '설정',
   version: '1.0.0',
   kind: 'app' as const,
+  singleton: true,
   icon: '/assets/apps/settings.svg',
   priority: 'normal' as const,
   autoStart: false,
   showOnDesktop: true,
   showInMenu: true,
-  windowSize: { width: 400, height: 500 },
+  windowSize: { width: 420, height: 540 },
   windowPosition: { x: 100, y: 100 },
   get component() { return Settings; },
 };

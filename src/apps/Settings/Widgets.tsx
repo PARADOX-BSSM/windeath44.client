@@ -1,221 +1,123 @@
-import React, { useState, useEffect, CSSProperties } from 'react';
-import { usePduiData } from '@windeath44/core/pdui';
+import type React from 'react';
+import { defaultRegistry, usePduiData } from '@windeath44/core/pdui';
+import { useIsMobile } from '../../services/device/mobile';
+import { SEORI_SCALE } from '../../services/settings/settings';
 import { tokens } from '../../widgets/tokens';
+import { Button } from '../../widgets/Button';
+import type { SettingsModel } from './Script';
 
-// SectionTitle 위젯
-export const SectionTitle = ({ text }: { text: string }) => {
-  const t = tokens;
-  const style: CSSProperties = {
-    fontFamily: t.font.family,
-    fontSize: t.font.size.lg,
-    lineHeight: '15px',
-    color: t.color.black,
-    margin: 0,
-    whiteSpace: 'pre',
-  };
-  
-  return <p style={style}>{text}</p>;
-};
+const t = tokens;
+const useModel = () => usePduiData().settingsModel as SettingsModel;
 
-// RadioGroup 위젯
-interface RadioOption {
-  value: string;
-  label: string;
-}
+const labelStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, fontSize: 16, cursor: 'pointer' };
+const hintStyle: React.CSSProperties = { fontSize: 13, lineHeight: 1.5, color: '#6b4468', wordBreak: 'keep-all' };
+/** 그림으로 대신 보여주되, 키보드와 화면 읽기 도구로 조작할 수 있게 남겨둔다. */
+const hiddenInput: React.CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', margin: 0 };
 
-interface RadioGroupProps {
-  name: string;
-  options: RadioOption[];
-  value: string;
-  onChange?: (value: string) => void;
-}
-
-export const RadioGroup = ({ name, options, value, onChange }: RadioGroupProps) => {
-  const t = tokens;
-  
+function Section({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      {options.map((option) => (
-        <div key={option.value} style={{ display: 'flex', flexDirection: 'column', gap: '7.5px', width: '250px' }}>
-          <div
-            onClick={() => onChange?.(option.value)}
-            style={{
-              display: 'flex',
-              gap: '12px',
-              alignItems: 'center',
-              cursor: 'pointer',
-            }}
-          >
-            <div style={{ width: '18px', height: '18px', position: 'relative', flexShrink: 0 }}>
-              <img
-                src={value === option.value ? '/assets/radio/selected.svg' : '/assets/radio/unselected.svg'}
-                alt={`${option.label} radio`}
-                draggable={false}
-                style={{ display: 'block', width: '100%', height: '100%', maxWidth: 'none', userSelect: 'none' }}
-              />
-            </div>
-            <p style={{
-              fontFamily: t.font.family,
-              fontSize: t.font.size.lg,
-              lineHeight: '15px',
-              color: t.color.black,
-              margin: 0,
-              whiteSpace: 'pre',
-            }}>{option.label}</p>
-            <input
-              type="radio"
-              name={name}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => onChange?.(option.value)}
-              style={{ position: 'absolute', opacity: 0, width: 0, height: 0 }}
-            />
-          </div>
-        </div>
-      ))}
+    <section style={{ display: 'flex', flexDirection: 'column', gap: 10, fontFamily: t.font.family, color: t.color.black }}>
+      <h2 style={{ fontSize: 16, fontWeight: 700 }}>{title}</h2>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10, padding: '0 8px' }}>{children}</div>
+    </section>
+  );
+}
+
+function Check({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
+  return (
+    <label style={labelStyle}>
+      <span className="choice" style={{ position: 'relative', width: 20, height: 20, background: '#fff', boxShadow: t.shadow.inset, display: 'grid', placeItems: 'center' }}>
+        {checked && <img src="/assets/checkbox/check.svg" alt="" style={{ width: 12, height: 12 }} />}
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} style={hiddenInput} />
+      </span>
+      {label}
+    </label>
+  );
+}
+
+function ScreenRatioSetting() {
+  const { settings, update } = useModel();
+  return (
+    <div role="radiogroup" aria-label="화면 비율" style={{ display: 'flex', gap: 24 }}>
+      {(['4:3', '16:9'] as const).map((ratio) => {
+        const selected = settings.screenRatio === ratio;
+        return (
+          <label key={ratio} style={labelStyle}>
+            <span className="choice" style={{ position: 'relative', width: 18, height: 18 }}>
+              <img src={`/assets/radio/${selected ? 'selected' : 'unselected'}.svg`} alt="" style={{ display: 'block', width: '100%' }} />
+              <input type="radio" name="screenRatio" checked={selected} onChange={() => update({ screenRatio: ratio })} style={hiddenInput} />
+            </span>
+            {ratio}
+          </label>
+        );
+      })}
     </div>
   );
-};
-
-// NumberInput 위젯
-interface NumberInputProps {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  displayMultiplier?: number;
-  onChange?: (value: number) => void;
 }
 
-export const NumberInput = ({ label, value, min, max, step, displayMultiplier = 1, onChange }: NumberInputProps) => {
-  const [localValue, setLocalValue] = useState((value * displayMultiplier).toFixed(1));
-  const t = tokens;
-
-  // 외부 값이 변경되면 로컬 값 업데이트
-  useEffect(() => {
-    setLocalValue((value * displayMultiplier).toFixed(1));
-  }, [value, displayMultiplier]);
-
-  const handleBlur = () => {
-    const numValue = parseFloat(localValue) / displayMultiplier;
-    if (isNaN(numValue)) {
-      // 유효하지 않은 값이면 원래 값으로 복원
-      setLocalValue((value * displayMultiplier).toFixed(1));
-      return;
-    }
-    const clampedValue = Math.max(min, Math.min(max, numValue));
-    onChange?.(clampedValue);
-    setLocalValue((clampedValue * displayMultiplier).toFixed(1));
-  };
-
-  const inputStyle: CSSProperties = {
-    width: '80px',
-    height: t.size.inputHeight,
-    padding: `${t.spacing.inputPaddingY} ${t.spacing.inputPaddingX}`,
-    fontFamily: t.font.family,
-    fontSize: t.font.size.sm,
-    lineHeight: t.font.lineHeight.sm,
-    color: t.color.black,
-    background: t.color.white,
-    border: 'none',
-    boxShadow: t.shadow.inset,
-    outline: 'none',
-    boxSizing: 'border-box',
-  };
-
+function SeoriSetting() {
+  const { settings, update } = useModel();
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '7.5px', width: '250px' }}>
-      <p style={{
-        fontFamily: t.font.family,
-        fontSize: t.font.size.lg,
-        lineHeight: '15px',
-        color: t.color.black,
-        margin: 0,
-        whiteSpace: 'pre',
-      }}>{label}</p>
-      <div onBlur={handleBlur}>
+    <>
+      <Check label="바탕화면에 설이 표시" checked={settings.showSeori} onChange={(showSeori) => update({ showSeori })} />
+      <label style={{ ...labelStyle, opacity: settings.showSeori ? 1 : 0.5 }}>
+        크기
         <input
-          type="text"
-          value={localValue}
-          onChange={(e) => setLocalValue(e.target.value)}
-          style={inputStyle}
+          type="range" {...SEORI_SCALE} value={settings.seoriScale} disabled={!settings.showSeori}
+          onChange={(e) => update({ seoriScale: Number(e.target.value) })}
+          style={{ width: 160, accentColor: t.color.titleBar }}
         />
-      </div>
-    </div>
+        {Math.round(settings.seoriScale * 100)}%
+      </label>
+    </>
   );
-};
-
-// 커스텀 Checkbox 위젯 (기본 Checkbox와 스타일이 다름)
-interface CustomCheckboxProps {
-  label: string;
-  checked: boolean;
-  onChange?: (checked: boolean) => void;
 }
 
-export const CustomCheckbox = ({ label, checked, onChange }: CustomCheckboxProps) => {
-  const t = tokens;
-  
+function NoticeSetting() {
+  const { settings, update } = useModel();
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '7.5px', width: '250px' }}>
-      <div
-        onClick={() => onChange?.(!checked)}
-        style={{
-          display: 'flex',
-          gap: '12px',
-          alignItems: 'center',
-          cursor: 'pointer',
-        }}
-      >
-        <div style={{
-          width: '19.5px',
-          height: '19.5px',
-          background: t.color.white,
-          position: 'relative',
-          flexShrink: 0,
-          boxShadow: t.shadow.inset,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
-          {checked && (
-            <img
-              src="/assets/checkbox/check.svg"
-              alt="check"
-              draggable={false}
-              style={{ width: '12px', height: '12px', display: 'block', userSelect: 'none' }}
-            />
-          )}
-        </div>
-        <p style={{
-          fontFamily: t.font.family,
-          fontSize: t.font.size.lg,
-          lineHeight: '15px',
-          color: t.color.black,
-          margin: 0,
-          whiteSpace: 'pre',
-        }}>{label}</p>
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={() => onChange?.(!checked)}
-          style={{ position: 'absolute', opacity: 0, width: 0, height: 0 }}
-        />
-      </div>
-    </div>
+    <Check label="부팅 시 공지사항 표시" checked={settings.showBootNotification} onChange={(showBootNotification) => update({ showBootNotification })} />
   );
+}
+
+function AccountSetting() {
+  const { isLoggedIn, busy, leave } = useModel();
+  return isLoggedIn
+    ? <Button label="회원 탈퇴" onClick={leave} disabled={busy} />
+    : <p style={hintStyle}>로그인하면 계정을 관리할 수 있습니다.</p>;
+}
+
+function LocalDataSetting() {
+  const { resetLocalData } = useModel();
+  return (
+    <>
+      <p style={hintStyle}>계정과 추모관 데이터는 이 브라우저에만 저장됩니다.</p>
+      <Button label="데이터 초기화" onClick={resetLocalData} />
+    </>
+  );
+}
+
+/** 실제 서버에 연결했을 때는 로컬 데이터 항목을 숨긴다. */
+function LocalOnly({ children }: { children?: React.ReactNode }) {
+  return useModel().isLocalMode ? <>{children}</> : null;
+}
+
+/** 바탕화면이 없는 모바일에서는 효과가 없는 항목을 숨긴다. */
+function DesktopOnly({ children }: { children?: React.ReactNode }) {
+  return useIsMobile() ? null : <>{children}</>;
+}
+
+const widgets = {
+  SettingsSection: Section,
+  SettingsScreenRatio: ScreenRatioSetting,
+  SettingsSeori: SeoriSetting,
+  SettingsNotice: NoticeSetting,
+  SettingsAccount: AccountSetting,
+  SettingsLocalData: LocalDataSetting,
+  SettingsLocalOnly: LocalOnly,
+  SettingsDesktopOnly: DesktopOnly,
 };
 
-// 위젯 등록 함수
-import { defaultRegistry } from '@windeath44/core/pdui';
-
-export const registerSettingsWidgets = () => {
-  // 이미 등록되었는지 확인
-  if ((defaultRegistry as any)._settingsRegistered) return;
-  (defaultRegistry as any)._settingsRegistered = true;
-  
-  defaultRegistry.register('SectionTitle', SectionTitle as unknown as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('RadioGroup', RadioGroup as unknown as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('NumberInput', NumberInput as unknown as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('Checkbox', CustomCheckbox as unknown as React.ComponentType<Record<string, unknown>>);
-};
+Object.entries(widgets).forEach(([name, widget]) => {
+  defaultRegistry.register(name, widget as unknown as React.ComponentType<Record<string, unknown>>);
+});

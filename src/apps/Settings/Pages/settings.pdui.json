@@ -7,180 +7,90 @@
     "type": "Container",
     "props": {
       "layout": "vertical",
-      "gap": 5,
+      "gap": 0,
       "padding": 12,
-      "background": "var(--light-primary-color, #ffd3fb)",
-      "width": "100%",
-      "height": "100%",
-      "boxSizing": "border-box"
+      "style": {
+        "height": "100%",
+        "background": "#ffd3fb",
+        "boxSizing": "border-box"
+      }
     },
     "children": [
       {
         "type": "Container",
         "props": {
           "layout": "vertical",
-          "gap": 24,
-          "padding": "24px 32px",
-          "background": "var(--light-primary-color, #ffd3fb)",
-          "boxSizing": "border-box",
-          "width": "100%",
-          "height": "100%",
-          "position": "relative",
-          "boxShadow": "inset -1px -1px 0px 0px var(--Black, #2e2e2e), inset 1px 1px 0px 0px #ffffff, inset -2px -2px 0px 0px var(--dark-primary-color, #dcafdd), inset 2px 2px 0px 0px var(--secondary-color, #ffbbf5)"
+          "gap": 22,
+          "padding": "20px 24px",
+          "style": {
+            "flex": 1,
+            "minHeight": 0,
+            "overflowY": "auto",
+            "boxSizing": "border-box",
+            "boxShadow": "inset -1px -1px 0 0 #2e2e2e, inset 1px 1px 0 0 #fff, inset -2px -2px 0 0 #dcafdd, inset 2px 2px 0 0 #ffbbf5"
+          }
         },
         "children": [
           {
-            "type": "Container",
-            "props": {
-              "layout": "vertical",
-              "gap": 12,
-              "width": "100%"
-            },
+            "type": "SettingsDesktopOnly",
             "children": [
               {
-                "type": "SectionTitle",
+                "type": "SettingsSection",
                 "props": {
-                  "text": "화면 비율"
-                }
-              },
-              {
-                "type": "Container",
-                "props": {
-                  "layout": "vertical",
-                  "gap": 12,
-                  "padding": "0 8px",
-                  "boxSizing": "border-box"
+                  "title": "화면 비율"
                 },
                 "children": [
                   {
-                    "type": "RadioGroup",
-                    "props": {
-                      "name": "screenRatio",
-                      "options": [
-                        { "value": "4:3", "label": "4:3" },
-                        { "value": "16:9", "label": "16:9" }
-                      ]
-                    },
-                    "events": {
-                      "onChange": "handlers.onScreenRatioChange"
-                    }
+                    "type": "SettingsScreenRatio"
+                  }
+                ]
+              },
+              {
+                "type": "SettingsSection",
+                "props": {
+                  "title": "설이"
+                },
+                "children": [
+                  {
+                    "type": "SettingsSeori"
+                  }
+                ]
+              },
+              {
+                "type": "SettingsSection",
+                "props": {
+                  "title": "알림"
+                },
+                "children": [
+                  {
+                    "type": "SettingsNotice"
                   }
                 ]
               }
             ]
           },
           {
-            "type": "Container",
+            "type": "SettingsSection",
             "props": {
-              "layout": "vertical",
-              "gap": 12,
-              "width": "100%"
+              "title": "계정"
             },
             "children": [
               {
-                "type": "SectionTitle",
-                "props": {
-                  "text": "캐릭터"
-                }
-              },
-              {
-                "type": "Container",
-                "props": {
-                  "layout": "vertical",
-                  "gap": 12,
-                  "padding": "0 8px",
-                  "boxSizing": "border-box"
-                },
-                "children": [
-                  {
-                    "type": "NumberInput",
-                    "props": {
-                      "label": "크기 (새로고침 후 적용)",
-                      "min": 0.05,
-                      "max": 0.15,
-                      "step": 0.01,
-                      "displayMultiplier": 10
-                    },
-                    "events": {
-                      "onChange": "handlers.onSeoriScaleChange"
-                    }
-                  }
-                ]
+                "type": "SettingsAccount"
               }
             ]
           },
           {
-            "type": "Container",
-            "props": {
-              "layout": "vertical",
-              "gap": 12,
-              "width": "100%"
-            },
+            "type": "SettingsLocalOnly",
             "children": [
               {
-                "type": "SectionTitle",
+                "type": "SettingsSection",
                 "props": {
-                  "text": "알림"
-                }
-              },
-              {
-                "type": "Container",
-                "props": {
-                  "layout": "vertical",
-                  "gap": 12,
-                  "padding": "0 8px",
-                  "boxSizing": "border-box"
+                  "title": "로컬 데이터"
                 },
                 "children": [
                   {
-                    "type": "Checkbox",
-                    "props": {
-                      "label": "부팅 시 알림 표시",
-                      "checked": "data.settings.showBootNotification"
-                    },
-                    "events": {
-                      "onChange": "handlers.onBootNotificationToggle"
-                    }
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "Container",
-            "props": {
-              "layout": "vertical",
-              "gap": 12,
-              "width": "100%"
-            },
-            "children": [
-              {
-                "type": "SectionTitle",
-                "props": {
-                  "text": "계정"
-                }
-              },
-              {
-                "type": "Container",
-                "props": {
-                  "layout": "vertical",
-                  "gap": 12,
-                  "padding": "0 8px",
-                  "boxSizing": "border-box"
-                },
-                "children": [
-                  {
-                    "type": "Button",
-                    "props": {
-                      "label": "탈퇴",
-                      "variant": "danger",
-                      "width": "100px",
-                      "height": "36px",
-                      "fontSize": "16px"
-                    },
-                    "events": {
-                      "onClick": "handlers.onDeleteAccount"
-                    }
+                    "type": "SettingsLocalData"
                   }
                 ]
               }
