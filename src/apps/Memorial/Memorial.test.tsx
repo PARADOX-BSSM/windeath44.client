@@ -2,6 +2,8 @@ import { render } from '@testing-library/react';
 import { diffLines, parseConflict } from './diff';
 import { parseLaunchArgs } from './Views';
 import { parseContent, toYoutubeEmbed } from './Widgets/parseContent';
+import { CharacterProfile } from './Widgets/Common';
+import type { CharacterData } from '../../services/api/anime';
 import { compareContents } from '../../services/mock/merge';
 
 const show = (content: string) => render(<div>{parseContent(content).nodes}</div>).container;
@@ -74,5 +76,22 @@ describe('실행 인자', () => {
     expect(parseLaunchArgs({ view: '없는 화면', memorialId: 1 })).toEqual({ view: 'menu' });
     expect(parseLaunchArgs({ view: 'viewer', memorialId: 3 })).toMatchObject({ view: 'viewer', memorialId: 3 });
     expect(parseLaunchArgs({ view: 'viewer', memorialId: '3' }).memorialId).toBeUndefined();
+  });
+});
+
+describe('인물 정보', () => {
+  const character: CharacterData = {
+    characterId: 1, animeId: 100, name: '인물', deathReason: '병사(病死)', imageUrl: '', bowCount: 0,
+    age: 20, saying: '안녕', state: 'MEMORIALIZING', deathOfDay: '2020-01-01',
+  };
+  const ageOf = (age: number | null) => {
+    const view = render(<CharacterProfile character={{ ...character, age }} />).container;
+    const row = [...view.querySelectorAll('.memorial-info > div')].find((div) => div.querySelector('dt')?.textContent === '나이');
+    return row?.querySelector('dd')?.textContent;
+  };
+
+  it('나이를 향년으로 보여주고, 알려지지 않았으면 미상이라고 쓴다', () => {
+    expect(ageOf(20)).toBe('향년 20세');
+    expect(ageOf(null)).toBe('미상');
   });
 });

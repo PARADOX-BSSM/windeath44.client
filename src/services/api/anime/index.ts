@@ -8,7 +8,8 @@ export interface CharacterData {
   causeOfDeathDetails?: string;
   imageUrl: string;
   bowCount: number;
-  age: number;
+  /** 작중에서 밝혀지지 않았으면 null */
+  age: number | null;
   saying: string;
   state: string;
   deathOfDay: string;

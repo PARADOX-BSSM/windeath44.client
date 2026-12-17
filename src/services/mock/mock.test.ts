@@ -202,7 +202,7 @@ describe('수정 요청', () => {
     await memorials.memorialBow(memorialId);
     await memorials.mergeMemorialPullRequest(clean);
     const memorial = await memorials.fetchMemorial(memorialId);
-    expect(memorial?.content).toContain('그 후의 방송부');
+    expect(memorial?.content).toContain('물 주는 일은 거르지 않았다');
     expect(memorial?.mergerId).toBe('tester01');
     expect(readDb().pullRequests.filter((p) => p.memorialId === memorialId && p.state === 'STORED')).toHaveLength(1);
     await expectFailure(memorials.mergeMemorialPullRequest(clean), 409, 'Memorial Pull Request Already Approved');

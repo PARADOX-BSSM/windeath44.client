@@ -48,7 +48,8 @@ export interface CharacterRecord {
   characterId: number;
   animeId: number;
   name: string;
-  age: number;
+  /** 작중에서 밝혀지지 않았으면 null */
+  age: number | null;
   deathReason: string;
   causeOfDeathDetails: string;
   imageUrl: string;

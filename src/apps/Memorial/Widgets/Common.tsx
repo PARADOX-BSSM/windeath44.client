@@ -79,7 +79,7 @@ export function CharacterProfile({ character, anime, action, children }: {
       <div className="memorial-profile-side">
         <Portrait src={character.imageUrl} name={character.name} />
         <InfoTable rows={[
-          ['나이', `향년 ${character.age}세`],
+          ['나이', character.age === null ? '미상' : `향년 ${character.age}세`],
           ['사망 날짜', character.deathOfDay],
           ['사인(死因)', character.deathReason],
           ['상세 사인', character.causeOfDeathDetails || '-'],

@@ -1,6 +1,8 @@
 /**
  * 로컬 모드의 견본 데이터.
- * 작품·인물·사용자는 모두 지어낸 것이다. 실제 작품은 신청할 때 고를 수 있도록 제목과 장르만 담는다.
+ * 사용자는 지어낸 것이고, 추모관은 실제 애니메이션 캐릭터다. 나이·사인·사망일은 조사로 확인한 값만 쓰고
+ * (사망일은 그 죽음이 처음 공개된 날), 본문·추모글·마지막 한마디는 원작 대사를 옮기지 않고 새로 썼다.
+ * 초상화(`public/assets/characters/`)도 직접 그린 픽셀 그림이다.
  */
 export const SAMPLE_USERS = [
   { userId: 'starlit_mj', name: '별빛무지' },
@@ -10,14 +12,6 @@ export const SAMPLE_USERS = [
   { userId: 'rewatcher', name: '정주행중' },
   { userId: 'haneul_s', name: '하늘소' },
   { userId: 'lastpage', name: '마지막장' },
-] as const;
-
-export const SAMPLE_ANIMES = [
-  { animeId: 1, name: '별이 지는 정거장', genres: ['SF', '드라마'] },
-  { animeId: 2, name: '유리성의 기사단', genres: ['판타지', '액션'] },
-  { animeId: 3, name: '여름 끝의 방송부', genres: ['학원', '일상'] },
-  { animeId: 4, name: '심해 관측소 44', genres: ['미스터리', '스릴러'] },
-  { animeId: 5, name: '마법소녀 사직서', genres: ['판타지', '코미디'] },
 ] as const;
 
 export const REAL_ANIMES = [
@@ -41,11 +35,14 @@ export const REAL_ANIMES = [
   { name: '장송의 프리렌', genres: ['판타지', '드라마'] },
 ] as const;
 
+export type RealAnimeName = (typeof REAL_ANIMES)[number]['name'];
+
 export interface SampleCharacter {
   key: string;
-  animeId: number;
+  anime: RealAnimeName;
   name: string;
-  age: number;
+  /** 작중에서 밝혀지지 않았으면 null */
+  age: number | null;
   deathReason: string;
   causeOfDeathDetails: string;
   deathOfDay: string;
@@ -66,146 +63,216 @@ export interface SampleMemorial extends SampleCharacter {
   requests?: ReadonlyArray<{ userId: string; content: string; daysAgo: number }>;
 }
 
-const YUNSEUL = `<목차>마지막 운행</목차>
-44번 정거장의 역무원. 별이 떨어지기 시작한 밤, 마지막 열차의 문이 닫히지 않자 <강조>승강장에 남아 수동 레버를 붙잡은</강조> 사람이다.
-열차가 출발한 뒤에도 안내 방송은 끊기지 않았고, 마지막 승객이 터널을 빠져나갈 때까지 이어졌다.
+const RENGOKU = `<목차>무한열차</목차>
+귀살대의 염주(炎柱). 무한열차에서 승객 이백 명을 한 명도 잃지 않고 지켜 낸 직후, 상현 3 아카자와 맞섰다.
+<강조>해가 뜰 때까지</강조> 물러서지 않았고, 아카자는 끝내 햇빛을 피해 달아났다.
 <다음 />
-<목차>남겨진 것</목차>
-후배 역무원이 발견한 근무 일지에는 매일 같은 문장이 적혀 있었다.
-오늘도 무사히 전원 탑승.`;
+<목차>남긴 것</목차>
+그의 칼날밑은 동생 센쥬로의 손을 거쳐 탄지로의 새 칼에 달린다.`;
 
-const NARAE = `<목차>방송실의 마지막 사연</목차>
-방송부 부장. 병을 숨긴 채 여름 축제 특집을 준비했고, <강조>녹음해 둔 마지막 방송</강조>이 개학 날 교실에 울려 퍼졌다.
+const NANAMI = `<목차>시부야</목차>
+회사원 출신의 1급 주술사. 시부야 사변에서 크게 다친 몸으로 싸움을 이어 가다 <강조>마히토의 손에</강조> 숨을 거뒀다.
 <다음 />
-<목차>좋아하던 것</목차>
-미지근한 보리차, 낡은 LP, 그리고 점심시간 종이 치기 직전의 조용한 복도.`;
+<목차>쉬고 싶던 곳</목차>
+일을 그만두면 말레이시아 쿠안탄의 바닷가에서 읽고 싶던 책을 쌓아 두고 살 생각이었다.`;
 
-const HAON = `<목차>관측 일지 마지막 장</목차>
-심해 관측소의 음향 분석가. 정체불명의 신호를 가장 먼저 알아들었고, 동료들에게 <강조>올라가라는 말</강조>만 남긴 채 격벽을 닫았다.`;
+const HUGHES = `<목차>전화 부스</목차>
+중앙 군법회의소의 중령. 군 상층부의 음모를 알아채고 알리려다 <강조>공중전화 부스에서</강조> 총에 맞았다. 범인은 아내 그레이시아의 모습을 하고 있었다.
+<다음 />
+<목차>가족</목차>
+틈만 나면 딸 엘리시아의 사진을 꺼내 보이던 사람. 장례식에서 엘리시아가 던진 질문에 아무도 대답하지 못했다.`;
+
+const KAJI = `<목차>수박밭</목차>
+NERV 특수감찰부 소속의 삼중 스파이. 붙잡혀 있던 후유츠키를 빼낸 뒤 <강조>한 발의 총소리</강조>와 함께 사라졌다. 쏜 사람은 끝내 밝혀지지 않았다.
+<다음 />
+<목차>남긴 것</목차>
+미사토의 자동응답기에 남긴 마지막 메시지, 그리고 신지에게 보여 준 수박밭.`;
 
 export const SAMPLE_MEMORIALS: SampleMemorial[] = [
   {
-    key: 'yunseul', animeId: 1, name: '서윤슬', age: 27,
-    deathReason: '타살(他殺)', causeOfDeathDetails: '정거장 붕괴', deathOfDay: '2044-08-31',
-    saying: '이번 열차가 마지막입니다. 그러니까 꼭, 타세요.',
-    creator: 'starlit_mj', daysAgo: 3, content: YUNSEUL,
-    bows: [['starlit_mj', 44], ['rewatcher', 31], ['nightowl44', 12], ['tofu_soup', 9], ['haneul_s', 2]],
+    key: 'himmel', anime: '장송의 프리렌', name: '힘멜', age: null,
+    deathReason: '자연사(自然死)', causeOfDeathDetails: '노환', deathOfDay: '2020-04-28',
+    saying: '언젠가 네가 혼자 걷게 되면, 이 길에 우리가 있었다는 걸 떠올려 줘.',
+    creator: 'starlit_mj', daysAgo: 2,
+    content: `<목차>마지막 유성우</목차>
+마왕을 쓰러뜨린 용사 일행의 리더. 50년 만에 다시 모인 동료들과 <강조>반세기에 한 번 내리는 유성우</강조>를 함께 본 뒤, 얼마 지나지 않아 세상을 떠났다.
+<다음 />
+<목차>남은 사람</목차>
+장례식에서 프리렌은 그를 더 알려고 하지 않았던 것을 처음으로 후회한다. 이야기는 거기서 시작된다.
+그가 지나간 마을마다 그의 동상이 서 있다.`,
+    bows: [['starlit_mj', 44], ['rewatcher', 31], ['haneul_s', 18], ['tofu_soup', 9], ['nightowl44', 2]],
     comments: [
       {
         userId: 'rewatcher', daysAgo: 2, likedBy: ['starlit_mj', 'tofu_soup', 'nightowl44'],
-        content: '11화 안내 방송에서 목소리가 한 번 떨리는 거, 세 번째 볼 때 알았어요.',
-        replies: [{ userId: 'starlit_mj', daysAgo: 2, content: '저는 그 장면 이후로 지하철 안내 방송을 그냥 못 넘겨요…' }],
+        content: '1화에 장례식이 나오는데 회차가 쌓일수록 더 슬퍼지는 이상한 작품이에요.',
+        replies: [{ userId: 'starlit_mj', daysAgo: 1, content: '동상 나올 때마다 멈춰서 한 번씩 보게 돼요…' }],
       },
-      { userId: 'tofu_soup', daysAgo: 1, likedBy: ['rewatcher'], content: '오늘도 무사히 전원 탑승했습니다. 편히 쉬세요.' },
+      { userId: 'haneul_s', daysAgo: 1, likedBy: ['rewatcher'], content: '용사님, 오늘 밤에도 별이 잘 보여요.' },
     ],
   },
   {
-    key: 'narae', animeId: 3, name: '문나래', age: 18,
-    deathReason: '병사(病死)', causeOfDeathDetails: '지병', deathOfDay: '2019-09-02',
-    saying: '사연은 여기까지. 다음 곡은… 여러분이 골라 주세요.',
-    creator: 'pinkribbon', daysAgo: 6, content: NARAE,
-    bows: [['pinkribbon', 8], ['lastpage', 5]],
+    key: 'rengoku', anime: '귀멸의 칼날', name: '렌고쿠 쿄쥬로', age: 20,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '상현 3 아카자와의 전투', deathOfDay: '2017-06-19',
+    saying: '어깨를 펴고 살아라. 남은 길은 너희가 이어 가면 된다.',
+    creator: 'tofu_soup', daysAgo: 4, content: RENGOKU,
+    bows: [['tofu_soup', 38], ['pinkribbon', 27], ['lastpage', 21], ['starlit_mj', 6]],
     comments: [
-      { userId: 'lastpage', daysAgo: 5, likedBy: ['pinkribbon'], content: '엔딩곡이 부장이 고른 노래였다는 걸 크레디트 보고서야 알았습니다.' },
+      { userId: 'pinkribbon', daysAgo: 3, likedBy: ['tofu_soup', 'lastpage'], content: '극장에서 불 켜질 때까지 아무도 안 일어났던 거 기억나요.' },
     ],
     requests: [
       {
-        userId: 'rewatcher', daysAgo: 2,
-        content: `${NARAE}\n<다음 />\n<목차>그 후의 방송부</목차>\n후배들은 매년 개학 날 점심에 부장이 남긴 녹음을 한 번씩 튼다.`,
-      },
-      {
-        userId: 'haneul_s', daysAgo: 1,
-        content: NARAE.replace('미지근한 보리차, 낡은 LP', '얼음 없는 보리차, 아버지의 LP'),
+        userId: 'lastpage', daysAgo: 1,
+        content: `${RENGOKU}\n<다음 />\n<목차>도시락</목차>\n열차에 타자마자 도시락을 연달아 비우며 한 개마다 맛있다고 외치던 사람이다.`,
       },
     ],
   },
   {
-    key: 'leon', animeId: 2, name: '레온 하르트만', age: 34,
-    deathReason: '타살(他殺)', causeOfDeathDetails: '성문 방어 중 전사', deathOfDay: '1204-11-20',
-    saying: '방패는 부서져도 된다. 뒤에 있는 것만 무사하면.',
-    creator: 'tofu_soup', daysAgo: 9,
-    content: `<목차>성문의 사흘</목차>
-유리성 기사단의 부단장. 원군이 도착하기까지 <강조>사흘 밤낮으로 성문을 지켰다.</강조>
-성문은 끝내 열리지 않았고, 그의 방패는 지금도 성벽에 걸려 있다.
+    key: 'ace', anime: '원피스', name: '포트거스 D. 에이스', age: 20,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '마린포드 전쟁에서 아카이누의 공격', deathOfDay: '2010-02-15',
+    saying: '이만큼 아껴 준 사람들이 있었으니, 그걸로 됐다.',
+    creator: 'nightowl44', daysAgo: 6,
+    content: `<목차>마린포드</목차>
+흰수염 해적단 2번대 대장. 처형대에서 풀려난 직후, 아카이누의 주먹으로부터 <강조>동생 루피를 감싸다</강조> 쓰러졌다.
 <다음 />
-<목차>평소의 모습</목차>
-엄격한 훈련으로 악명 높았지만, 신입 기사들의 이름과 고향을 모두 외우고 있었다.`,
-    bows: [['tofu_soup', 27], ['rewatcher', 21], ['haneul_s', 17], ['pinkribbon', 6]],
+<목차>형제</목차>
+어린 시절 루피, 사보와 나눈 술잔의 약속은 그 뒤로도 루피가 다시 일어서는 이유가 된다.`,
+    bows: [['nightowl44', 29], ['rewatcher', 22], ['tofu_soup', 14]],
     comments: [
-      { userId: 'haneul_s', daysAgo: 8, likedBy: ['tofu_soup', 'rewatcher'], content: '부단장님, 성문은 아직 닫혀 있습니다.' },
+      { userId: 'rewatcher', daysAgo: 5, likedBy: ['nightowl44'], content: '정주행할 때마다 마린포드 편 앞에서 한 번씩 쉬었다 갑니다.' },
     ],
   },
   {
-    key: 'haon', animeId: 4, name: '도하온', age: 29,
-    deathReason: '불명사(不明死)', causeOfDeathDetails: '제7격벽 이후 연락 두절', deathOfDay: '2061-02-14',
-    saying: '저 소리, 우리 이름을 부르고 있어요.',
-    creator: 'nightowl44', daysAgo: 12, content: HAON,
-    bows: [['nightowl44', 15], ['lastpage', 3]],
+    key: 'hughes', anime: '강철의 연금술사', name: '매스 휴즈', age: 29,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '군의 음모를 알아챈 뒤 피격', deathOfDay: '2004-03-27',
+    saying: '딸 사진 한 장만 보고 가. 딱 한 장만.',
+    creator: 'pinkribbon', daysAgo: 8, content: HUGHES,
+    bows: [['pinkribbon', 25], ['haneul_s', 19], ['lastpage', 11]],
     comments: [
-      { userId: 'nightowl44', daysAgo: 11, content: '격벽이 닫히는 장면에서 소리가 전부 사라지는 연출이 아직도 생각납니다.' },
+      { userId: 'haneul_s', daysAgo: 7, likedBy: ['pinkribbon', 'starlit_mj'], content: '사진 자랑 장면이 웃겼던 만큼 나중에 더 아팠어요.' },
     ],
     requests: [
-      { userId: 'lastpage', daysAgo: 4, content: `${HAON}\n<다음 />\n<목차>남은 신호</목차>\n마지막 화 쿠키 영상에는 그가 쓰던 주파수가 다시 잡히는 모습이 나온다.` },
+      { userId: 'starlit_mj', daysAgo: 3, content: HUGHES.replace('중앙 군법회의소의 중령.', '중앙 군법회의소의 중령으로, 죽은 뒤 준장으로 추서되었다.') },
     ],
   },
   {
-    key: 'mimi', animeId: 5, name: '미미 로제', age: 14,
-    deathReason: '돌연사(突然死)', causeOfDeathDetails: '마력 고갈', deathOfDay: '2023-12-24',
-    saying: '사직서는 처리됐죠? 그럼 이건 그냥, 제가 하고 싶어서 하는 거예요.',
-    creator: 'pinkribbon', daysAgo: 15,
-    content: `<목차>퇴사 다음 날</목차>
-3년 차 마법소녀. 크리스마스이브에 정식으로 사직서를 냈지만, 다음 날 도시에 남은 마지막 결계를 <강조>무급으로</강조> 닫았다.
+    key: 'jiraiya', anime: '나루토', name: '지라이야', age: 54,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '페인과의 전투', deathOfDay: '2007-12-25',
+    saying: '이야기의 끝은 제자가 써 주겠지. 나는 여기까지면 충분하다.',
+    creator: 'rewatcher', daysAgo: 11,
+    content: `<목차>비의 마을</목차>
+전설의 삼닌 중 한 명이자 나루토의 스승. 아카츠키의 리더 페인을 조사하러 홀로 비의 마을에 들어갔고, <강조>숨이 다하기 직전까지 정체의 단서를 남긴 채</강조> 물속으로 가라앉았다.
 <다음 />
-<목차>남긴 물건</목차>
-다 쓴 변신 브로치와 쓰지 못한 연차 열흘.`,
-    bows: [['pinkribbon', 19], ['starlit_mj', 13], ['tofu_soup', 13]],
+<목차>작가 지라이야</목차>
+그가 쓴 첫 소설의 주인공 이름은 나루토였다.`,
+    bows: [['rewatcher', 33], ['nightowl44', 20], ['starlit_mj', 12]],
     comments: [
-      { userId: 'starlit_mj', daysAgo: 14, likedBy: ['pinkribbon', 'haneul_s'], content: '코미디인 줄 알고 봤다가 10화에서 무너졌습니다.' },
+      { userId: 'nightowl44', daysAgo: 10, likedBy: ['rewatcher'], content: '책 제목 이야기 나오는 장면에서 늘 무너집니다.' },
     ],
   },
   {
-    key: 'baekya', animeId: 2, name: '백야', age: 412,
-    deathReason: '자연사(自然死)', causeOfDeathDetails: '노환', deathOfDay: '1299-01-06',
-    saying: '겨울이 길었지. 덕분에 봄을 사백 번이나 봤구나.',
-    creator: 'haneul_s', daysAgo: 20,
-    content: `<목차>마지막 겨울</목차>
-유리성을 지켜 온 늙은 용. 전쟁이 아닌 <강조>평범한 노환</강조>으로 눈을 감은, 작품 안에서 거의 유일한 인물이다.
-기사단은 사흘 동안 성의 모든 종을 울렸다.`,
+    key: 'itachi', anime: '나루토', name: '우치하 이타치', age: 21,
+    deathReason: '병사(病死)', causeOfDeathDetails: '사스케와 싸우던 중 지병', deathOfDay: '2008-03-17',
+    saying: '어떤 길을 가든 상관없다. 형은 끝까지 네 편이었다.',
+    creator: 'lastpage', daysAgo: 13,
+    content: `<목차>마지막 손가락</목차>
+일족을 멸하고 아카츠키에 몸담았던 닌자. 동생 사스케와의 마지막 싸움 끝에 <강조>사스케의 이마를 가볍게 두드리고</강조> 쓰러졌다.
+<다음 />
+<목차>밝혀진 진실</목차>
+그가 죽은 뒤에야 일족의 일이 마을의 명령이었고, 모든 선택이 사스케를 지키기 위한 것이었음이 드러난다.`,
+    bows: [['lastpage', 30], ['tofu_soup', 30], ['pinkribbon', 15]],
+    comments: [
+      { userId: 'tofu_soup', daysAgo: 12, likedBy: ['lastpage', 'pinkribbon'], content: '처음 볼 때와 진실을 알고 다시 볼 때가 완전히 다른 사람입니다.' },
+    ],
+  },
+  {
+    key: 'l', anime: '데스노트', name: 'L', age: 25,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '데스노트에 이름이 적혀 심장마비', deathOfDay: '2005-02-21',
+    saying: '사건은 아직 안 끝났습니다. 다음 사람이 이어 줄 거예요.',
+    creator: 'nightowl44', daysAgo: 16,
+    content: `<목차>마지막 의심</목차>
+세계 최고의 탐정. 키라 수사본부에서 야가미 라이토를 끝까지 의심했지만, 사신 렘이 데스노트에 그의 이름을 적으면서 <강조>의자에서 미끄러지듯</강조> 쓰러졌다.
+<다음 />
+<목차>습관</목차>
+의자 위에 쪼그려 앉고, 단것을 달고 살았다. 그의 일은 후계자 니어와 멜로가 잇는다.`,
+    bows: [['nightowl44', 21], ['haneul_s', 16], ['rewatcher', 8]],
+    comments: [
+      { userId: 'haneul_s', daysAgo: 15, content: '케이크 한 조각 놓고 갑니다. 딸기는 빼지 않았어요.' },
+    ],
+  },
+  {
+    key: 'lelouch', anime: '코드 기아스', name: '를르슈 비 브리타니아', age: 18,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '제로 레퀴엠', deathOfDay: '2008-09-28',
+    saying: '세상이 다음으로 나아가려면, 미움은 한 사람에게 모이면 된다.',
+    creator: 'starlit_mj', daysAgo: 19,
+    content: `<목차>제로 레퀴엠</목차>
+신성 브리타니아 제국의 황제. 온 세상의 미움을 스스로에게 모은 뒤, 퍼레이드 한가운데서 <강조>제로의 가면을 쓴 스자쿠의 검</강조>에 찔렸다.
+<다음 />
+<목차>남은 사람</목차>
+그의 죽음으로 전쟁이 멈추고, 동생 나나리는 그제야 오빠의 진심을 알아챈다.`,
+    bows: [['starlit_mj', 26], ['pinkribbon', 17], ['lastpage', 17]],
+    comments: [
+      { userId: 'pinkribbon', daysAgo: 18, likedBy: ['starlit_mj'], content: '마지막 화를 본 날 밤에 잠을 못 잤어요.' },
+    ],
+  },
+  {
+    key: 'erwin', anime: '진격의 거인', name: '엘빈 스미스', age: null,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '짐승 거인의 투석', deathOfDay: '2016-08-09',
+    saying: '우리가 여기서 쓰러져도, 누군가 이 길 끝에 닿는다면 헛되지 않다.',
+    creator: 'haneul_s', daysAgo: 23,
+    content: `<목차>마지막 돌격</목차>
+조사병단 제13대 단장. 월 마리아 탈환 작전에서 짐승 거인의 투석을 뚫기 위해 신병들을 이끌고 <강조>맨 앞에서 말을 달렸다.</강조>
+<다음 />
+<목차>지하실</목차>
+평생 품어 온 꿈은 에렌의 집 지하실에 닿는 것이었다. 그 꿈을 내려놓은 선택이 그의 마지막이 되었다.`,
     bows: [['haneul_s', 24], ['tofu_soup', 18], ['nightowl44', 7]],
     comments: [],
   },
   {
-    key: 'seojin', animeId: 1, name: '한서진', age: 45,
-    deathReason: '병사(病死)', causeOfDeathDetails: '우주 방사선 피폭', deathOfDay: '2043-03-11',
-    saying: '지도는 완성됐다. 길을 잃는 건 이제 너희 자유야.',
-    creator: 'rewatcher', daysAgo: 24,
-    content: `<목차>항로도</목차>
-별이 지는 순서를 처음으로 계산해 낸 항로 기술자. <강조>마지막 항로도의 여백</강조>에는 딸의 생일이 적혀 있었다.`,
+    key: 'kaji', anime: '신세기 에반게리온', name: '카지 료지', age: 30,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '정체를 알 수 없는 인물의 총격', deathOfDay: '1996-02-21',
+    saying: '수박에 물 주는 걸 잊지 마. 그거면 돼.',
+    creator: 'rewatcher', daysAgo: 27, content: KAJI,
     bows: [['rewatcher', 16], ['lastpage', 4]],
     comments: [
-      { userId: 'rewatcher', daysAgo: 22, content: '여백의 날짜가 1화 첫 장면 날짜와 같다는 걸 뒤늦게 알았어요.' },
+      { userId: 'rewatcher', daysAgo: 25, content: '자동응답기 장면은 소리를 줄이고 봐도 들려요.' },
+    ],
+    requests: [
+      {
+        userId: 'lastpage', daysAgo: 2,
+        content: `${KAJI}
+<다음 />
+<목차>취미</목차>
+본부 한구석에서 수박을 키웠다. 세상이 끝나 가는 중에도 물 주는 일은 거르지 않았다.`,
+      },
+      { userId: 'haneul_s', daysAgo: 1, content: KAJI.replace('쏜 사람은 끝내 밝혀지지 않았다.', '누가 쐈는지는 마지막 화까지 나오지 않는다.') },
     ],
   },
   {
-    key: 'iris', animeId: 2, name: '이리스 벨', age: 22,
-    deathReason: '타살(他殺)', causeOfDeathDetails: '암살자의 화살', deathOfDay: '1204-11-17',
-    saying: '봉화는 올렸어요. 그러니까 제 일은 끝.',
-    creator: 'tofu_soup', daysAgo: 31,
-    content: `<목차>봉화대</목차>
-유리성의 전령. 화살을 맞은 뒤에도 탑을 올라 <강조>봉화를 올렸고</강조>, 그 불빛이 원군을 불렀다.`,
+    key: 'nanami', anime: '주술회전', name: '나나미 켄토', age: 28,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '시부야 사변에서 마히토에게', deathOfDay: '2020-09-07',
+    saying: '초과 근무는 여기까지. 남은 일은 믿고 맡기겠습니다.',
+    creator: 'tofu_soup', daysAgo: 31, content: NANAMI,
     bows: [['tofu_soup', 11], ['starlit_mj', 8], ['pinkribbon', 5]],
-    comments: [],
+    comments: [
+      { userId: 'starlit_mj', daysAgo: 30, likedBy: ['tofu_soup', 'haneul_s'], content: '오늘은 정시에 퇴근하세요, 나나미 씨.' },
+    ],
+    requests: [
+      { userId: 'haneul_s', daysAgo: 6, content: NANAMI.replace('읽고 싶던 책을 쌓아 두고', '읽다 만 책을 마저 읽으며') },
+    ],
   },
   {
-    key: 'gyul', animeId: 5, name: '귤이', age: 3,
-    deathReason: '자연사(自然死)', causeOfDeathDetails: '계약 종료', deathOfDay: '2023-12-25',
-    saying: '뀨. (계약서 마지막 장에 적힌 발바닥 도장)',
-    creator: 'starlit_mj', daysAgo: 38,
-    content: `<목차>마스코트의 계약</목차>
-미미의 계약 마스코트. 파트너의 마력이 다하면 함께 사라지는 조건을 <강조>처음부터 알고 있었다.</강조>`,
-    bows: [['starlit_mj', 22], ['pinkribbon', 22]],
+    key: 'ai', anime: '최애의 아이', name: '호시노 아이', age: 20,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '자택에서 스토커의 습격', deathOfDay: '2020-06-25',
+    saying: '거짓말도 끝까지 하면 사랑이 된다고 믿었어.',
+    creator: 'pinkribbon', daysAgo: 38,
+    content: `<목차>돔 공연 날</목차>
+아이돌 그룹 B코마치의 센터. 첫 도쿄 돔 공연 날 아침, 집으로 찾아온 <강조>스토커의 칼에</강조> 찔렸다.
+<다음 />
+<목차>쌍둥이</목차>
+마지막 순간까지 아쿠아와 루비를 걱정했고, 두 아이에게 처음으로 거짓 없는 사랑한다는 말을 남겼다.`,
+    bows: [['pinkribbon', 22], ['starlit_mj', 22]],
     comments: [
-      { userId: 'tofu_soup', daysAgo: 30, likedBy: ['starlit_mj'], content: '귤이 간식 그릇이 마지막까지 채워져 있던 거 보셨나요.' },
+      { userId: 'tofu_soup', daysAgo: 30, likedBy: ['pinkribbon'], content: '1화가 이렇게 끝날 줄은 몰랐습니다.' },
     ],
   },
 ];
@@ -214,27 +281,27 @@ export const SAMPLE_APPLICATIONS: ReadonlyArray<SampleCharacter & {
   userId: string; daysAgo: number; content: string; likedBy: readonly string[]; rejectedReason?: string;
 }> = [
   {
-    key: 'taeo', animeId: 4, name: '강태오', age: 38,
-    deathReason: '돌연사(突然死)', causeOfDeathDetails: '급격한 감압', deathOfDay: '2061-02-13',
-    saying: '산소는 남았어. 시간이 없을 뿐이지.',
+    key: 'caesar', anime: '죠죠의 기묘한 모험', name: '시저 체펠리', age: 20,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '와무와의 결투', deathOfDay: '1988-09-27',
+    saying: '마지막 숨까지 다 담았다. 받아 가라, 죠죠.',
     userId: 'lastpage', daysAgo: 1, likedBy: ['nightowl44', 'rewatcher', 'haneul_s'],
-    content: `<목차>상승 버튼</목차>
-심해 관측소의 잠수정 조종사. 동료 네 명을 태운 구명정을 올려 보내고 <강조>수동 해치를 잠갔다.</강조>`,
+    content: `<목차>마지막 비눗방울</목차>
+파문 전사. 와무와의 결투에서 치명상을 입고도 <강조>해독제가 든 고리와 마지막 파문</강조>을 비눗방울에 담아 죠셉에게 남겼다.`,
   },
   {
-    key: 'sohee', animeId: 3, name: '윤소희', age: 63,
-    deathReason: '자연사(自然死)', causeOfDeathDetails: '노환', deathOfDay: '2021-04-05',
-    saying: '방송실 열쇠는 늘 화분 밑에 둔다.',
-    userId: 'pinkribbon', daysAgo: 4, likedBy: ['starlit_mj'],
-    content: `<목차>방송실의 어른</목차>
-방송부를 삼십 년 동안 지켜 준 고문 선생님. 폐부 서류에 <강조>끝까지 도장을 찍지 않았다.</강조>`,
+    key: 'aki', anime: '체인소 맨', name: '하야카와 아키', age: null,
+    deathReason: '타살(他殺)', causeOfDeathDetails: '총의 악마에게 몸을 빼앗긴 뒤', deathOfDay: '2020-08-03',
+    saying: '눈 뭉쳐 와. 이번엔 안 봐준다.',
+    userId: 'nightowl44', daysAgo: 4, likedBy: ['starlit_mj'],
+    content: `<목차>눈싸움</목차>
+공안 대마 특이 4과의 데블 헌터. 총의 악마에게 몸을 빼앗긴 채 덴지와 마주쳤고, 마지막 순간 <강조>덴지와 눈싸움을 하고 있다고</강조> 믿었다.`,
   },
   {
-    key: 'doyun', animeId: 1, name: '민도윤', age: 19,
-    deathReason: '불명사(不明死)', causeOfDeathDetails: '행방불명', deathOfDay: '2044-08-31',
-    saying: '먼저 가 있을게.',
+    key: 'spike', anime: '카우보이 비밥', name: '스파이크 스피겔', age: 27,
+    deathReason: '불명사(不明死)', causeOfDeathDetails: '비셔스와의 결투 뒤 생사 불명', deathOfDay: '1999-04-24',
+    saying: '빚은 다 갚았어. 이제 좀 쉬자.',
     userId: 'haneul_s', daysAgo: 10, likedBy: [],
-    content: '마지막 화에서 사라진 승객입니다.',
-    rejectedReason: '작중에서 사망이 확정되지 않았습니다. 후속작 공개 후 다시 신청해주세요.',
+    content: '마지막 화에서 비셔스와 싸운 뒤 계단에서 쓰러졌습니다. 이 정도면 추모관을 열어도 되지 않을까요?',
+    rejectedReason: '작중에서 사망이 확정되지 않았습니다. 확정된 뒤 다시 신청해주세요.',
   },
 ];

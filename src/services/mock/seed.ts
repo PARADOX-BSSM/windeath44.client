@@ -1,12 +1,20 @@
 import { DEFAULT_PROFILE } from '../../data/profile';
 import { randomHex } from './crypto';
 import {
-  REAL_ANIMES, SAMPLE_ANIMES, SAMPLE_APPLICATIONS, SAMPLE_MEMORIALS, SAMPLE_USERS, type SampleCharacter,
+  REAL_ANIMES, SAMPLE_APPLICATIONS, SAMPLE_MEMORIALS, SAMPLE_USERS, type SampleCharacter,
 } from './seedContent';
 import type { CharacterRecord, LocalDb } from './types';
 
 const DAY = 24 * 60 * 60 * 1000;
 const FIRST_GENERATED_ID = 1000;
+const FIRST_ANIME_ID = 100;
+
+/** 견본 캐릭터의 작품 이름을 작품 id로 바꾼다. */
+function animeIdOf(name: SampleCharacter['anime']): number {
+  const index = REAL_ANIMES.findIndex((anime) => anime.name === name);
+  if (index < 0) throw new Error(`견본 작품 없음: ${name}`);
+  return FIRST_ANIME_ID + index;
+}
 
 export function createSeed(now = Date.now()): LocalDb {
   const ago = (days: number) => new Date(now - days * DAY).toISOString();
@@ -28,12 +36,9 @@ export function createSeed(now = Date.now()): LocalDb {
     sessions: [],
     emailCodes: [],
     passwordCodes: [],
-    animes: [
-      ...SAMPLE_ANIMES.map((anime) => ({ ...anime, genres: [...anime.genres], imageUrl: '' })),
-      ...REAL_ANIMES.map((anime, index) => ({
-        animeId: 100 + index, name: anime.name, genres: [...anime.genres], imageUrl: '',
-      })),
-    ],
+    animes: REAL_ANIMES.map((anime, index) => ({
+      animeId: FIRST_ANIME_ID + index, name: anime.name, genres: [...anime.genres], imageUrl: '',
+    })),
     characters: [],
     memorials: [],
     commits: [],
@@ -47,9 +52,9 @@ export function createSeed(now = Date.now()): LocalDb {
 
   const addCharacter = (source: SampleCharacter, state: CharacterRecord['state']): number => {
     const characterId = id();
-    const { key, animeId, name, age, deathReason, causeOfDeathDetails, deathOfDay, saying } = source;
+    const { key, anime, name, age, deathReason, causeOfDeathDetails, deathOfDay, saying } = source;
     db.characters.push({
-      characterId, animeId, name, age, deathReason, causeOfDeathDetails, deathOfDay, saying, state,
+      characterId, animeId: animeIdOf(anime), name, age, deathReason, causeOfDeathDetails, deathOfDay, saying, state,
       imageUrl: `/assets/characters/${key}.svg`,
     });
     return characterId;
