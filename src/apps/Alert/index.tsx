@@ -5,7 +5,7 @@ import { useAlertScript } from './Script';
 export const appManifest = {
   id: 'service.alert',
   name: 'Alert',
-  displayName: '경고',
+  displayName: '알림',
   version: '0.1.0',
   kind: 'service' as const,
   renderMode: 'hidden' as const,

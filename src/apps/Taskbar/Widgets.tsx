@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNotifications } from '@windeath44/core/notifications';
-import { useKernel } from '@windeath44/core/react';
+
+const DEFAULT_ICON = '/assets/apps/black_stone.svg'
 
 export interface MenuItem {
   id: string
   icon: string
   label: string
-  hasSubmenu?: boolean
-  onClick?: () => void
 }
 
 export function Icon({ src, size = 24 }: { src: string; size?: number }) {
@@ -41,13 +40,13 @@ export function NotificationBalloon({
     <div className="taskbar-balloon">
       <div className="taskbar-balloon-tail" />
       <div className="taskbar-balloon-icon">
-        <Icon src={n.icon ?? '🔔'} size={24} />
+        <Icon src={n.icon ?? DEFAULT_ICON} size={24} />
       </div>
       <div className="taskbar-balloon-body">
         <div className="taskbar-balloon-title">{n.title}</div>
         {n.body && <div className="taskbar-balloon-desc">{n.body}</div>}
       </div>
-      <button className="taskbar-balloon-close" onClick={onDismiss}>✕</button>
+      <button className="taskbar-balloon-close" aria-label="알림 닫기" onClick={onDismiss}>✕</button>
     </div>
   )
 }
@@ -63,12 +62,12 @@ export function TrayNotifications() {
       <div className="taskbar-tray-notification-wrapper">
         <NotificationBalloon notification={n} onDismiss={() => dismiss(n.id)} />
         <div className="taskbar-tray-notification-icon">
-          <Icon src={n.icon ?? '🔔'} size={16} />
+          <Icon src={n.icon ?? DEFAULT_ICON} size={16} />
         </div>
       </div>
       {notifications.slice(1).map((notif) => (
         <div key={notif.id} className="taskbar-tray-notification-icon">
-          <Icon src={notif.icon ?? '🔔'} size={16} />
+          <Icon src={notif.icon ?? DEFAULT_ICON} size={16} />
         </div>
       ))}
     </div>
@@ -77,50 +76,66 @@ export function TrayNotifications() {
 
 export function StartMenu({
   items,
+  isLoggedIn,
+  userLabel,
   onItemClick,
+  onAuth,
+  onShutdown,
   onClose,
 }: {
   items: MenuItem[]
+  isLoggedIn: boolean
+  userLabel: string
   onItemClick: (item: MenuItem) => void
+  onAuth: () => void
+  onShutdown: () => void
   onClose: () => void
 }) {
-  const kernel = useKernel()
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [onClose])
+
+  const run = (action: () => void) => () => { action(); onClose() }
 
   return (
     <>
       <div className="start-menu-overlay" onClick={onClose} />
       <div className="start-menu">
-        <div className="start-menu-sidebar" />
+        <div className="start-menu-sidebar"><span>windeath44</span></div>
         <div className="start-menu-content">
+          <div className="start-menu-user">{userLabel}</div>
           <div className="start-menu-app-list">
             {items.map((item) => (
-              <button
-                key={item.id}
-                className="start-menu-item"
-                onClick={() => { onItemClick(item); onClose() }}
-              >
+              <button key={item.id} className="start-menu-item" onClick={run(() => onItemClick(item))}>
                 <div className="start-menu-item-icon">
                   <Icon src={item.icon} size={28} />
                 </div>
                 <span className="start-menu-item-label">{item.label}</span>
-                {item.hasSubmenu && <span className="start-menu-item-arrow">&#9658;</span>}
               </button>
             ))}
           </div>
           <div className="start-menu-divider" />
-          <button
-            className="start-menu-item"
-            onClick={() => { kernel.bus.publish('auth:logout', 0, {}); onClose() }}
-          >
-            <div className="start-menu-item-icon">&#128275;</div>
-            <span className="start-menu-item-label">로그아웃</span>
+          <button className="start-menu-item" onClick={run(onAuth)}>
+            <div className="start-menu-item-icon"><Icon src="/assets/apps/user.svg" size={28} /></div>
+            <span className="start-menu-item-label">{isLoggedIn ? '로그아웃' : '로그인'}</span>
           </button>
-          <button className="start-menu-item start-menu-item-disabled" disabled>
-            <div className="start-menu-item-icon">&#9211;</div>
+          <button className="start-menu-item" onClick={run(onShutdown)}>
+            <div className="start-menu-item-icon"><Icon src="/assets/system/exit.svg" size={20} /></div>
             <span className="start-menu-item-label">시스템 종료...</span>
           </button>
         </div>
       </div>
     </>
+  )
+}
+
+export function ShutdownScreen() {
+  return (
+    <button className="boot-screen shutdown-screen" autoFocus onClick={() => window.location.reload()}>
+      이제 컴퓨터를 끄셔도 됩니다.
+      <small>누르면 다시 켜집니다.</small>
+    </button>
   )
 }

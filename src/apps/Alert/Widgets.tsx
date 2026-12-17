@@ -1,100 +1,45 @@
-import type React from 'react';
+import { useEffect, useRef } from 'react';
+import { useBackHandler } from '../../services/window/backStack';
 import { tokens } from '../../widgets/tokens';
+import { Button } from '../../widgets/Button';
 
 const t = tokens;
 
-export const btnStyle: React.CSSProperties = {
-  width: 80,
-  height: 28,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  fontFamily: 'Galmuri11',
-  fontSize: 14,
-  background: '#ffd3fb',
-  border: 'none',
-  cursor: 'pointer',
-  boxShadow: 'inset -1px -1px 0 0 #2e2e2e, inset 1px 1px 0 0 #fff, inset -2px -2px 0 0 #dcafdd, inset 2px 2px 0 0 #ffbbf5',
-};
-
-export interface AlertPayload {
+export function AlertModal({ text, icon, confirmLabel, cancelLabel, onClose }: {
   text: string;
-  icon?: string;
-  showCancel?: boolean;
-}
-
-export function AlertModal({ text, icon, onConfirm, onCancel }: {
-  text: string;
-  icon?: string;
-  onConfirm: () => void;
-  onCancel: () => void;
+  icon: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  onClose: (confirmed: boolean) => void;
 }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useBackHandler(1, () => onClose(false));
+
+  // 열리자마자 Enter·Esc로 닫을 수 있게 확인 버튼에 포커스를 준다.
+  useEffect(() => { rootRef.current?.querySelector('button')?.focus(); }, []);
+
   return (
-    <div style={{
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'center',
-      alignItems: 'center',
-      width: '100%',
-      height: '100%',
-      gap: 20,
-      background: t.color.lightPrimary,
-      padding: '24px 32px',
-      fontFamily: 'Galmuri11',
-      fontSize: 16,
-      boxSizing: 'border-box',
-    }}>
-      <div style={{
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'flex-start',
-        alignItems: 'center',
-        gap: 24,
-        width: '100%',
-        flex: 1,
-      }}>
-        {icon && (
-          <img src={icon} alt="" style={{ width: 48, height: 48, objectFit: 'contain' }} />
-        )}
-        <p style={{
-          color: '#2e2e2e',
-          fontSize: 16,
-          fontFamily: 'Galmuri11',
-          wordWrap: 'break-word',
-          margin: 0,
-          flex: 1,
-        }}>
+    <div
+      ref={rootRef}
+      role="alertdialog"
+      aria-label={text}
+      onKeyDown={(e) => { if (e.key === 'Escape') onClose(false); }}
+      style={{
+        display: 'flex', flexDirection: 'column', gap: 16, height: '100%', padding: '20px 24px',
+        background: t.color.lightPrimary, fontFamily: t.font.family, color: t.color.black,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 20, flex: 1, minHeight: 0, overflowY: 'auto' }}>
+        <img src={icon} alt="" style={{ width: 48, height: 48, objectFit: 'contain', flexShrink: 0 }} />
+        <p style={{ flex: 1, fontSize: 16, lineHeight: 1.5, whiteSpace: 'pre-line', wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
           {text}
         </p>
       </div>
-      <div style={{
-        display: 'flex',
-        justifyContent: 'flex-end',
-        alignItems: 'center',
-        gap: 12,
-        width: '100%',
-      }}>
-        <button style={btnStyle} onClick={onConfirm}>확인</button>
-        <button style={btnStyle} onClick={onCancel}>취소</button>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
+        <Button label={confirmLabel} onClick={() => onClose(true)} />
+        {cancelLabel && <Button label={cancelLabel} onClick={() => onClose(false)} />}
       </div>
-      <button
-        onClick={onCancel}
-        style={{
-          position: 'absolute',
-          top: 4,
-          right: 4,
-          width: 24,
-          height: 24,
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          fontFamily: 'Galmuri11',
-          fontSize: 16,
-          color: '#2e2e2e',
-        }}
-      >
-        ✕
-      </button>
     </div>
   );
 }

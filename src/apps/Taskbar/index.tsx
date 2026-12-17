@@ -1,5 +1,5 @@
 import { useTaskbarScript } from './Script';
-import { Icon, Clock, TrayNotifications, StartMenu } from './Widgets';
+import { Icon, Clock, ShutdownScreen, TrayNotifications, StartMenu } from './Widgets';
 import type { MenuItem } from './Widgets';
 
 export type { MenuItem };
@@ -25,15 +25,24 @@ interface TaskbarAppProps {
 }
 
 export function TaskbarApp({ pid: _pid, menuItems: propMenuItems, onMenuItemClick }: TaskbarAppProps) {
-  const { visibleWindows, focusedId, restore, focus, startOpen, setStartOpen } = useTaskbarScript();
+  const {
+    visibleWindows, focusedId, restore, focus, minimize, startOpen, setStartOpen, closeStart,
+    isLoggedIn, userLabel, toggleAuth, shutdown, isShutdown,
+  } = useTaskbarScript();
+
+  if (isShutdown) return <ShutdownScreen />;
 
   return (
     <div className="taskbar">
       {startOpen && (
         <StartMenu
           items={propMenuItems ?? []}
+          isLoggedIn={isLoggedIn}
+          userLabel={userLabel}
           onItemClick={(item) => onMenuItemClick?.(item)}
-          onClose={() => setStartOpen(false)}
+          onAuth={toggleAuth}
+          onShutdown={shutdown}
+          onClose={closeStart}
         />
       )}
 
@@ -53,14 +62,16 @@ export function TaskbarApp({ pid: _pid, menuItems: propMenuItems, onMenuItemClic
         {visibleWindows.map((win) => (
           <button
             key={win.id}
+            title={win.title}
             className={`taskbar-tab ${win.status === 'minimized' ? 'minimized' : ''} ${focusedId === win.id ? 'active' : ''}`}
             onClick={() => {
               if (win.status === 'minimized') restore(win.id);
+              else if (focusedId === win.id) minimize(win.id);
               else focus(win.id);
             }}
           >
             <div className="taskbar-tab-icon">
-              <Icon src={win.icon ?? '📁'} size={20} />
+              <Icon src={win.icon ?? '/assets/apps/black_stone.svg'} size={20} />
             </div>
             <span className="taskbar-tab-label">{win.title}</span>
           </button>

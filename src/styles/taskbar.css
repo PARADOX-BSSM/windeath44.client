@@ -72,12 +72,13 @@
   gap: 6px;
   align-items: center;
   width: 185px;
+  min-width: 44px;
   height: 36px;
   padding: 0 6px;
   background: #ffd3fb;
   overflow: hidden;
   cursor: pointer;
-  flex-shrink: 0;
+  flex-shrink: 1;
   border: none;
   outline: none;
   position: relative;
@@ -180,10 +181,8 @@
 .taskbar-balloon {
   position: absolute;
   bottom: 50px;
-  left: 50%;
-  transform: translateX(-50%);
-  min-width: 200px;
-  max-width: 280px;
+  right: -70px;
+  width: 280px;
   background: #ffd3fb;
   border: 2px solid #e774dd;
   padding: 12px 16px;
@@ -191,14 +190,13 @@
   gap: 8px;
   align-items: flex-start;
   z-index: 9999;
-  white-space: nowrap;
+  word-break: keep-all;
 }
 
 .taskbar-balloon-tail {
   position: absolute;
-  bottom: -10px;
-  left: 50%;
-  transform: translateX(-50%);
+  bottom: -12px;
+  right: 72px;
   width: 20px;
   height: 12px;
   background: #ffd3fb;
@@ -270,7 +268,7 @@
   position: absolute;
   bottom: 42px;
   left: 0;
-  height: 500px;
+  height: min(500px, calc(100vh - 60px));
   display: flex;
   z-index: 9001;
   background: #ffd3fb;
@@ -286,6 +284,28 @@
     inset 1px 1px 0 0 white,
     inset -2px -2px 0 0 #dcafdd,
     inset 2px 2px 0 0 #ffbbf5;
+}
+
+.start-menu-sidebar span {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: 'DosStory', 'Galmuri11', sans-serif;
+  font-size: 28px;
+  line-height: 32px;
+  color: #fff;
+}
+
+.start-menu-user {
+  padding: 14px 16px 10px;
+  font-size: 16px;
+  color: #8a4d86;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px solid #dcafdd;
 }
 
 .start-menu-sidebar {

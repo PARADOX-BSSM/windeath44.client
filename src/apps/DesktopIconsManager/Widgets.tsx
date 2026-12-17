@@ -48,10 +48,12 @@ export function DesktopIconItem({
 }) {
   const { startDrag, endDrag } = useDragDropContext();
   const [isDragging, setIsDragging] = useState(false);
+  const isTouchRef = useRef(false);
 
   const handlePointerDown = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
     onSelect(icon.id);
+    isTouchRef.current = e.pointerType === 'touch';
 
     const el = e.currentTarget;
     const pointerId = e.pointerId;
@@ -98,12 +100,14 @@ export function DesktopIconItem({
         }
         setIsDragging(false);
         endDrag();
+      } else if (isTouchRef.current) {
+        onDoubleClick(icon); // 터치 화면에서는 한 번 눌러 연다.
       }
     };
 
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
-  }, [icon, onSelect, onDrop, startDrag, endDrag, containerRef, pointerPosRef]);
+  }, [icon, onSelect, onDoubleClick, onDrop, startDrag, endDrag, containerRef, pointerPosRef]);
 
   if (!pos) return null;
 
@@ -134,7 +138,12 @@ export function DesktopIconItem({
       draggable={false}
       onDragStart={(e) => e.preventDefault()}
       onPointerDown={handlePointerDown}
-      onDoubleClick={() => { console.log('[DesktopIcon] doubleClick:', icon.appId); onDoubleClick(icon); }}
+      role="button"
+      tabIndex={0}
+      aria-label={icon.name}
+      onFocus={() => onSelect(icon.id)}
+      onKeyDown={(e) => { if (e.key === 'Enter') onDoubleClick(icon); }}
+      onDoubleClick={() => { if (!isTouchRef.current) onDoubleClick(icon); }}
     >
       <img
         src={icon.icon}

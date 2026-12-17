@@ -31,3 +31,70 @@
   text-align: center;
   max-width: 72px;
 }
+
+/* ── 부팅 · 종료 화면 ─────────────────────────────────────────────────────── */
+
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: #1c1a1f;
+  color: #ffd3fb;
+  font-family: 'Galmuri11', sans-serif;
+}
+
+.boot-screen-logo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.boot-screen-logo span { font-size: 14px; color: #dcafdd; }
+.boot-screen-logo strong { font-family: 'DosStory', 'Galmuri11', sans-serif; font-size: 40px; line-height: 1; }
+
+.boot-screen-gauge {
+  width: 220px;
+  height: 16px;
+  padding: 3px;
+  border: 2px solid #dcafdd;
+}
+
+.boot-screen-gauge div {
+  height: 100%;
+  transition: width 0.3s ease;
+  background: repeating-linear-gradient(90deg, #ff8ef6 0 10px, transparent 10px 13px);
+}
+
+.shutdown-screen {
+  border: none;
+  font-size: 22px;
+  color: #ff8ef6;
+  cursor: pointer;
+}
+
+.shutdown-screen small { font-size: 13px; color: #dcafdd; }
+
+/* ── 키보드 포커스 ────────────────────────────────────────────────────────── */
+
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px dashed #8a4d86 !important;
+  outline-offset: -5px;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #8a4d86 !important;
+  outline-offset: -1px;
+}
+
+/* 바탕화면을 끌 때 그림과 이름표가 선택되지 않게 하고, 창의 내용만 선택할 수 있게 한다. */
+[data-windeath44-display] { user-select: none; -webkit-user-select: none; }
+[data-window-id] > div:nth-child(2) { user-select: text; -webkit-user-select: text; }
