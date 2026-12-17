@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Memorial"
+  },
+  "root": {
+    "type": "MemorialContainer",
+    "children": [
+      {
+        "type": "MemorialNavBar"
+      },
+      {
+        "type": "MemorialScrollView",
+        "children": [
+          {
+            "type": "MemorialHeader"
+          },
+          {
+            "type": "MemorialProfile",
+            "children": [
+              {
+                "type": "MemorialArticle"
+              }
+            ]
+          },
+          {
+            "type": "MemorialComments"
+          }
+        ]
+      }
+    ]
+  }
+}

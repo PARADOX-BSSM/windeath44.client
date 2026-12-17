@@ -1,76 +1,61 @@
 import { PduiParser } from '@windeath44/core/pdui';
 import type { ViewManagerConfig } from '@windeath44/core/router';
-
-// --- Menu window pages (used by MemorialMenu in index.tsx) ---
 import menuPage from './Pages/menu.pdui.json';
+import searchPage from './Pages/search.pdui.json';
+import viewerPage from './Pages/viewer.pdui.json';
+import bowPage from './Pages/bow.pdui.json';
+import commitPage from './Pages/commit.pdui.json';
+import historyPage from './Pages/history.pdui.json';
+import revisionPage from './Pages/revision.pdui.json';
+import chiefPage from './Pages/chief.pdui.json';
+import requestsPage from './Pages/requests.pdui.json';
+import requestPage from './Pages/request.pdui.json';
+import conflictPage from './Pages/conflict.pdui.json';
+import applyPage from './Pages/apply.pdui.json';
+import applicationsPage from './Pages/applications.pdui.json';
+import applicationPage from './Pages/application.pdui.json';
 
-// --- Sub-window pages (used by MemorialSubWindow in SubWindow.tsx) ---
-import searchPage from './Pages/sub/search.pdui.json';
-import viewerPage from './Pages/sub/viewer.pdui.json';
-import applyPage from './Pages/sub/apply.pdui.json';
-import previewPage from './Pages/sub/preview.pdui.json';
-import commitPage from './Pages/sub/commit.pdui.json';
-import historyPage from './Pages/sub/history.pdui.json';
-import chiefPage from './Pages/sub/chief.pdui.json';
-import prManagerPage from './Pages/sub/prManager.pdui.json';
-import prDetailPage from './Pages/sub/prDetail.pdui.json';
-import prPreviewPage from './Pages/sub/prPreview.pdui.json';
-import conflictResolvePage from './Pages/sub/conflictResolve.pdui.json';
-import bowPage from './Pages/sub/bow.pdui.json';
-import applicationListPage from './Pages/sub/applicationList.pdui.json';
-import applicationViewerPage from './Pages/sub/applicationViewer.pdui.json';
-import applicationEditPage from './Pages/sub/applicationEdit.pdui.json';
-import loadingPage from './Pages/sub/loading.pdui.json';
-
-export type MemorialView =
-  | 'menu'
-  | 'viewer'
-  | 'search'
-  | 'apply'
-  | 'preview'
-  | 'commit'
-  | 'history'
-  | 'chief'
-  | 'prManager'
-  | 'prDetail'
-  | 'prPreview'
-  | 'conflictResolve'
-  | 'bow'
-  | 'applicationList'
-  | 'applicationViewer'
-  | 'applicationEdit'
-  | 'loading';
-
-const p = (src: unknown) => PduiParser.parse(JSON.stringify(src));
-
-/** Menu window — only the menu view. Used by MemorialMenu (index.tsx). */
-export const menuViewConfig: ViewManagerConfig<'menu'> = {
-  views: [
-    { name: 'menu', pduiDocument: p(menuPage) },
-  ],
-  initialView: 'menu',
+const pages = {
+  menu: menuPage,
+  search: searchPage,
+  viewer: viewerPage,
+  bow: bowPage,
+  commit: commitPage,
+  history: historyPage,
+  revision: revisionPage,
+  chief: chiefPage,
+  requests: requestsPage,
+  request: requestPage,
+  conflict: conflictPage,
+  apply: applyPage,
+  applications: applicationsPage,
+  application: applicationPage,
 };
 
-/** Sub-window — all content views. Used by MemorialSubWindow (SubWindow.tsx). */
+export type MemorialView = keyof typeof pages;
+
+const VIEW_NAMES = Object.keys(pages) as MemorialView[];
+
 export const memorialViewConfig: ViewManagerConfig<MemorialView> = {
-  views: [
-    { name: 'menu', pduiDocument: p(menuPage) },
-    { name: 'viewer', pduiDocument: p(viewerPage) },
-    { name: 'search', pduiDocument: p(searchPage) },
-    { name: 'apply', pduiDocument: p(applyPage) },
-    { name: 'preview', pduiDocument: p(previewPage) },
-    { name: 'commit', pduiDocument: p(commitPage) },
-    { name: 'history', pduiDocument: p(historyPage) },
-    { name: 'chief', pduiDocument: p(chiefPage) },
-    { name: 'prManager', pduiDocument: p(prManagerPage) },
-    { name: 'prDetail', pduiDocument: p(prDetailPage) },
-    { name: 'prPreview', pduiDocument: p(prPreviewPage) },
-    { name: 'conflictResolve', pduiDocument: p(conflictResolvePage) },
-    { name: 'bow', pduiDocument: p(bowPage) },
-    { name: 'applicationList', pduiDocument: p(applicationListPage) },
-    { name: 'applicationViewer', pduiDocument: p(applicationViewerPage) },
-    { name: 'applicationEdit', pduiDocument: p(applicationEditPage) },
-    { name: 'loading', pduiDocument: p(loadingPage) },
-  ],
+  views: VIEW_NAMES.map((name) => ({ name, pduiDocument: PduiParser.parse(JSON.stringify(pages[name])) })),
   initialView: 'menu',
 };
+
+/** 추모관 창 안에서의 현재 위치 */
+export interface MemorialLocation {
+  view: MemorialView;
+  memorialId?: number;
+  pullRequestId?: number;
+  applicationId?: number;
+}
+
+/** 다른 앱이 `app:launch`로 넘긴 값을 확인한다. 알 수 없는 값이면 메뉴를 연다. */
+export function parseLaunchArgs(args: Record<string, unknown> | undefined): MemorialLocation {
+  const view = VIEW_NAMES.find((name) => name === args?.view);
+  if (!view) return { view: 'menu' };
+  const id = (key: string) => {
+    const value = args?.[key];
+    return typeof value === 'number' ? value : undefined;
+  };
+  return { view, memorialId: id('memorialId'), pullRequestId: id('pullRequestId'), applicationId: id('applicationId') };
+}

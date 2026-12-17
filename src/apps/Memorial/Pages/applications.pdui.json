@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "meta": {
+    "title": "Memorial"
+  },
+  "root": {
+    "type": "MemorialContainer",
+    "children": [
+      {
+        "type": "MemorialNavBar"
+      },
+      {
+        "type": "MemorialScrollView",
+        "children": [
+          {
+            "type": "MemorialApplicationTabs"
+          },
+          {
+            "type": "MemorialApplicationList"
+          }
+        ]
+      }
+    ]
+  }
+}
