@@ -1,273 +1,107 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useKernel } from '@windeath44/core/react';
-import api from '../../services/api/client';
-import { apiUrls } from '../../services/api/config';
-import {
-  fetchMemorialTracing,
-  fetchMyChiefMemorials,
-  fetchMemorialsByIds,
-} from '../../services/api/memorial';
-import { fetchUser, type UserData } from '../../services/api/user';
-import { updateUserName, updateUserProfile } from './api';
+import type { HandlerRegistry } from '@windeath44/core/pdui';
+import { describeApiError } from '../../services/api/errors';
+import { useSession, type Session } from '../../services/auth/session';
+import { useDialog } from '../../services/dialog/dialog';
+import { readAsDataUrl } from '../../services/image';
+import { useAsync, type AsyncState } from '../../services/useAsync';
+import { useLaunchApp } from '../../services/window/launch';
+import { loadChiefMemorials, loadRecentMemorials, updateUserName, updateUserProfile, type MemorialItem } from './api';
 
-interface CharacterData {
-  characterId: number;
-  name: string;
-  imageUrl: string;
-}
+const PAGE_SIZE = 8;
 
-interface MemorialItem {
-  memorialId: number;
-  name: string;
-  characterId: number;
-}
-
-interface ChiefMemorialItem {
-  memorialId: number;
-  name: string;
-  characterId: number;
-  characterName?: string;
-  characterImage?: string;
+export interface MyComputerModel {
+  session: Session;
+  recent: AsyncState<{ items: MemorialItem[]; hasNext: boolean }>;
+  loadMoreRecent: () => void;
+  chief: AsyncState<MemorialItem[]>;
+  visit: (item: MemorialItem) => void;
+  manage: (item: MemorialItem) => void;
+  /** 프로필을 고치는 중이 아니면 null */
+  draft: { name: string; profile: string } | null;
+  setName: (name: string) => void;
+  startEdit: () => void;
+  cancelEdit: () => void;
+  save: () => void;
+  saving: boolean;
+  croppingSrc: string;
+  pickImage: (file: File | undefined) => void;
+  confirmCrop: (image: string) => void;
+  cancelCrop: () => void;
+  toggleAuth: () => void;
 }
 
 export function useMyComputerScript() {
   const kernel = useKernel();
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [profile, setProfile] = useState<UserData | null>(null);
-  const [recentMemorials, setRecentMemorials] = useState<MemorialItem[]>([]);
-  const [chiefMemorials, setChiefMemorials] = useState<ChiefMemorialItem[]>([]);
-  const [loading, setLoading] = useState(false);
+  const dialog = useDialog();
+  const launchApp = useLaunchApp();
+  const session = useSession();
+  const { user, isLoggedIn } = session;
+  const [size, setSize] = useState(PAGE_SIZE);
+  const [revision, setRevision] = useState(0);
+  const [draft, setDraft] = useState<MyComputerModel['draft']>(null);
+  const [saving, setSaving] = useState(false);
+  const [croppingSrc, setCroppingSrc] = useState('');
 
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [editName, setEditName] = useState('');
-  const [editProfileImage, setEditProfileImage] = useState('');
-  const [originalProfileImage, setOriginalProfileImage] = useState('');
-  const [savingProfile, setSavingProfile] = useState(false);
-
-  const [imageSrc, setImageSrc] = useState('');
-  const [isCropping, setIsCropping] = useState(false);
-
-  const [hasNextTracing, setHasNextTracing] = useState(false);
-  const [tracingCursor, setTracingCursor] = useState<string | undefined>(undefined);
+  // 추모관에서 절을 하거나 승인이 나면 상주 목록이 달라진다.
   useEffect(() => {
-    const token = kernel.bus.subscribe('auth:state', (event) => {
-      const data = event.payload as { isLoggedIn: boolean };
-      setLoggedIn(data.isLoggedIn);
-    });
-    kernel.bus.publish('auth:request-state', 0, {});
+    const token = kernel.bus.subscribe('memorial:changed', () => setRevision((n) => n + 1));
     return () => { kernel.bus.unsubscribe(token); };
   }, [kernel]);
 
-  const fetchCharacterMap = useCallback(async (characterIds: number[]): Promise<Map<number, CharacterData>> => {
-    const characterMap = new Map<number, CharacterData>();
-    await Promise.all(characterIds.map(async (id) => {
-      try {
-        const res = await api.get(`${apiUrls.anime}/characters/${id}`);
-        characterMap.set(id, res.data.data || res.data);
-      } catch { /* ignore */ }
-    }));
-    return characterMap;
-  }, []);
+  useEffect(() => { setDraft(null); }, [user?.userId]);
 
-  const loadData = useCallback(async () => {
-    if (!loggedIn) {
-      setProfile(null);
-      setRecentMemorials([]);
-      setChiefMemorials([]);
-      return;
-    }
+  const key = user?.userId ?? null;
+  const recent = useAsync(() => loadRecentMemorials(size), key, '방문 기록을 불러오지 못했습니다.', `${revision}:${size}`);
+  const chief = useAsync(loadChiefMemorials, key, '상주 추모관을 불러오지 못했습니다.', revision);
 
-    setLoading(true);
+  const openMemorial = (title: string, view: string, { memorialId }: MemorialItem) =>
+    launchApp({ appId: 'app.memorial', title, args: { view, memorialId } });
+
+  const save = async () => {
+    if (!draft || !user) return;
+    const name = draft.name.trim();
+    if (!name) { dialog.alert('이름을 입력해주세요.'); return; }
+    setSaving(true);
     try {
-      const userData = await fetchUser();
-      setProfile(userData);
-      setEditName(userData.name || '');
-      setEditProfileImage(userData.profile || '');
-      setOriginalProfileImage(userData.profile || '');
-
-      const tracingResponse = await fetchMemorialTracing({ size: 6 });
-      const tracingContent = tracingResponse.data?.data || tracingResponse.data || [];
-      const tracingItems: Array<{ memorialId: number; viewedAt?: number }> = Array.isArray(tracingContent) ? tracingContent : [];
-
-      setHasNextTracing(tracingResponse.data?.hasNext ?? false);
-
-      if (tracingItems.length > 0) {
-        if (tracingItems[tracingItems.length - 1].viewedAt != null) {
-          setTracingCursor(String(tracingItems[tracingItems.length - 1].viewedAt));
-        }
-
-        const memorialIds = [...new Set(tracingItems.map(item => item.memorialId))];
-        const memorialsData = await fetchMemorialsByIds(memorialIds);
-        const memorials: Array<{ memorialId: number; characterId: number }> = memorialsData.data || memorialsData || [];
-
-        const characterIds = [...new Set(memorials.map(m => m.characterId))];
-        const characterMap = await fetchCharacterMap(characterIds);
-
-        setRecentMemorials(memorials.map(m => ({
-          memorialId: m.memorialId,
-          name: characterMap.get(m.characterId)?.name ?? `#${m.memorialId}`,
-          characterId: m.characterId,
-        })));
-      }
-
-      const chiefResponse = await fetchMyChiefMemorials();
-      const chiefIdsRaw: unknown = chiefResponse.data;
-      const chiefIds: number[] = Array.isArray(chiefIdsRaw)
-        ? chiefIdsRaw.map((id: unknown) => Number(id))
-        : [];
-
-      if (chiefIds.length > 0) {
-        const memorialsRes = await fetchMemorialsByIds(chiefIds);
-        const memorialsList: Array<{ memorialId: number; characterId: number }> = memorialsRes.data || memorialsRes || [];
-        const characterIds = [...new Set(memorialsList.map(m => m.characterId))];
-        const characterMap = await fetchCharacterMap(characterIds);
-
-        setChiefMemorials(memorialsList.map(m => {
-          const char = characterMap.get(m.characterId);
-          return {
-            memorialId: m.memorialId,
-            name: `#${m.memorialId}`,
-            characterId: m.characterId,
-            characterName: char?.name,
-            characterImage: char?.imageUrl,
-          };
-        }));
-      }
-    } catch { /* ignore */ } finally {
-      setLoading(false);
-    }
-  }, [loggedIn, fetchCharacterMap]);
-
-  useEffect(() => { loadData(); }, [loadData]);
-
-  const loadMoreTracing = useCallback(async () => {
-    if (!tracingCursor) return;
-    try {
-      const tracingResponse = await fetchMemorialTracing({ size: 6, cursor: Number(tracingCursor) });
-      const tracingContent = tracingResponse.data?.data || tracingResponse.data || [];
-      const tracingItems: Array<{ memorialId: number; viewedAt?: number }> = Array.isArray(tracingContent) ? tracingContent : [];
-
-      setHasNextTracing(tracingResponse.data?.hasNext ?? false);
-
-      if (tracingItems.length > 0) {
-        if (tracingItems[tracingItems.length - 1].viewedAt != null) {
-          setTracingCursor(String(tracingItems[tracingItems.length - 1].viewedAt));
-        }
-
-        const memorialIds = [...new Set(tracingItems.map(item => item.memorialId))];
-        const memorialsData = await fetchMemorialsByIds(memorialIds);
-        const memorials: Array<{ memorialId: number; characterId: number }> = memorialsData.data || memorialsData || [];
-
-        const characterIds = [...new Set(memorials.map(m => m.characterId))];
-        const characterMap = await fetchCharacterMap(characterIds);
-
-        setRecentMemorials(prev => [
-          ...prev,
-          ...memorials.map(m => ({
-            memorialId: m.memorialId,
-            name: characterMap.get(m.characterId)?.name ?? `#${m.memorialId}`,
-            characterId: m.characterId,
-          })),
-        ]);
-      }
-    } catch { /* ignore */ }
-  }, [tracingCursor, fetchCharacterMap]);
-
-  const startEditMode = useCallback(() => {
-    if (!loggedIn) return;
-    setIsEditMode(true);
-  }, [loggedIn]);
-
-  const cancelEditMode = useCallback(() => {
-    setIsEditMode(false);
-    setEditName(profile?.name || '');
-    setEditProfileImage(originalProfileImage);
-    setIsCropping(false);
-  }, [profile, originalProfileImage]);
-
-  const saveProfile = useCallback(async () => {
-    if (!editName.trim()) {
-      kernel.bus.publish('alert:show', 0, { text: '이름을 입력해주세요.', icon: '/assets/apps/black_stone.svg' });
-      return;
-    }
-
-    const nameChanged = editName !== profile?.name;
-    const profileChanged = editProfileImage !== originalProfileImage;
-
-    if (!nameChanged && !profileChanged) {
-      setIsEditMode(false);
-      return;
-    }
-
-    setSavingProfile(true);
-    try {
-      if (nameChanged) {
-        await updateUserName({ name: editName.trim() });
-      }
-      if (profileChanged) {
-        await updateUserProfile({ profile: editProfileImage });
-      }
-      kernel.bus.publish('alert:show', 0, { text: '프로필이 성공적으로 수정되었습니다.', icon: '/assets/apps/black_stone.svg' });
-      setIsEditMode(false);
-      setOriginalProfileImage(editProfileImage);
-      const userData = await fetchUser();
-      setProfile(userData);
-    } catch {
-      kernel.bus.publish('alert:show', 0, { text: '프로필 수정 중 오류가 발생했습니다.', icon: '/assets/apps/black_stone.svg' });
+      if (name !== user.name) await updateUserName(name);
+      if (draft.profile !== user.profile) await updateUserProfile(draft.profile);
+      kernel.bus.publish('auth:refresh', 0, {});
+      setDraft(null);
+    } catch (e) {
+      dialog.alert(describeApiError(e, '프로필을 수정하지 못했습니다.'));
     } finally {
-      setSavingProfile(false);
+      setSaving(false);
     }
-  }, [editName, editProfileImage, originalProfileImage, profile, kernel]);
+  };
 
-  const startCropping = useCallback((src: string) => {
-    setImageSrc(src);
-    setIsCropping(true);
-  }, []);
+  const pickImage = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.type.startsWith('image/')) setCroppingSrc(await readAsDataUrl(file));
+    else dialog.alert('이미지 파일만 올릴 수 있습니다.');
+  };
 
-  const confirmCrop = useCallback((croppedImage: string) => {
-    setEditProfileImage(croppedImage);
-    setIsCropping(false);
-  }, []);
+  const model: MyComputerModel = {
+    session,
+    recent,
+    loadMoreRecent: () => setSize((n) => n + PAGE_SIZE),
+    chief,
+    visit: (item) => openMemorial(`${item.character?.name ?? ''}의 추모관`, 'viewer', item),
+    manage: (item) => openMemorial('수정 요청 관리', 'requests', item),
+    draft,
+    setName: (name) => setDraft((prev) => (prev ? { ...prev, name } : prev)),
+    startEdit: () => { if (user) setDraft({ name: user.name, profile: user.profile }); },
+    cancelEdit: () => setDraft(null),
+    save,
+    saving,
+    croppingSrc,
+    pickImage,
+    confirmCrop: (profile) => { setDraft((prev) => (prev ? { ...prev, profile } : prev)); setCroppingSrc(''); },
+    cancelCrop: () => setCroppingSrc(''),
+    toggleAuth: () => { kernel.bus.publish(isLoggedIn ? 'auth:logout' : 'auth:show', 0, {}); },
+  };
 
-  const cancelCrop = useCallback(() => {
-    setIsCropping(false);
-  }, []);
-
-  const handlers = useMemo(() => ({
-    authAction: () => {
-      if (loggedIn) kernel.bus.publish('auth:logout', 0, {});
-      else kernel.bus.publish('auth:show', 0, {});
-    },
-  }), [loggedIn, kernel]);
-
-  const data = useMemo(() => ({
-    userName: profile?.name ?? (loggedIn ? '로딩 중...' : '게스트'),
-    userProfile: profile?.profile ?? '',
-    _isLoggedIn: loggedIn,
-    _loading: loading,
-    _savingProfile: savingProfile,
-    _isEditMode: isEditMode,
-    _editName: editName,
-    _editProfileImage: editProfileImage,
-    _setEditName: setEditName,
-    _startEditMode: startEditMode,
-    _cancelEditMode: cancelEditMode,
-    _saveProfile: saveProfile,
-    _startCropping: startCropping,
-    _confirmCrop: confirmCrop,
-    _cancelCrop: cancelCrop,
-    _isCropping: isCropping,
-    _imageSrc: imageSrc,
-    _recentMemorials: recentMemorials,
-    _chiefMemorials: chiefMemorials,
-    _hasNextTracing: hasNextTracing,
-    _loadMoreTracing: loadMoreTracing,
-  }), [
-    profile, loggedIn, loading, savingProfile, isEditMode, editName,
-    editProfileImage, startEditMode, cancelEditMode, saveProfile,
-    startCropping, confirmCrop, cancelCrop, isCropping, imageSrc,
-    recentMemorials, chiefMemorials, hasNextTracing, loadMoreTracing,
-  ]);
-
-  return { handlers, data };
+  const handlers = useMemo<HandlerRegistry>(() => ({}), []);
+  return { handlers, data: { myComputer: model } };
 }
