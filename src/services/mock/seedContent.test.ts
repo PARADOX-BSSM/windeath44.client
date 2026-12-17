@@ -24,6 +24,14 @@ describe('견본 데이터', () => {
     expect(SAMPLE_APPLICATIONS.filter((a) => a.rejectedReason).map((a) => a.name)).toEqual(['스파이크 스피겔']);
   });
 
+  it('마지막 한마디는 원작의 유명한 대사를 옮기지 않고 새로 썼다', () => {
+    // 원작 대사의 번역에서 알아보기 쉬운 대목. 단어 하나만 바꾼 것도 옮긴 것으로 본다.
+    const originals = [/펴고 살아라/, /받아(라| 가라),? 죠죠/, /사랑해 ?줘서 고마/, /틀리지 않았/, /용서해라/, /뒷일[을은] 부탁/, /^뱅/];
+    for (const { name, saying } of all) {
+      for (const original of originals) expect(saying, name).not.toMatch(original);
+    }
+  });
+
   it('초상화 키가 겹치지 않는다', () => {
     expect(new Set(all.map((c) => c.key)).size).toBe(all.length);
   });

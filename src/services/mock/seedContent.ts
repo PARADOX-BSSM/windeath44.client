@@ -113,7 +113,7 @@ export const SAMPLE_MEMORIALS: SampleMemorial[] = [
   {
     key: 'rengoku', anime: '귀멸의 칼날', name: '렌고쿠 쿄쥬로', age: 20,
     deathReason: '타살(他殺)', causeOfDeathDetails: '상현 3 아카자와의 전투', deathOfDay: '2017-06-19',
-    saying: '어깨를 펴고 살아라. 남은 길은 너희가 이어 가면 된다.',
+    saying: '고개 숙이지 마라. 남은 길은 너희가 이어 가면 된다.',
     creator: 'tofu_soup', daysAgo: 4, content: RENGOKU,
     bows: [['tofu_soup', 38], ['pinkribbon', 27], ['lastpage', 21], ['starlit_mj', 6]],
     comments: [
@@ -283,7 +283,7 @@ export const SAMPLE_APPLICATIONS: ReadonlyArray<SampleCharacter & {
   {
     key: 'caesar', anime: '죠죠의 기묘한 모험', name: '시저 체펠리', age: 20,
     deathReason: '타살(他殺)', causeOfDeathDetails: '와무와의 결투', deathOfDay: '1988-09-27',
-    saying: '마지막 숨까지 다 담았다. 받아 가라, 죠죠.',
+    saying: '마지막 숨까지 다 담았다. 이제 네 차례다, 죠죠.',
     userId: 'lastpage', daysAgo: 1, likedBy: ['nightowl44', 'rewatcher', 'haneul_s'],
     content: `<목차>마지막 비눗방울</목차>
 파문 전사. 와무와의 결투에서 치명상을 입고도 <강조>해독제가 든 고리와 마지막 파문</강조>을 비눗방울에 담아 죠셉에게 남겼다.`,
