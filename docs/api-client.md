@@ -54,6 +54,19 @@ raw `axios`를 사용하면 위 기능이 **모두 누락**되어:
 
 ---
 
+## 로컬 모드와 원격 모드
+
+실제 서버의 운영이 끝나 기본값은 로컬 모드다. 호출하는 코드는 두 모드에서 같다.
+
+| `VITE_API_MODE` | 동작 |
+|------|------|
+| `local` (기본값) | `services/mock/`이 axios adapter로 응답하고 LocalStorage에 저장. 네트워크 요청 없음 |
+| `remote` | `VITE_API_PROTOCOL` + `VITE_SERVER`의 서버로 요청 |
+
+새 엔드포인트를 쓰려면 `services/mock/routes/`에도 같은 경로를 추가한다.
+
+---
+
 ## 경로 작성 방법
 
 `api` 인스턴스는 `baseURL`(`https://prod.windeath44.wiki/api`)이 이미 설정되어 있으므로,
@@ -74,10 +87,12 @@ api.post('/auth/login', data);   // → https://prod.windeath44.wiki/api/auth/lo
 services/api/
 ├── client.ts       # 공유 axios 인스턴스 (반드시 이것을 import)
 ├── config.ts       # baseURL, apiUrls, apiConfig 설정
+├── transport.ts    # 로컬 모드 연결
+├── errors.ts       # 오류 안내 문구
 ├── cookie.ts       # 쿠키 유틸 (getCookie, setCookie, deleteCookie)
 ├── user/index.ts   # 사용자 API
 ├── anime/index.ts  # 애니메이션/캐릭터 API
-├── auth/           # 인증 API
+├── auth.ts         # 인증 API
 ├── memorial/       # 메모리얼 API
 └── notification/   # 알림 API
 ```

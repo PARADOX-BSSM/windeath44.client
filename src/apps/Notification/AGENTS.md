@@ -1,10 +1,10 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-05-22 | Updated: 2026-05-22 -->
+<!-- Generated: 2026-05-22 | Updated: 2026-12-17 -->
 
 # apps/Notification
 
 ## Purpose
-알림 센터 앱. 시스템 알림 목록 조회 및 상세 보기를 제공하는 PDUI 기반 앱.
+공지사항 앱. 목록과 상세 보기를 제공하는 PDUI 기반 앱. 데스크톱에 들어갈 때 자동으로 열리며 설정에서 끌 수 있다.
 
 ## Key Files
 
@@ -25,9 +25,6 @@
 
 ### Internal
 - `src/services/api/notification/` — 알림 API
-- `src/data/notifications.ts` — 알림 상수 데이터
-
-### External
-- `@windeath44/core/notifications` — useNotifications
+- `src/data/notifications.ts` — 로컬 모드의 공지 내용
 
 <!-- MANUAL: -->

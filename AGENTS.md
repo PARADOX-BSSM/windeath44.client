@@ -1,10 +1,12 @@
 <!-- Parent: ../../AGENTS.md -->
-<!-- Generated: 2026-05-22 | Updated: 2026-05-22 -->
+<!-- Generated: 2026-05-22 | Updated: 2026-12-17 -->
 
 # windeath44.frontend
 
 ## Purpose
-windeath44 프로덕션 웹 애플리케이션. `@windeath44/core` OS 레이어 위에서 동작하는 추모관 서비스. Windows XP 레트로 핑크 UI로 구현된 데스크톱 환경과 10개의 Desktop 앱을 포함한다. SSR을 지원한다.
+windeath44 프로덕션 웹 애플리케이션. `@windeath44/core` OS 레이어 위에서 동작하는 추모관 서비스. Windows XP 레트로 핑크 UI로 구현된 데스크톱 셸과 휴대폰용 모바일 셸을 포함한다. SSR을 지원한다.
+
+실제 백엔드는 더 이상 운영되지 않는다. 기본값인 **로컬 모드**에서는 브라우저 안의 로컬 백엔드(`src/services/mock/`)가 LocalStorage로 응답한다 — see `src/services/mock/AGENTS.md`
 
 ## Key Files
 
@@ -31,6 +33,7 @@ windeath44 프로덕션 웹 애플리케이션. `@windeath44/core` OS 레이어 
 ### Working In This Directory
 - 새 앱 추가 전 `../../docs/guides/app-architecture.md` 필독.
 - `@windeath44/core` API는 `../../docs/api/` 레퍼런스 사용.
+- `VITE_API_MODE=remote`로 빌드하면 로컬 백엔드 대신 `VITE_SERVER`의 실제 서버로 요청한다.
 - 환경변수 필요 시 `.env` 파일 확인. 새 변수는 `.env`에 추가하되 비밀값은 `.env.local`에.
 
 ### Testing Requirements
@@ -54,6 +57,8 @@ pnpm dev:ssr       # SSR dev server
 ### External
 - React 18, react-dom
 - axios — HTTP 클라이언트
+- `@noble/hashes` — 로컬 백엔드의 비밀번호·토큰 해시 (HTTPS가 아닌 주소에서도 동작)
+- `diff-match-patch` — 추모관 문서 비교·병합
 - Vite — 번들러
 - Vitest + Testing Library — 테스트
 

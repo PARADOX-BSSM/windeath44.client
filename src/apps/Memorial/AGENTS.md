@@ -1,95 +1,36 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-05-22 | Updated: 2026-05-22 -->
+<!-- Updated: 2026-12-17 -->
 
 # apps/Memorial
 
 ## Purpose
-windeath44의 핵심 앱. 추모관 서비스의 메인 기능을 제공하는 PDUI 기반 대형 앱. 17개 뷰와 GitHub PR/commit 연동, 방명록, 검색, 관리 기능을 포함한다. `singleton: false`로 여러 인스턴스 실행 가능.
+windeath44의 핵심 앱. 추모관 검색·열람, 절, 추모글, 문서 수정 요청과 병합, 추모관 신청·심사를 담당하는 PDUI 기반 앱. `singleton: false`라서 여러 창을 열 수 있다.
 
-## Key Files
-
-| File | Description |
-|------|-------------|
-| `index.tsx` | appManifest (`id: 'app.memorial'`) + `MemorialMenu` (메뉴 창) + `MemorialContent` (서브 창) |
-| `Views.ts` | `MemorialView` 타입 + 두 개의 뷰 config: `menuViewConfig`(메뉴 창), `memorialViewConfig`(서브 창) |
-| `Script.ts` | `useMemorialScript` 훅 — 전체 상태, API 호출, 핸들러 (두 창이 공유) |
-| `api.ts` | HTTP 데이터 접근 함수 (React 없음, 순수 async 함수) |
-| `Widgets.tsx` | 추모관 전용 커스텀 위젯 PDUI 등록 |
-| `parseCustomContent.ts` | 커스텀 콘텐츠 파싱 유틸리티 |
-
-## Subdirectories
-
-| Directory | Purpose |
-|-----------|---------|
-| `Pages/` | 메뉴 창 PDUI (`menu.pdui.json`) |
-| `Pages/sub/` | 서브 창 PDUI — 16개 콘텐츠 뷰 |
-
-## 이중 창 패턴 (Dual-Window Pattern)
-
-Memorial 앱은 두 개의 독립적인 창 컨텍스트로 동작한다:
-
-| 컨텍스트 | 컴포넌트 | ViewConfig | Pages |
-|---------|---------|-----------|-------|
-| 메뉴 창 (데스크톱 런처) | `MemorialMenu` in `index.tsx` | `menuViewConfig` | `Pages/menu.pdui.json` |
-| 서브 창 (콘텐츠 뷰어) | `MemorialContent` in `index.tsx` | `memorialViewConfig` | `Pages/sub/*.pdui.json` |
-
-서브 창은 `openMemorialWindow(view, memorialId?, characterId?)`로 열리며, `parentWindowId`를 통해 부모 창과 연결된다. 프로세스 종료 시 `closeAllByPid()`로 소유한 모든 창이 자동 닫힌다.
-
-## 레이어 분리
+## 구조
 
 ```
-api.ts        ← 데이터 접근 계층 (HTTP, 순수 함수)
-Script.ts     ← 상태 관리 계층 (React 훅, api.ts 조합)
-index.tsx     ← 런처 창 (MemorialMenu) + 서브 창 (MemorialContent)
+index.tsx      창. launchArgs로 처음 보여줄 화면을 정한다
+Views.ts       화면 목록(14개)과 위치 타입 MemorialLocation
+Script.ts      hooks/를 모아 모델로 만든다. 위젯은 useMemorialModel('bow')처럼 꺼낸다
+hooks/         기능별 상태. 자기 화면이 열려 있을 때만 불러온다
+Widgets/       화면 조각. Common.tsx에 함께 쓰는 것(본문, 편집기, 비교, 프로필)
+Pages/         화면 배치(.pdui.json)
+api.ts         여러 API를 합치는 함수
+diff.ts        줄 비교와 충돌 표기 해석
 ```
 
-## Views (17개)
-
-**메뉴 창** (`menuViewConfig` / `Pages/`):
-
-| View | 파일 | 설명 |
-|------|------|------|
-| `menu` | `menu.pdui.json` | 추모관 메인 메뉴 |
-
-**서브 창** (`memorialViewConfig` / `Pages/sub/`):
-
-| View | 파일 | 설명 |
-|------|------|------|
-| `viewer` | `viewer.pdui.json` | 추모관 조회 |
-| `search` | `search.pdui.json` | 검색 |
-| `apply` | `apply.pdui.json` | 추모관 신청 |
-| `preview` | `preview.pdui.json` | 미리보기 |
-| `commit` | `commit.pdui.json` | 커밋 내역 |
-| `history` | `history.pdui.json` | 히스토리 |
-| `chief` | `chief.pdui.json` | 관리자 뷰 |
-| `prManager` | `prManager.pdui.json` | PR 관리 |
-| `prDetail` | `prDetail.pdui.json` | PR 상세 |
-| `prPreview` | `prPreview.pdui.json` | PR 미리보기 |
-| `conflictResolve` | `conflictResolve.pdui.json` | 충돌 해결 |
-| `bow` | `bow.pdui.json` | 추모 (절하기) |
-| `applicationList` | `applicationList.pdui.json` | 신청 목록 |
-| `applicationViewer` | `applicationViewer.pdui.json` | 신청 조회 |
-| `applicationEdit` | `applicationEdit.pdui.json` | 신청 수정 |
-| `loading` | `loading.pdui.json` | 로딩 화면 |
+| 화면 | 내용 |
+|------|------|
+| `menu` `search` `viewer` `bow` | 메뉴, 검색, 추모관, 절 |
+| `commit` `history` `revision` | 문서 수정, 수정 기록, 기록 하나 |
+| `chief` `requests` `request` `conflict` | 내 추모관, 수정 요청 목록·상세, 충돌 해결 |
+| `apply` `applications` `application` | 신청서, 신청 목록·상세(심사) |
 
 ## For AI Agents
 
-### Working In This Directory
-- 새 **메뉴 창** 뷰 추가: `Pages/` PDUI JSON → `Views.ts` `menuViewConfig` 추가.
-- 새 **서브 창** 뷰 추가: `Pages/sub/` PDUI JSON → `Views.ts` `MemorialView` 타입 + `memorialViewConfig` 추가 → `Script.ts`에 핸들러/데이터 추가.
-- `api.ts` vs `services/api/memorial/`: 이 앱에서만 쓰는 API는 `api.ts`에, 여러 앱이 공유하는 API는 `services/api/memorial/`에.
-- PDUI 바인딩 데이터: `_` 접두어 사용 (`_items`, `_loading`).
-
-## Dependencies
-
-### Internal
-- `src/services/api/memorial/` — 공통 추모관 API
-- `src/widgets/` — XP 스타일 위젯
-- `api.ts` — 앱 전용 HTTP 함수
-
-### External
-- `@windeath44/core/pdui` — PduiRenderer, PduiParser
-- `@windeath44/core/router` — ViewManagerProvider, useViewManager
-- `@windeath44/core/window` — useWindowManager, useWindowId
+- 새 창으로 열기는 `context.openWindow(title, location)`, 같은 창에서 이동은 `context.nav.go(location)`.
+- 데이터를 바꾼 뒤에는 `context.notifyChanged()`를 부른다. 열려 있는 모든 추모관 창이 새로 고친다.
+- 새 화면: `Pages/`에 JSON → `Views.ts`의 `pages`에 추가 → 위젯 작성.
+- 본문 문법(`Widgets/parseContent.tsx`)은 정해진 태그만 해석한다. 사용자가 쓴 HTML을 그대로 넣지 않는다. 동영상은 유튜브만 허용한다.
 
 <!-- MANUAL: -->

@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-05-22 | Updated: 2026-05-22 -->
+<!-- Generated: 2026-05-22 | Updated: 2026-12-17 -->
 
 # widgets
 
@@ -23,6 +23,7 @@ windeath44 XP 스타일 재사용 UI 컴포넌트 라이브러리. 핑크 레트
 | `IconGridItem.tsx` | 데스크톱/탐색기 아이콘 그리드 아이템 |
 | `PostItem.tsx` | 게시물 목록 아이템 |
 | `ProfileCard.tsx` | 사용자 프로필 카드 |
+| `ImageCropper.tsx` | 사진 자르기 — 끌기·확대, 저장 크기 지정 |
 | `SectionTitle.tsx` | 섹션 제목 |
 | `icons.tsx` | SVG 아이콘 컴포넌트 모음 |
 

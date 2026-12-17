@@ -1,5 +1,5 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-05-22 | Updated: 2026-05-22 -->
+<!-- Generated: 2026-05-22 | Updated: 2026-12-17 -->
 
 # styles
 
@@ -18,6 +18,8 @@
 | `notifications.css` | 알림 토스트/패널 스타일 |
 | `context-menu.css` | 우클릭 컨텍스트 메뉴 스타일 |
 | `pdui.css` | PDUI 렌더러 기본 레이아웃 스타일 |
+| `memorial.css` | 추모관 앱 |
+| `mobile.css` | 모바일 셸 — `[data-mobile]`에서만 적용 |
 
 ## For AI Agents
 

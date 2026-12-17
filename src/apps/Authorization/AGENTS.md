@@ -1,40 +1,21 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-05-22 | Updated: 2026-05-22 -->
+<!-- Updated: 2026-12-17 -->
 
 # apps/Authorization
 
 ## Purpose
-인증 서비스 앱. `autoStart: true`, `renderMode: 'hidden'`, `singleton: true`로 부트 시 자동 시작되며 UI를 직접 렌더링하지 않는다. 대신 로그인/회원가입 등 인증 플로우가 필요할 때 `WindowManager`로 팝업 창을 열거나 IPC로 인증 상태를 브로드캐스트한다.
-
-## Key Files
+인증 서비스 (`service.authorization`). 화면 없이 항상 실행되며, 로그인 상태를 `auth:state`로 알리고 필요할 때 로그인 창을 연다.
 
 | File | Description |
 |------|-------------|
-| `index.tsx` | appManifest (`id: 'service.authorization'`) + 서비스 진입점 |
-| `Script.ts` | 인증 상태 관리, 토큰 처리, IPC 이벤트 발행 |
-| `Views.ts` | 인증 뷰 타입 + PDUI 뷰 config |
-| `Widgets.tsx` | 인증 전용 위젯 등록 |
+| `index.tsx` | 로그인 상태와 창 관리, IPC 처리 |
+| `Script.ts` | 로그인·가입·계정 찾기 폼 |
+| `Pages/` | login, signup, findId, findPassword, profileSelect |
 
-## Subdirectories
-
-| Directory | Purpose |
-|-----------|---------|
-| `Pages/` | 인증 PDUI JSON — login, signup, findId, findPassword, profileSelect |
-
-## For AI Agents
-
-### Working In This Directory
-- 인증 상태가 필요한 다른 앱은 직접 import 금지 — IPC(`'auth:login'`, `'auth:logout'` 등)로만 통신.
-- 토큰은 쿠키(`access_token`)에 저장 — `services/api/cookie.ts` 유틸리티 사용.
-- 로그인 성공 시 `kernel.bus.publish('auth:success', pid, { userId })` 패턴으로 브로드캐스트.
-- 이 서비스는 항상 실행 중 — 다른 앱에서 인증 요청 시 IPC로 창 표시 트리거.
-
-## Dependencies
-
-### Internal
-- `src/services/api/user/` — 로그인/회원가입 API
-
-### External
-- `@windeath44/core/react` — useIPCSubscribe, useIPCPublish
+## 동작
+- 데스크톱: 로그인하거나 손님으로 입장할 때까지 바탕화면을 숨긴다(`locked`). 저장된 로그인이 있으면 사용자 선택 화면이 나온다.
+- 모바일: 잠금 화면 없이 바로 첫 화면으로 들어간다.
+- 다른 앱은 `useSession()`으로 상태를 읽고, `auth:show` / `auth:logout` / `auth:refresh`를 publish한다.
+- 토큰은 쿠키에 두고 `services/api/auth.ts`만 다룬다.
 
 <!-- MANUAL: -->

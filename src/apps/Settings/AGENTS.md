@@ -1,24 +1,12 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-05-22 | Updated: 2026-05-22 -->
+<!-- Updated: 2026-12-17 -->
 
 # apps/Settings
 
 ## Purpose
-앱 설정 화면. 테마, 사용자 설정 등을 조정하는 PDUI 기반 앱.
+화면 비율, 설이, 시작할 때 공지 표시, 회원 탈퇴, 로컬 데이터 초기화를 다루는 PDUI 기반 앱.
 
-## Key Files
-
-| File | Description |
-|------|-------------|
-| `index.tsx` | appManifest + 진입점 |
-| `Script.ts` | 설정 상태 관리 |
-| `Widgets.tsx` | 설정 전용 위젯 |
-| `types.ts` | 설정 타입 정의 |
-| `Settings.pdui.json` | 설정 화면 PDUI 레이아웃 |
-
-## Dependencies
-
-### External
-- `@windeath44/core/theme` — useTheme (테마 설정 적용)
+- 값은 `services/settings/settings.ts`에 있고, 다른 앱은 `useSettings()`로 읽는다.
+- 모바일에서 효과가 없는 항목은 `SettingsDesktopOnly`, 실제 서버에서 필요 없는 항목은 `SettingsLocalOnly`로 감싼다.
 
 <!-- MANUAL: -->

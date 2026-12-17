@@ -1,10 +1,10 @@
 <!-- Parent: ../AGENTS.md -->
-<!-- Generated: 2026-05-22 | Updated: 2026-05-22 -->
+<!-- Generated: 2026-05-22 | Updated: 2026-12-17 -->
 
 # windeath44.frontend — src
 
 ## Purpose
-프론트엔드 애플리케이션의 모든 소스 코드. OS 부트 시퀀스, 10개의 Desktop 앱, XP 스타일 위젯 라이브러리, API 클라이언트, 전역 스타일로 구성된다.
+프론트엔드 애플리케이션의 모든 소스 코드. OS 부트 시퀀스, 데스크톱·모바일 셸과 앱, XP 스타일 위젯 라이브러리, API 클라이언트, 전역 스타일로 구성된다.
 
 ## Key Files
 
@@ -19,10 +19,10 @@
 
 | Directory | Purpose |
 |-----------|---------|
-| `apps/` | Desktop 앱 10개 — each exports `appManifest` — see `apps/AGENTS.md` |
+| `apps/` | 앱과 셸 — each exports `appManifest` — see `apps/AGENTS.md` |
 | `boot/` | 부트 시퀀스 — BootLoader, 앱 등록 — see `boot/AGENTS.md` |
 | `widgets/` | XP 스타일 재사용 UI 컴포넌트 라이브러리 — see `widgets/AGENTS.md` |
-| `services/` | API 클라이언트 (axios), 쿠키 헬퍼 — see `services/AGENTS.md` |
+| `services/` | API 클라이언트, 로컬 백엔드, 앱이 함께 쓰는 훅 — see `services/AGENTS.md` |
 | `styles/` | 전역 CSS 파일 모음 — see `styles/AGENTS.md` |
 | `data/` | 정적 데이터/상수 |
 | `test/` | 테스트 유틸리티 — renderWithProviders, setup |
