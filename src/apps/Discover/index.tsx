@@ -7,6 +7,9 @@ import { useIsMobile } from '../../services/device/mobile';
 import { getSettings, useSettings, type ScreenRatio } from '../../services/settings/settings';
 import { useLaunchApp } from '../../services/window/launch';
 import { fitWindow } from '../../services/window/placement';
+import {
+  desktopOf, getVirtualDesktops, switchDesktop, syncWindows, useVirtualDesktops,
+} from '../../services/window/virtualDesktop';
 import { DesktopIconsManager } from '../DesktopIconsManager';
 import type { DesktopIcon } from '../DesktopIconsManager/Script';
 
@@ -66,22 +69,55 @@ function DisplaySync() {
   return null;
 }
 
+/**
+ * 데스크탑을 바꾸면 그 데스크탑의 맨 위 창에 포커스를 준다.
+ * 다른 데스크탑의 창이 포커스를 받으면(이미 열린 앱을 다시 실행 등) 그 데스크탑으로 넘어간다.
+ */
+function DesktopFocus() {
+  const wm = useWindowManager();
+  const wmRef = useRef(wm);
+  wmRef.current = wm;
+  const desktops = useVirtualDesktops();
+  const { focusedId } = wm;
+
+  useEffect(() => {
+    if (focusedId && desktopOf(focusedId) !== getVirtualDesktops().current) switchDesktop(desktopOf(focusedId));
+  }, [focusedId]);
+
+  useEffect(() => {
+    const { windows, focusedId: focused, focus, blur } = wmRef.current;
+    if (focused && desktopOf(focused) === desktops.current) return;
+    const top = windows
+      .filter((win) => win.status !== 'minimized' && desktopOf(win.id) === desktops.current)
+      .sort((a, b) => b.zIndex - a.zIndex)[0];
+    if (top) focus(top.id);
+    else blur();
+  }, [desktops.current]);
+
+  return null;
+}
+
 function WindowRenderer() {
   const { windows } = useWindowManager();
   const kernel = useKernel();
+  const desktops = useVirtualDesktops();
   const [, setTick] = useState(0);
 
   useEffect(() => {
     return kernel.processManager.subscribe(() => setTick(t => t + 1));
   }, [kernel]);
 
+  useEffect(() => { syncWindows(windows.map((win) => win.id)); }, [windows]);
+
   return (
     <>
       {windows.map((win) => {
         const proc = kernel.processManager.get(win.pid);
         const isLoading = proc?.status === 'loading' && proc?.kind !== 'service';
+        // 다른 데스크탑의 창도 마운트해 두어 쓰던 내용이 사라지지 않게 한다.
+        const shown = desktopOf(win.id, desktops) === desktops.current;
         return (
-          <div key={win.id} className={MOBILE_DIALOGS[win.packageId ?? ''] ?? 'window-page'} style={{ display: 'contents' }}>
+          <div key={win.id} className={MOBILE_DIALOGS[win.packageId ?? ''] ?? 'window-page'} style={{ display: shown ? 'contents' : 'none' }}>
             <Window window={win} loading={isLoading} />
           </div>
         );
@@ -117,6 +153,7 @@ export function Discover({ pid, desktopIcons, onIconDoubleClick, children }: Dis
       />
       <DisplayProvider aspectRatio={RATIOS[getSettings().screenRatio]}>
         <DisplaySync />
+        <DesktopFocus />
         <WindowRenderer />
         {!isMobile && (
           /* 아이콘 영역이 바탕화면 전체를 덮으므로 오른쪽 클릭은 여기서 받는다 */

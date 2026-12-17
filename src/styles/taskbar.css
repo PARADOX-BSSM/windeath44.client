@@ -110,6 +110,24 @@
     inset 2px 2px 0 0 #dcafdd;
 }
 
+/* 가상 데스크탑 — 기존 클라이언트처럼 작업 버튼과 같은 모양의 작은 칸 */
+.taskbar-desktops {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.taskbar-tab.taskbar-desktop {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'Galmuri11', sans-serif;
+  font-size: 17px;
+  line-height: 1;
+  color: #2e2e2e;
+}
+
 .taskbar-tab-icon {
   width: 25px;
   height: 25px;

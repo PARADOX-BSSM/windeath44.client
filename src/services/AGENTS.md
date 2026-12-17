@@ -18,7 +18,7 @@
 | `mail/` | 로컬 모드의 인증 메일 배달 (메모리에만 둔다) |
 | `settings/` | `useSettings()` / `updateSettings()` |
 | `startup/` | 시작 프로그램 등록·순서 |
-| `window/` | `useLaunchApp()` 앱 실행, `fitWindow()` 창 배치, `useBackHandler()` 휴대폰의 뒤로 가기 |
+| `window/` | `useLaunchApp()` 앱 실행, `fitWindow()` 창 배치, `useBackHandler()` 휴대폰의 뒤로 가기, `virtualDesktop` 가상 데스크탑(창마다 속한 데스크탑, 최대 5개) |
 
 ## Key Files
 

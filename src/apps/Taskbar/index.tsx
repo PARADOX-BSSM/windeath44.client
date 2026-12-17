@@ -1,5 +1,5 @@
 import { useTaskbarScript } from './Script';
-import { Icon, Clock, ShutdownScreen, TrayNotifications, StartMenu } from './Widgets';
+import { Icon, Clock, ShutdownScreen, TrayNotifications, StartMenu, DesktopSwitcher } from './Widgets';
 import type { MenuItem } from './Widgets';
 
 export type { MenuItem };
@@ -27,7 +27,7 @@ interface TaskbarAppProps {
 export function TaskbarApp({ pid: _pid, menuItems: propMenuItems, onMenuItemClick }: TaskbarAppProps) {
   const {
     visibleWindows, focusedId, restore, focus, minimize, startOpen, setStartOpen, closeStart,
-    isLoggedIn, userLabel, toggleAuth, shutdown, isShutdown,
+    isLoggedIn, userLabel, toggleAuth, shutdown, isShutdown, desktopSwitcher,
   } = useTaskbarScript();
 
   if (isShutdown) return <ShutdownScreen />;
@@ -57,6 +57,8 @@ export function TaskbarApp({ pid: _pid, menuItems: propMenuItems, onMenuItemClic
           draggable={false}
         />
       </button>
+
+      <DesktopSwitcher {...desktopSwitcher} />
 
       <div className="taskbar-tabs">
         {visibleWindows.map((win) => (

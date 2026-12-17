@@ -74,6 +74,49 @@ export function TrayNotifications() {
   )
 }
 
+export interface DesktopSwitcherProps {
+  count: number
+  current: number
+  open: boolean
+  onToggle: () => void
+  onSwitch: (index: number) => void
+  onAdd: () => void
+  onRemove: () => void
+}
+
+/** 기존 클라이언트의 가상 데스크탑 버튼. 펼치면 [1]…[N][＋][－][<] */
+export function DesktopSwitcher({ count, current, open, onToggle, onSwitch, onAdd, onRemove }: DesktopSwitcherProps) {
+  return (
+    <div className="taskbar-desktops">
+      {open && (
+        <>
+          {Array.from({ length: count }, (_, index) => (
+            <button
+              key={index}
+              className={`taskbar-tab taskbar-desktop${index === current ? ' active' : ''}`}
+              aria-label={`데스크탑 ${index + 1}`}
+              aria-pressed={index === current}
+              onClick={() => onSwitch(index)}
+            >
+              {index + 1}
+            </button>
+          ))}
+          <button className="taskbar-tab taskbar-desktop" aria-label="데스크탑 추가" onClick={onAdd}>＋</button>
+          <button className="taskbar-tab taskbar-desktop" aria-label="마지막 데스크탑 삭제" onClick={onRemove}>－</button>
+        </>
+      )}
+      <button
+        className={`taskbar-tab taskbar-desktop${open ? ' active' : ''}`}
+        aria-label={open ? '가상 데스크탑 접기' : '가상 데스크탑 펼치기'}
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        {open ? '<' : '>'}
+      </button>
+    </div>
+  )
+}
+
 export function StartMenu({
   items,
   isLoggedIn,
