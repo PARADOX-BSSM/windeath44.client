@@ -1,143 +1,59 @@
-import { defaultRegistry, usePduiData } from '@windeath44/core/pdui';
-import { tokens } from '../../widgets/tokens';
 import type React from 'react';
-import type { NotificationData } from '../../services/api/notification';
-
-const registerWidgets = () => {
-  defaultRegistry.register('NotificationList', NotificationList as React.ComponentType<Record<string, unknown>>);
-  defaultRegistry.register('NotificationDetail', NotificationDetail as React.ComponentType<Record<string, unknown>>);
-};
-registerWidgets();
+import { defaultRegistry, usePduiData } from '@windeath44/core/pdui';
+import { formatDateTime } from '../../services/format';
+import { tokens } from '../../widgets/tokens';
+import { Button } from '../../widgets/Button';
+import type { NotificationModel } from './Script';
 
 const t = tokens;
-
-function formatDate(dateString: string) {
-  const d = new Date(dateString);
-  const Y = d.getFullYear();
-  const M = String(d.getMonth() + 1).padStart(2, '0');
-  const D = String(d.getDate()).padStart(2, '0');
-  let h = d.getHours();
-  const m = String(d.getMinutes()).padStart(2, '0');
-  const ampm = h >= 12 ? '오후' : '오전';
-  if (h > 12) h -= 12;
-  if (h === 0) h = 12;
-  return `등록일 ${Y}-${M}-${D}. ${ampm} ${h}:${m}`;
-}
+const useModel = () => usePduiData().notification as NotificationModel;
 
 function NotificationList() {
-  const data = usePduiData();
-  const notifications = (data.notifications || []) as NotificationData[];
-  const loading = data.loading as boolean;
-  const onSelect = data.selectItem as ((index: number) => void) | undefined;
+  const { items, status, select, reload } = useModel();
 
-  if (loading) {
+  if (status !== 'ready' || items.length === 0) {
+    const text = { loading: '불러오는 중...', error: '공지사항을 불러오지 못했습니다.', ready: '등록된 공지사항이 없습니다.' }[status];
     return (
-      <div style={{
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        width: '100%', height: '100%',
-        fontFamily: t.font.family, fontSize: 14, color: '#999',
-      }}>
-        불러오는 중...
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, height: '100%', color: '#6b5b6a' }}>
+        {text}
+        {status === 'error' && <Button label="다시 시도" onClick={reload} />}
       </div>
     );
   }
 
-  if (notifications.length === 0) return null;
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', overflowY: 'auto' }}>
-      {notifications.map((notification, index) => (
-        <div
-          key={notification.notification_id}
-          onClick={() => onSelect?.(index)}
-          style={{
-            display: 'flex', flexDirection: 'column', alignItems: 'flex-start',
-            alignSelf: 'stretch', padding: '16px 20px',
-            borderBottom: '1px solid #e0e0e0', background: '#fff',
-            cursor: 'pointer', transition: 'background 0.2s',
-          }}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = '#f9f9f9'; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = '#fff'; }}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: 12 }}>
-            <h3 style={{
-              color: t.color.black, fontFamily: t.font.family, fontSize: 18,
-              fontWeight: 400, flex: 1, margin: 0,
-            }}>
-              {notification.title}
-            </h3>
-            <span style={{ color: '#999', fontFamily: t.font.family, fontSize: 12, whiteSpace: 'nowrap' }}>
-              {formatDate(notification.created_at)}
-            </span>
-          </div>
-        </div>
+    <div style={{ height: '100%', overflowY: 'auto' }}>
+      {items.map((item) => (
+        <button key={item.notification_id} className="list-row" onClick={() => select(item)}>
+          <span style={{ flex: 1, fontSize: 16, wordBreak: 'keep-all' }}>{item.title}</span>
+          <span style={{ color: '#6b5b6a', fontSize: 12, whiteSpace: 'nowrap' }}>{formatDateTime(item.created_at)}</span>
+        </button>
       ))}
     </div>
   );
 }
 
 function NotificationDetail() {
-  const data = usePduiData();
-  const notifications = (data.notifications || []) as NotificationData[];
-  const selectedIndex = data.selectedIndex as number;
-  const onBack = data.selectItem as ((v: unknown) => void) | undefined;
-  // goList 핸들러를 통해 뒤로가기 (selectedIndex를 -1로 set 후 view를 list로)
-  const goListHandler = (data as any).goList as (() => void) | undefined;
-
-  const notification = notifications[selectedIndex];
-  if (!notification) return null;
+  const { selected, goList } = useModel();
+  if (!selected) return null;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%' }}>
-      <div style={{ display: 'flex', alignItems: 'center', padding: 16, borderBottom: '1px solid #e0e0e0' }}>
-        <button
-          onClick={() => goListHandler?.()}
-          style={{
-            color: '#e774dd', fontFamily: t.font.family, fontSize: 16,
-            background: 'none', border: 'none', cursor: 'pointer', padding: 0,
-          }}
-        >
-          ← 목록으로
-        </button>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', color: t.color.black }}>
+      <div style={{ padding: '10px 14px', borderBottom: `1px solid ${t.color.darkPrimary}` }}>
+        <button className="link-button" onClick={goList}>← 목록으로</button>
       </div>
       <div style={{ flex: 1, overflowY: 'auto' }}>
-        {notification.is_image ? (
-          <>
-            <img
-              src={notification.content}
-              alt={notification.title}
-              style={{ width: '100%', height: 'auto', maxHeight: '100%', objectFit: 'contain', display: 'block' }}
-            />
-            <p style={{
-              color: '#999', fontFamily: t.font.family, fontSize: 12,
-              padding: '16px 24px', margin: '16px 0 0 0', borderTop: '1px solid #e0e0e0',
-            }}>
-              {formatDate(notification.created_at)}
-            </p>
-          </>
-        ) : (
-          <>
-            <h2 style={{
-              color: t.color.black, fontFamily: t.font.family, fontSize: 24,
-              padding: '24px 24px 0 24px', margin: 0, fontWeight: 400,
-            }}>
-              {notification.title}
-            </h2>
-            <p style={{
-              color: t.color.black, fontFamily: t.font.family, fontSize: 16,
-              padding: 24, margin: 0, lineHeight: 1.5, whiteSpace: 'pre-wrap',
-            }}>
-              {notification.content}
-            </p>
-            <p style={{
-              color: '#999', fontFamily: t.font.family, fontSize: 12,
-              padding: '16px 24px 24px', margin: '16px 0 0 0', borderTop: '1px solid #e0e0e0',
-            }}>
-              {formatDate(notification.created_at)}
-            </p>
-          </>
-        )}
+        <div style={{ padding: '18px 22px 0' }}>
+          <h2 style={{ fontSize: 20, fontWeight: 400, wordBreak: 'keep-all' }}>{selected.title}</h2>
+          <p style={{ marginTop: 6, fontSize: 12, color: '#6b5b6a' }}>등록일 {formatDateTime(selected.created_at)}</p>
+        </div>
+        {selected.is_image
+          ? <img src={selected.content} alt={selected.title} style={{ display: 'block', width: '100%', marginTop: 14 }} />
+          : <p style={{ padding: '16px 22px 22px', fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-wrap', wordBreak: 'keep-all' }}>{selected.content}</p>}
       </div>
     </div>
   );
 }
+
+defaultRegistry.register('NotificationList', NotificationList as React.ComponentType<Record<string, unknown>>);
+defaultRegistry.register('NotificationDetail', NotificationDetail as React.ComponentType<Record<string, unknown>>);
